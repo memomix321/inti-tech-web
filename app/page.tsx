@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "../lib/supabase";
 
 // ============================================================================
-// DATOS CONFIGURABLES DE TIENDA (YA ACTUALIZADOS CON LOS DATOS DEL CLIENTE)
+// DATOS CONFIGURABLES DE TIENDA
 // ============================================================================
 const CONFIG_SEDES = {
   Miraflores: {
@@ -59,7 +59,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 12.0,
     miraflores: 6,
     lince: 5,
-    imagen: "💍",
+    imagen: "SR",
   },
   {
     id: -102,
@@ -72,7 +72,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 8.0,
     miraflores: 8,
     lince: 6,
-    imagen: "🔮",
+    imagen: "AS",
   },
   {
     id: -103,
@@ -85,7 +85,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 145.0,
     miraflores: 2,
     lince: 1,
-    imagen: "🌊",
+    imagen: "CR",
   },
   {
     id: -104,
@@ -98,7 +98,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 290.0,
     miraflores: 1,
     lince: 1,
-    imagen: "👑",
+    imagen: "OR",
   },
   {
     id: -105,
@@ -111,7 +111,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 280.0,
     miraflores: 1,
     lince: 0,
-    imagen: "⚡",
+    imagen: "FW",
   },
   {
     id: -106,
@@ -124,7 +124,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 10.0,
     miraflores: 5,
     lince: 4,
-    imagen: "⚔️",
+    imagen: "SP",
   },
   {
     id: -107,
@@ -137,7 +137,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 175.0,
     miraflores: 2,
     lince: 2,
-    imagen: "📜",
+    imagen: "RS",
   },
   {
     id: -108,
@@ -150,7 +150,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 45.0,
     miraflores: 3,
     lince: 4,
-    imagen: "🐉",
+    imagen: "DP",
   },
   {
     id: -109,
@@ -163,7 +163,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 55.0,
     miraflores: 2,
     lince: 3,
-    imagen: "🔥",
+    imagen: "CZ",
   },
   {
     id: -110,
@@ -176,7 +176,7 @@ const CARTAS_POPULARES_DEMO: Carta[] = [
     precio: 38.0,
     miraflores: 2,
     lince: 2,
-    imagen: "💧",
+    imagen: "GJ",
   },
 ];
 
@@ -189,7 +189,13 @@ type EstadoCustodia =
 
 type TipoPaqueteCustodia = "Carta suelta" | "Paquete / Lote cerrado";
 type RolUsuario = "usuario" | "trabajador" | "admin";
-type VistaPublica = "inicio" | "tienda" | "torneos" | "sedes" | "custodia_stock";
+type VistaPublica =
+  | "inicio"
+  | "tienda"
+  | "torneos"
+  | "sedes"
+  | "custodia_stock"
+  | "panel";
 type TabGestion =
   | "inventario"
   | "custodias"
@@ -247,6 +253,7 @@ interface ConfirmacionPendiente {
   onConfirm: () => Promise<void>;
 }
 
+const SESSION_STORAGE_KEY = "intitech_staff_session_v1";
 const TIKTOK_OFICIAL_URL =
   "https://www.tiktok.com/@intitechcoleccionables?is_from_webapp=1&sender_device=pc";
 const FACEBOOK_OFICIAL_URL =
@@ -284,7 +291,7 @@ const CUENTAS_INICIALES: CuentaStaff[] = [
   {
     id: "acc-nato",
     usuario: "IntiNato",
-    nombre: "Nato",
+    nombre: "Renato",
     password: "inti123",
     rol: "trabajador",
     sede: "Miraflores",
@@ -600,7 +607,7 @@ function ReproductorTikTok({ url }: { url: string }) {
         rel="noreferrer"
         className="inline-block px-3.5 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold"
       >
-        Ver en @intitechcoleccionables ↗
+        Ver en @intitechcoleccionables
       </a>
     </div>
   );
@@ -662,7 +669,7 @@ function ImagenCartaOficial({
           }
         }
       } catch {
-        // Mantiene el ícono de respaldo si no hay resultado
+        // Mantiene respaldo visual
       } finally {
         if (activo) {
           setUrlImagen(encontrada);
@@ -677,16 +684,14 @@ function ImagenCartaOficial({
     };
   }, [carta.juego, carta.nombre, compacta]);
 
-  const dimensiones = compacta
-    ? "w-20 h-28"
-    : "w-64 sm:w-72 aspect-[5/7]";
+  const dimensiones = compacta ? "w-20 h-28" : "w-64 sm:w-72 aspect-[5/7]";
 
   if (buscando) {
     return (
       <div
         className={`${dimensiones} rounded-xl bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-xs text-[#9ca3af] text-center px-3 animate-pulse shrink-0`}
       >
-        Cargando carta en HD...
+        Cargando carta...
       </div>
     );
   }
@@ -707,8 +712,8 @@ function ImagenCartaOficial({
     <div
       className={`${dimensiones} rounded-xl bg-gradient-to-br from-[#1d2029] to-[#121316] border border-[#2e323c] flex flex-col items-center justify-center gap-1 shrink-0`}
     >
-      <span className={compacta ? "text-2xl" : "text-5xl"}>
-        {carta.imagen || "🃏"}
+      <span className={compacta ? "text-lg font-black text-[#e5b54f]" : "text-4xl font-black text-[#e5b54f]"}>
+        {carta.imagen || "TCG"}
       </span>
       <span className="text-[10px] uppercase tracking-wider text-[#9ca3af] font-bold">
         {carta.juego}
@@ -867,7 +872,7 @@ export default function IntiTechApp() {
   const [confirmacion, setConfirmacion] = useState<ConfirmacionPendiente | null>(null);
   const [ejecutandoConfirmacion, setEjecutandoConfirmacion] = useState<boolean>(false);
 
-  // Formulario Pre-registro
+  // Formulario Pre-registro / Nueva Custodia
   const [vendedorInput, setVendedorInput] = useState<string>("");
   const [contactoVendedorInput, setContactoVendedorInput] = useState<string>("");
   const [compradorInput, setCompradorInput] = useState<string>("");
@@ -916,6 +921,15 @@ export default function IntiTechApp() {
   const puedeVerStaff = rol === "trabajador" || rol === "admin";
   const puedeVerAdmin = rol === "admin";
 
+  const guardarSesionLocal = (cuenta: CuentaStaff | null) => {
+    if (typeof window === "undefined") return;
+    if (!cuenta) {
+      window.localStorage.removeItem(SESSION_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(cuenta));
+    }
+  };
+
   const pedirConfirmacion = (detalle: string, onConfirm: () => Promise<void>) => {
     setConfirmacion({ detalle, onConfirm });
   };
@@ -954,9 +968,21 @@ export default function IntiTechApp() {
     e.preventDefault();
     setErrorLogin("");
     const userLimpio = usuarioLogin.trim().toLowerCase();
-    const encontrada = cuentasStaff.find(
-      (c) => c.usuario.toLowerCase() === userLimpio && c.password === passwordLogin
+    const passLimpia = passwordLogin.trim();
+
+    let encontrada = cuentasStaff.find(
+      (c) =>
+        c.usuario.trim().toLowerCase() === userLimpio &&
+        c.password.trim() === passLimpia
     );
+
+    if (!encontrada) {
+      encontrada = CUENTAS_INICIALES.find(
+        (c) =>
+          c.usuario.trim().toLowerCase() === userLimpio &&
+          c.password.trim() === passLimpia
+      );
+    }
 
     if (!encontrada) {
       setErrorLogin("Usuario o contraseña incorrectos.");
@@ -973,8 +999,17 @@ export default function IntiTechApp() {
       ultimoAcceso: new Date().toLocaleString("es-PE"),
     };
 
-    setCuentasStaff((prev) => prev.map((c) => (c.id === actualizada.id ? actualizada : c)));
+    setCuentasStaff((prev) => {
+      const existe = prev.some((c) => c.usuario.toLowerCase() === actualizada.usuario.toLowerCase());
+      return existe
+        ? prev.map((c) =>
+            c.usuario.toLowerCase() === actualizada.usuario.toLowerCase() ? actualizada : c
+          )
+        : [...prev, actualizada];
+    });
     setCuentaActiva(actualizada);
+    guardarSesionLocal(actualizada);
+    setVistaPublica("panel");
     setTabGestion("custodias");
     setModalLoginOpen(false);
     setPasswordLogin("");
@@ -983,6 +1018,7 @@ export default function IntiTechApp() {
 
   const cerrarSesionStaff = () => {
     setCuentaActiva(null);
+    guardarSesionLocal(null);
     setModalPerfilOpen(false);
     setVistaPublica("inicio");
   };
@@ -1024,15 +1060,15 @@ export default function IntiTechApp() {
 
     let claveFinal = cuentaActiva.password;
     if (nuevaClavePerfil.trim() || confirmarClavePerfil.trim()) {
-      if (nuevaClavePerfil.length < 4) {
+      if (nuevaClavePerfil.trim().length < 4) {
         setErrorPerfil("La nueva contraseña debe tener al menos 4 caracteres.");
         return;
       }
-      if (nuevaClavePerfil !== confirmarClavePerfil) {
+      if (nuevaClavePerfil.trim() !== confirmarClavePerfil.trim()) {
         setErrorPerfil("La nueva contraseña y su confirmación no coinciden.");
         return;
       }
-      claveFinal = nuevaClavePerfil;
+      claveFinal = nuevaClavePerfil.trim();
     }
 
     const actualizada: CuentaStaff = {
@@ -1045,6 +1081,7 @@ export default function IntiTechApp() {
 
     setCuentasStaff((prev) => prev.map((c) => (c.id === actualizada.id ? actualizada : c)));
     setCuentaActiva(actualizada);
+    guardarSesionLocal(actualizada);
     setNuevaClavePerfil("");
     setConfirmarClavePerfil("");
     setAvisoPerfil("Perfil y contraseña actualizados.");
@@ -1075,7 +1112,7 @@ export default function IntiTechApp() {
       id: `acc-${Date.now()}`,
       usuario: userClean,
       nombre: nuevoNombreStaff.trim() || userClean.replace(/^Inti/i, ""),
-      password: nuevoPasswordStaff,
+      password: nuevoPasswordStaff.trim(),
       rol: nuevoRolStaff,
       sede: nuevaSedeStaff,
       activo: true,
@@ -1093,9 +1130,12 @@ export default function IntiTechApp() {
     if (!puedeVerAdmin || !nuevaClave.trim()) return;
     const objetivo = cuentasStaff.find((c) => c.id === id);
     if (!objetivo) return;
-    const actualizada = { ...objetivo, password: nuevaClave };
+    const actualizada = { ...objetivo, password: nuevaClave.trim() };
     setCuentasStaff((prev) => prev.map((c) => (c.id === id ? actualizada : c)));
-    if (cuentaActiva?.id === id) setCuentaActiva(actualizada);
+    if (cuentaActiva?.id === id) {
+      setCuentaActiva(actualizada);
+      guardarSesionLocal(actualizada);
+    }
     setAvisoCuentaAdmin(`Contraseña de ${objetivo.usuario} actualizada.`);
     await sincronizarCuentaEnDb(actualizada);
   };
@@ -1210,11 +1250,23 @@ export default function IntiTechApp() {
     setAhoraMs(Date.now());
     if (typeof window !== "undefined") {
       setOrigenAppUrl(window.location.origin);
+
+      const sesionGuardada = window.localStorage.getItem(SESSION_STORAGE_KEY);
+      if (sesionGuardada) {
+        try {
+          const parsed = JSON.parse(sesionGuardada) as CuentaStaff;
+          if (parsed?.usuario && parsed?.activo !== false) {
+            setCuentaActiva(parsed);
+          }
+        } catch {
+          window.localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      }
+
       const params = new URLSearchParams(window.location.search);
       const pedidoParam = params.get("pedido");
       if (pedidoParam) {
         setCodigoConsulta(pedidoParam.toUpperCase());
-        setCuentaActiva(null);
         setVistaPublica("custodia_stock");
         setTabModuloPublico("consultar");
       }
@@ -1228,9 +1280,9 @@ export default function IntiTechApp() {
       if (cuentasDb && cuentasDb.length > 0) {
         const mapeadasCuentas: CuentaStaff[] = cuentasDb.map((row) => ({
           id: String(row.id),
-          usuario: String(row.usuario),
-          nombre: String(row.nombre),
-          password: String(row.password),
+          usuario: String(row.usuario).trim(),
+          nombre: String(row.nombre).trim(),
+          password: String(row.password).trim(),
           rol: row.rol === "admin" ? "admin" : "trabajador",
           sede: row.sede === "Lince" ? "Lince" : "Miraflores",
           avatarUrl: row.avatar_url ? String(row.avatar_url) : undefined,
@@ -1364,8 +1416,8 @@ export default function IntiTechApp() {
       return;
     }
 
-    if (origenCustodia === destinoCustodia) {
-      setErrorCustodia("La sede de recepción y la sede de entrega deben ser distintas.");
+    if (!fotoBase64Input) {
+      setErrorCustodia("La foto de evidencia es obligatoria para generar el ticket QR.");
       return;
     }
 
@@ -1401,7 +1453,7 @@ export default function IntiTechApp() {
       origen: origenCustodia,
       destino: destinoCustodia,
       estado: "Pre-registrado",
-      foto_url: fotoBase64Input || null,
+      foto_url: fotoBase64Input,
       gestionado_por: autorRegistro,
     };
 
@@ -1414,7 +1466,7 @@ export default function IntiTechApp() {
     }
 
     const creada: EncomiendaCliente = mapearCustodiaDesdeDb(data);
-    setEncomiendas([creada, ...encomiendas]);
+    setEncomiendas((prev) => [creada, ...prev]);
     setCustodiaSeleccionadaId(creada.id);
     setEstadoDraftDetalle(creada.estado);
     setUltimoCodigoCustodia(codigoCustodia);
@@ -1603,7 +1655,7 @@ export default function IntiTechApp() {
       return;
     }
 
-    const emojiPorDefecto = nuevaJuego === "Pokémon" ? "🃏" : "🔮";
+    const codigoCorto = nuevaJuego === "Pokémon" ? "PKM" : "MTG";
     const payload = {
       nombre: nuevaNombre.trim(),
       juego: nuevaJuego,
@@ -1614,7 +1666,7 @@ export default function IntiTechApp() {
       precio: Math.max(0, Number(nuevaPrecio) || 0),
       miraflores: Math.max(0, Number(nuevaMiraflores) || 0),
       lince: Math.max(0, Number(nuevaLince) || 0),
-      imagen: emojiPorDefecto,
+      imagen: codigoCorto,
     };
 
     pedirConfirmacion(
@@ -1705,8 +1757,8 @@ export default function IntiTechApp() {
       "Contacto Vendedor",
       "Comprador",
       "Contacto Comprador",
-      "Origen",
-      "Destino",
+      "Sede Origen",
+      "Sede Destino",
       "Comision (S/.)",
       "Comision Pagada",
       "Gestionado Por",
@@ -1776,9 +1828,11 @@ export default function IntiTechApp() {
       : t.juego.toLowerCase().includes(filtroJuegoArena.toLowerCase())
   );
 
+  const enPanelInterno = puedeVerStaff && cuentaActiva && vistaPublica === "panel";
+
   return (
     <div className="min-h-screen bg-[#0c0d10] text-[#e8eef5] font-sans flex flex-col">
-      {puedeVerStaff && cuentaActiva ? (
+      {enPanelInterno && cuentaActiva ? (
         <>
           <header className="bg-[#181a1f] border-b border-[#2a2d35]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-4">
@@ -1788,13 +1842,10 @@ export default function IntiTechApp() {
                 <nav className="flex items-center gap-5 text-xs sm:text-sm font-medium text-[#a3aab8]">
                   <button
                     type="button"
-                    onClick={() => {
-                      setCuentaActiva(null);
-                      setVistaPublica("inicio");
-                    }}
+                    onClick={() => setVistaPublica("inicio")}
                     className="hover:text-[#e5b54f] transition"
                   >
-                    Inicio
+                    Inicio (Web Pública)
                   </button>
                   <button
                     type="button"
@@ -1891,69 +1942,69 @@ export default function IntiTechApp() {
                 <button
                   type="button"
                   onClick={() => setTabGestion("inventario")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                     tabGestion === "inventario"
                       ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
                       : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
                   }`}
                 >
-                  <span>📦</span> Inventario por Sede
+                  Inventario por Sede
                 </button>
                 <button
                   type="button"
                   onClick={() => setTabGestion("custodias")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                     tabGestion === "custodias"
                       ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
                       : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
                   }`}
                 >
-                  <span>🛡️</span> Custodias con QR
+                  Custodias con QR
                 </button>
                 <button
                   type="button"
                   onClick={() => setTabGestion("traslados")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                     tabGestion === "traslados"
                       ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
                       : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
                   }`}
                 >
-                  <span>⇄</span> Traslados ({trasladosPendientes.length})
+                  Traslados ({trasladosPendientes.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setTabGestion("torneos_admin")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                     tabGestion === "torneos_admin"
                       ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
                       : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
                   }`}
                 >
-                  <span>🎬</span> Torneos, TikTok &amp; Facebook ({torneosNoticias.length})
+                  Torneos, TikTok &amp; Facebook ({torneosNoticias.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setTabGestion("reportes")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                     tabGestion === "reportes"
                       ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
                       : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
                   }`}
                 >
-                  <span>📊</span> Reportes
+                  Reportes
                 </button>
                 {puedeVerAdmin && (
                   <button
                     type="button"
                     onClick={() => setTabGestion("cuentas")}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                       tabGestion === "cuentas"
                         ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
                         : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
                     }`}
                   >
-                    <span>👥</span> Cuentas Staff ({cuentasStaff.length})
+                    Cuentas Staff ({cuentasStaff.length})
                   </button>
                 )}
               </div>
@@ -1969,8 +2020,7 @@ export default function IntiTechApp() {
                   <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
                     <div className="xl:col-span-8 bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[#d4a23c]">🛡️</span>
+                        <div>
                           <h2 className="text-sm sm:text-base font-bold text-white">
                             {tabGestion === "traslados"
                               ? "Traslados Activos entre Miraflores y Lince"
@@ -1979,7 +2029,10 @@ export default function IntiTechApp() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => setModalNuevaCustodiaStaff(true)}
+                          onClick={() => {
+                            setErrorCustodia("");
+                            setModalNuevaCustodiaStaff(true);
+                          }}
                           className="px-4 py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition shrink-0"
                         >
                           + Nueva Custodia (Generar QR)
@@ -2067,7 +2120,7 @@ export default function IntiTechApp() {
                               <th className="px-3 py-2.5 font-semibold">Cliente</th>
                               <th className="px-3 py-2.5 font-semibold">Cartas</th>
                               <th className="px-3 py-2.5 font-semibold">Fecha</th>
-                              <th className="px-3 py-2.5 font-semibold">Sede</th>
+                              <th className="px-3 py-2.5 font-semibold">Origen / Destino</th>
                               <th className="px-3 py-2.5 font-semibold">Foto Adjunta</th>
                               <th className="px-3 py-2.5 font-semibold">Estado</th>
                               <th className="px-3 py-2.5 font-semibold">Acciones</th>
@@ -2110,7 +2163,7 @@ export default function IntiTechApp() {
                                         {enc.vendedor}
                                       </div>
                                       <div className="text-[11px] text-[#9ca3af]">
-                                        ({enc.contactoVendedor}) ➔ {enc.comprador}
+                                        ({enc.contactoVendedor}) → {enc.comprador}
                                       </div>
                                     </td>
                                     <td className="px-3 py-3 max-w-[170px] text-[#d1d5db]">
@@ -2125,9 +2178,9 @@ export default function IntiTechApp() {
                                       {new Date(enc.fechaRegistro).toLocaleDateString("es-PE")}
                                     </td>
                                     <td className="px-3 py-3 whitespace-nowrap text-[#e5e7eb]">
-                                      <div>{enc.origen}</div>
+                                      <div>Origen: {enc.origen}</div>
                                       <div className="text-[10px] text-[#9ca3af]">
-                                        ➔ {enc.destino}
+                                        Destino: {enc.destino}
                                       </div>
                                     </td>
                                     <td
@@ -2237,7 +2290,7 @@ export default function IntiTechApp() {
                                 value={`${origenAppUrl}/?pedido=${encodeURIComponent(
                                   custodiaSeleccionada.codigo
                                 )}`}
-                                size={142}
+                                size={148}
                                 bgColor="#ffffff"
                                 fgColor="#000000"
                               />
@@ -2269,7 +2322,7 @@ export default function IntiTechApp() {
                                   {detalleSeleccionadoInfo.textoLimpio}
                                 </p>
                                 <p className="text-[11px] text-[#9ca3af] truncate">
-                                  {custodiaSeleccionada.vendedor} ➔{" "}
+                                  {custodiaSeleccionada.vendedor} →{" "}
                                   {custodiaSeleccionada.comprador}
                                 </p>
                                 {custodiaSeleccionada.gestionadoPor && (
@@ -2323,9 +2376,10 @@ export default function IntiTechApp() {
                             </div>
 
                             <div>
-                              <label className="block text-xs text-[#9ca3af] mb-1">Sede:</label>
+                              <label className="block text-xs text-[#9ca3af] mb-1">Ruta:</label>
                               <div className="w-full bg-[#121316] border border-[#262932] rounded-lg px-3 py-2 text-xs text-[#e5e7eb]">
-                                {custodiaSeleccionada.origen} ➔ {custodiaSeleccionada.destino}
+                                Sede Origen: {custodiaSeleccionada.origen} → Sede Destino:{" "}
+                                {custodiaSeleccionada.destino}
                               </div>
                             </div>
                           </div>
@@ -2370,13 +2424,13 @@ export default function IntiTechApp() {
                               <a
                                 href={construirUrlWhatsapp(
                                   custodiaSeleccionada.contactoComprador,
-                                  `Hola ${custodiaSeleccionada.comprador}, te escribimos de Inti Tech Coleccionables. Tu custodia #${custodiaSeleccionada.codigo} (${detalleSeleccionadoInfo.textoLimpio}) se encuentra en estado: "${custodiaSeleccionada.estado}" en nuestra sede de ${custodiaSeleccionada.destino} (${CONFIG_SEDES[custodiaSeleccionada.destino].direccion}).`
+                                  `Hola ${custodiaSeleccionada.comprador}, te escribimos de Inti Tech Coleccionables. Tu custodia #${custodiaSeleccionada.codigo} (${detalleSeleccionadoInfo.textoLimpio}) se encuentra en estado: "${custodiaSeleccionada.estado}" en nuestra sede destino de ${custodiaSeleccionada.destino} (${CONFIG_SEDES[custodiaSeleccionada.destino].direccion}).`
                                 )}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="w-full py-2.5 px-3 rounded-lg bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs flex items-center justify-center gap-2 transition"
                               >
-                                <span>💬</span> Avisar por WhatsApp ({custodiaSeleccionada.comprador})
+                                Avisar por WhatsApp ({custodiaSeleccionada.comprador})
                               </a>
                             )}
                         </>
@@ -2778,12 +2832,12 @@ export default function IntiTechApp() {
                                     rel="noreferrer"
                                     className="text-[11px] text-[#e5b54f] underline"
                                   >
-                                    TikTok vinculado ↗
+                                    TikTok vinculado
                                   </a>
                                 )}
                                 {t.facebookEmbed && (
                                   <span className="text-[11px] text-[#60a5fa] font-semibold">
-                                    ✓ Post Facebook vinculado
+                                    Post Facebook vinculado
                                   </span>
                                 )}
                               </div>
@@ -3002,7 +3056,7 @@ export default function IntiTechApp() {
         </>
       ) : (
         /* ==============================================================
-           VISTA PÚBLICA (INICIO REDISEÑADO + TIKTOK + FACEBOOK + WHATSAPP + CATÁLOGO CON IMÁGENES)
+           VISTA PÚBLICA (MANTIENE SESIÓN DE STAFF SI ESTÁ LOGUEADO)
            ============================================================== */
         <>
           <header className="bg-[#0e1014]/95 backdrop-blur-md border-b border-[#23262f] sticky top-0 z-30">
@@ -3080,7 +3134,7 @@ export default function IntiTechApp() {
                   rel="noreferrer"
                   className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#163826] border border-[#25d366]/50 hover:bg-[#1e4d34] text-xs font-extrabold text-[#4ade80] transition"
                 >
-                  <span>💬</span> WhatsApp
+                  WhatsApp
                 </a>
 
                 <a
@@ -3089,7 +3143,7 @@ export default function IntiTechApp() {
                   rel="noreferrer"
                   className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#171b26] border border-[#2c3852] hover:border-[#60a5fa] text-xs font-bold text-[#93c5fd] transition"
                 >
-                  <span>📘</span> Facebook
+                  Facebook
                 </a>
 
                 <a
@@ -3098,26 +3152,44 @@ export default function IntiTechApp() {
                   rel="noreferrer"
                   className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#171920] border border-[#2f333f] hover:border-[#d4a23c]/60 text-xs font-bold text-[#e5b54f] transition"
                 >
-                  <span>🎵</span> TikTok
+                  TikTok
                 </a>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorLogin("");
-                    setModalLoginOpen(true);
-                  }}
-                  className="px-3.5 py-2 rounded-lg bg-[#252219] border border-[#d4a23c]/50 hover:bg-[#332d1f] text-[#e5b54f] font-bold text-xs transition"
-                >
-                  Acceso Staff / Admin
-                </button>
+                {puedeVerStaff && cuentaActiva ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setVistaPublica("panel")}
+                      className="px-3.5 py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
+                    >
+                      Panel ({cuentaActiva.usuario})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cerrarSesionStaff}
+                      className="px-2.5 py-2 rounded-lg bg-[#181a1f] border border-[#2e323c] text-[#9ca3af] hover:text-white text-xs transition"
+                    >
+                      Salir
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorLogin("");
+                      setModalLoginOpen(true);
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-[#252219] border border-[#d4a23c]/50 hover:bg-[#332d1f] text-[#e5b54f] font-bold text-xs transition"
+                  >
+                    Acceso Staff / Admin
+                  </button>
+                )}
               </div>
             </div>
           </header>
 
           {vistaPublica === "inicio" ? (
             <main className="flex-1">
-              {/* 1. HERO ASIMÉTRICO CON BRILLO RADIAL Y TIKTOK DESTACADO EN VIVO */}
               <section className="relative overflow-hidden border-b border-[#22252e] bg-[radial-gradient(ellipse_at_top_left,_rgba(212,162,60,0.18),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(34,197,94,0.10),_transparent_55%)]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-7 space-y-6">
@@ -3161,7 +3233,7 @@ export default function IntiTechApp() {
                         rel="noreferrer"
                         className="px-4 py-3.5 rounded-xl bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/50 text-[#4ade80] font-extrabold text-xs sm:text-sm flex items-center gap-2 transition"
                       >
-                        <span>💬</span> WhatsApp Directo
+                        WhatsApp Directo
                       </a>
 
                       <a
@@ -3170,7 +3242,7 @@ export default function IntiTechApp() {
                         rel="noreferrer"
                         className="px-4 py-3.5 rounded-xl bg-[#16181f] hover:bg-[#1f222c] border border-[#323746] text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition"
                       >
-                        <span className="text-[#e5b54f]">▶</span> TikTok Oficial
+                        TikTok Oficial
                       </a>
 
                       <a
@@ -3179,7 +3251,7 @@ export default function IntiTechApp() {
                         rel="noreferrer"
                         className="px-4 py-3.5 rounded-xl bg-[#161c29] hover:bg-[#1d2536] border border-[#2e3c59] text-[#93c5fd] font-bold text-xs sm:text-sm flex items-center gap-2 transition"
                       >
-                        <span>📘</span> Facebook Oficial
+                        Facebook Oficial
                       </a>
 
                       <button
@@ -3190,7 +3262,7 @@ export default function IntiTechApp() {
                         }}
                         className="px-4 py-3.5 rounded-xl bg-transparent hover:bg-[#181a20] border border-[#2a2e39] text-[#9ca3af] hover:text-[#e5b54f] font-semibold text-xs transition"
                       >
-                        Rastrear Custodia QR ↓
+                        Rastrear Custodia QR
                       </button>
                     </div>
 
@@ -3222,13 +3294,12 @@ export default function IntiTechApp() {
                     </div>
                   </div>
 
-                  {/* Columna Derecha: Spotlight TikTok en Vivo */}
                   <div className="lg:col-span-5">
                     {videoDestacadoHero && (
                       <div className="bg-[#14161c] border border-[#d4a23c]/40 rounded-2xl p-4 sm:p-5 shadow-[0_20px_50px_rgba(0,0,0,0.65)] space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <span className="px-2.5 py-1 rounded-md bg-[#282112] border border-[#d4a23c]/50 text-[10px] font-black uppercase tracking-wider text-[#f3d078]">
-                            🔥 Destacado en TikTok
+                            Destacado en TikTok
                           </span>
                           <span className="text-[11px] font-semibold text-[#9ca3af]">
                             {videoDestacadoHero.fechaEvento}
@@ -3248,10 +3319,9 @@ export default function IntiTechApp() {
                 </div>
               </section>
 
-              {/* 2. FRANJA DE FORMATOS & ACTIVIDAD */}
               <div className="bg-[#14161c] border-b border-[#23262f] py-3 px-4 overflow-x-auto">
                 <div className="max-w-7xl mx-auto flex items-center justify-between gap-6 text-[11px] font-extrabold uppercase tracking-widest text-[#9ca3af] whitespace-nowrap">
-                  <span className="text-[#e5b54f]">★ RIFTBOUND SKIRMISH</span>
+                  <span className="text-[#e5b54f]">RIFTBOUND SKIRMISH</span>
                   <span>•</span>
                   <span className="text-white">COMMANDER NIGHT MTG</span>
                   <span>•</span>
@@ -3270,11 +3340,10 @@ export default function IntiTechApp() {
                   </div>
                 )}
 
-                {/* 3. CARTELERA OFICIAL FACEBOOK + NOVEDADES DE LA SEMANA */}
                 <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start bg-[#13161e] border border-[#262e40] rounded-2xl p-6">
                   <div className="lg:col-span-6 space-y-4">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#182236] border border-[#3b82f6]/40 text-[10px] font-extrabold uppercase tracking-widest text-[#93c5fd]">
-                      📘 Cartelera Oficial • Facebook
+                      Cartelera Oficial • Facebook
                     </div>
 
                     <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">
@@ -3321,7 +3390,7 @@ export default function IntiTechApp() {
                         rel="noreferrer"
                         className="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#3b82f6] text-white font-extrabold text-xs transition"
                       >
-                        Ir a la Página de Facebook ↗
+                        Ir a la Página de Facebook
                       </a>
                       <a
                         href={WHATSAPP_GENERAL_URL}
@@ -3329,7 +3398,7 @@ export default function IntiTechApp() {
                         rel="noreferrer"
                         className="px-4 py-2.5 rounded-xl bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/50 text-[#4ade80] font-extrabold text-xs transition"
                       >
-                        💬 Escribir por WhatsApp
+                        Escribir por WhatsApp
                       </a>
                       <button
                         type="button"
@@ -3346,7 +3415,6 @@ export default function IntiTechApp() {
                   </div>
                 </section>
 
-                {/* 4. ARENA DE TORNEOS, NOTICIAS & CLIPS DE TIKTOK */}
                 <section className="space-y-6">
                   <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div>
@@ -3397,7 +3465,7 @@ export default function IntiTechApp() {
                           </h3>
 
                           <p className="text-xs font-semibold text-[#d4a23c]">
-                            📅 {item.fechaEvento}
+                            {item.fechaEvento}
                           </p>
 
                           <p className="text-xs text-[#9ca3af] leading-relaxed">
@@ -3428,7 +3496,6 @@ export default function IntiTechApp() {
                   </div>
                 </section>
 
-                {/* 5. BUSCADOR DE CARTAS Y STOCK POR SEDE (CON IMÁGENES SIEMPRE VISIBLES) */}
                 <section
                   id="seccion-catalogo-inicio"
                   className="bg-[#14161c] border border-[#262a36] rounded-2xl p-6 space-y-5"
@@ -3448,7 +3515,7 @@ export default function IntiTechApp() {
                       onClick={() => setVistaPublica("tienda")}
                       className="text-xs font-bold text-[#e5b54f] hover:underline self-start sm:self-auto"
                     >
-                      Ver catálogo completo ({cartas.length}) →
+                      Ver catálogo completo ({cartas.length})
                     </button>
                   </div>
 
@@ -3529,7 +3596,7 @@ export default function IntiTechApp() {
                                 S/. {c.precio.toFixed(2)}
                               </span>
                               <span className="text-[10px] text-[#4ade80] font-semibold">
-                                Reservar ↗
+                                Reservar
                               </span>
                             </div>
                           </div>
@@ -3539,7 +3606,6 @@ export default function IntiTechApp() {
                   )}
                 </section>
 
-                {/* 6. BÓVEDA DE CUSTODIA QR */}
                 <section
                   id="seccion-custodia-boveda"
                   className="bg-gradient-to-r from-[#14161c] via-[#181713] to-[#14161c] border border-[#2e2b20] rounded-2xl p-6 space-y-4"
@@ -3547,14 +3613,13 @@ export default function IntiTechApp() {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#d4a23c]">
-                        Servicio Entre Sedes • Miraflores ⇄ Lince
+                        Servicio en Sede y Entre Sedes • Miraflores &amp; Lince
                       </span>
                       <h2 className="text-lg sm:text-xl font-extrabold text-white">
                         Bóveda de Custodia &amp; Rastreo con Ticket QR
                       </h2>
                       <p className="text-xs text-[#9ca3af]">
-                        ¿Dejaste o esperas una carta entre nuestras sedes? Ingresa tu
-                        código o genera un pre-registro rápido.
+                        Registra una entrega en la misma sede o traslado entre sedes y obtén tu código QR al instante.
                       </p>
                     </div>
 
@@ -3572,7 +3637,10 @@ export default function IntiTechApp() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setTabModuloPublico("preregistro")}
+                        onClick={() => {
+                          setErrorCustodia("");
+                          setTabModuloPublico("preregistro");
+                        }}
                         className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
                           tabModuloPublico === "preregistro"
                             ? "bg-[#d4a23c] text-[#121316]"
@@ -3600,22 +3668,54 @@ export default function IntiTechApp() {
                       </div>
 
                       {custodiaMatch && infoPaqueteSeguimiento ? (
-                        <div className="bg-[#0e1014] border border-[#262932] rounded-xl p-4 space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                              <span className="text-xs font-mono font-bold text-[#e5b54f]">
-                                #{custodiaMatch.codigo}
-                              </span>
-                              <h3 className="text-sm font-bold text-white">
-                                {infoPaqueteSeguimiento.textoLimpio}
-                              </h3>
-                              <p className="text-[11px] text-[#9ca3af]">
-                                {custodiaMatch.origen} ➔ {custodiaMatch.destino} •
-                                Recoge: {custodiaMatch.comprador}
-                              </p>
+                        <div className="bg-[#0e1014] border border-[#262932] rounded-xl p-5 space-y-4">
+                          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-5">
+                            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                              <div className="bg-white p-2 rounded-lg shrink-0">
+                                <QRCodeSVG
+                                  value={`${origenAppUrl}/?pedido=${encodeURIComponent(
+                                    custodiaMatch.codigo
+                                  )}`}
+                                  size={124}
+                                  bgColor="#ffffff"
+                                  fgColor="#000000"
+                                />
+                              </div>
+
+                              <div className="space-y-1 text-center sm:text-left">
+                                <span className="text-xs font-mono font-bold text-[#e5b54f]">
+                                  #{custodiaMatch.codigo}
+                                </span>
+                                <h3 className="text-base font-bold text-white">
+                                  {infoPaqueteSeguimiento.textoLimpio}
+                                </h3>
+                                <p className="text-xs text-[#9ca3af]">
+                                  Sede Origen:{" "}
+                                  <strong className="text-white">{custodiaMatch.origen}</strong> →
+                                  Sede Destino:{" "}
+                                  <strong className="text-white">{custodiaMatch.destino}</strong>
+                                </p>
+                                <p className="text-xs text-[#9ca3af]">
+                                  Entrega: {custodiaMatch.vendedor} • Recoge:{" "}
+                                  {custodiaMatch.comprador}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const link = `${origenAppUrl}/?pedido=${encodeURIComponent(
+                                      custodiaMatch.codigo
+                                    )}`;
+                                    navigator.clipboard?.writeText(link);
+                                  }}
+                                  className="mt-1 inline-block px-3 py-1 rounded bg-[#252219] border border-[#d4a23c]/40 text-[11px] font-bold text-[#e5b54f]"
+                                >
+                                  Copiar enlace del Ticket QR
+                                </button>
+                              </div>
                             </div>
+
                             <span
-                              className={`px-3 py-1 rounded text-[11px] font-bold uppercase border ${badgeEstadoTabla(
+                              className={`px-3 py-1 rounded text-[11px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
                                 custodiaMatch.estado
                               )}`}
                             >
@@ -3643,8 +3743,8 @@ export default function IntiTechApp() {
                         </div>
                       ) : (
                         <p className="text-xs text-[#6b7280]">
-                          Ingresa un código CUST-XXXX válido para visualizar el estado de
-                          entrega.
+                          Ingresa un código CUST-XXXX válido para visualizar el ticket QR y el
+                          estado de entrega.
                         </p>
                       )}
                     </div>
@@ -3703,34 +3803,45 @@ export default function IntiTechApp() {
                         className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
                       />
 
-                      <select
-                        value={origenCustodia}
-                        onChange={(e) =>
-                          setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
-                        }
-                        className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                      >
-                        <option value="Miraflores">Recepción: Sede Miraflores</option>
-                        <option value="Lince">Recepción: Sede Lince</option>
-                      </select>
+                      <div>
+                        <label className="block text-[11px] text-[#9ca3af] mb-1">
+                          Sede Origen
+                        </label>
+                        <select
+                          value={origenCustodia}
+                          onChange={(e) =>
+                            setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
+                          }
+                          className="w-full bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
+                        >
+                          <option value="Miraflores">Sede Miraflores</option>
+                          <option value="Lince">Sede Lince</option>
+                        </select>
+                      </div>
 
-                      <select
-                        value={destinoCustodia}
-                        onChange={(e) =>
-                          setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
-                        }
-                        className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                      >
-                        <option value="Lince">Entrega: Sede Lince</option>
-                        <option value="Miraflores">Entrega: Sede Miraflores</option>
-                      </select>
+                      <div>
+                        <label className="block text-[11px] text-[#9ca3af] mb-1">
+                          Sede Destino
+                        </label>
+                        <select
+                          value={destinoCustodia}
+                          onChange={(e) =>
+                            setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
+                          }
+                          className="w-full bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
+                        >
+                          <option value="Miraflores">Sede Miraflores</option>
+                          <option value="Lince">Sede Lince</option>
+                        </select>
+                      </div>
 
-                      <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <label className="text-[11px] text-[#9ca3af] cursor-pointer">
-                          Foto opcional:{" "}
+                      <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                        <label className="text-[11px] text-[#e5b54f] font-semibold cursor-pointer">
+                          Foto obligatoria:{" "}
                           <input
                             type="file"
                             accept="image/*"
+                            required
                             onChange={manejarSeleccionFoto}
                             className="text-[11px] text-[#e5b54f]"
                           />
@@ -3762,9 +3873,6 @@ export default function IntiTechApp() {
               </div>
             </main>
           ) : (
-            /* ============================================================
-               OTRAS VISTAS PÚBLICAS (CATÁLOGO / TORNEOS / SEDES / CUSTODIA)
-               ============================================================ */
             <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 space-y-6">
               {errorDb && (
                 <div className="p-3.5 rounded-lg bg-red-950/70 border border-red-500/40 text-red-200 text-xs">
@@ -3855,7 +3963,7 @@ export default function IntiTechApp() {
                               S/. {c.precio.toFixed(2)}
                             </span>
                             <span className="text-[10px] text-[#4ade80] font-semibold">
-                              Ver y Reservar ↗
+                              Ver y Reservar
                             </span>
                           </div>
                         </div>
@@ -3883,7 +3991,7 @@ export default function IntiTechApp() {
                         rel="noreferrer"
                         className="px-3.5 py-2 rounded-lg bg-[#163826] border border-[#25d366]/50 text-xs font-extrabold text-[#4ade80]"
                       >
-                        💬 WhatsApp ↗
+                        WhatsApp
                       </a>
                       <a
                         href={FACEBOOK_OFICIAL_URL}
@@ -3891,7 +3999,7 @@ export default function IntiTechApp() {
                         rel="noreferrer"
                         className="px-3.5 py-2 rounded-lg bg-[#162238] border border-[#3b82f6]/40 text-xs font-bold text-[#93c5fd]"
                       >
-                        Facebook Oficial ↗
+                        Facebook Oficial
                       </a>
                       <a
                         href={TIKTOK_OFICIAL_URL}
@@ -3899,7 +4007,7 @@ export default function IntiTechApp() {
                         rel="noreferrer"
                         className="px-3.5 py-2 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-xs font-bold text-[#e5b54f]"
                       >
-                        TikTok Oficial ↗
+                        TikTok Oficial
                       </a>
                     </div>
                   </div>
@@ -3946,18 +4054,18 @@ export default function IntiTechApp() {
                           </h2>
                           <div className="space-y-1.5 text-xs text-[#d1d5db] pt-1">
                             <p>
-                              <strong className="text-white">📍 Dirección:</strong>{" "}
+                              <strong className="text-white">Dirección:</strong>{" "}
                               {info.direccion}
                             </p>
                             <p className="text-[#9ca3af] text-[11px]">
                               Ref.: {info.referencia}
                             </p>
                             <p>
-                              <strong className="text-white">🕒 Horario:</strong>{" "}
+                              <strong className="text-white">Horario:</strong>{" "}
                               {info.horario}
                             </p>
                             <p>
-                              <strong className="text-white">📱 WhatsApp:</strong>{" "}
+                              <strong className="text-white">WhatsApp:</strong>{" "}
                               {info.whatsappVisible}
                             </p>
                           </div>
@@ -3973,7 +4081,7 @@ export default function IntiTechApp() {
                             rel="noreferrer"
                             className="py-2.5 px-3 rounded-xl bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-extrabold text-xs text-center transition"
                           >
-                            💬 WhatsApp Sede
+                            WhatsApp Sede
                           </a>
                           <a
                             href={info.mapsUrl}
@@ -3981,7 +4089,7 @@ export default function IntiTechApp() {
                             rel="noreferrer"
                             className="py-2.5 px-3 rounded-xl bg-[#252219] hover:bg-[#332d1f] border border-[#d4a23c]/50 text-[#e5b54f] font-extrabold text-xs text-center transition"
                           >
-                            🗺️ Google Maps ↗
+                            Google Maps
                           </a>
                         </div>
                       </div>
@@ -3998,7 +4106,7 @@ export default function IntiTechApp() {
                         Módulo de Custodia con QR
                       </h2>
                       <p className="text-xs text-[#9ca3af]">
-                        Entrega segura de cartas entre Miraflores y Lince con seguimiento
+                        Entrega segura de cartas en sede o entre Miraflores y Lince con seguimiento
                         en vivo.
                       </p>
                     </div>
@@ -4016,7 +4124,10 @@ export default function IntiTechApp() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setTabModuloPublico("preregistro")}
+                        onClick={() => {
+                          setErrorCustodia("");
+                          setTabModuloPublico("preregistro");
+                        }}
                         className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
                           tabModuloPublico === "preregistro"
                             ? "bg-[#d4a23c] text-[#121316]"
@@ -4044,22 +4155,54 @@ export default function IntiTechApp() {
                       </div>
 
                       {custodiaMatch && infoPaqueteSeguimiento ? (
-                        <div className="bg-[#121316] border border-[#262932] rounded-xl p-4 space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                              <span className="text-xs font-mono font-bold text-[#e5b54f]">
-                                #{custodiaMatch.codigo}
-                              </span>
-                              <h3 className="text-sm font-bold text-white">
-                                {infoPaqueteSeguimiento.textoLimpio}
-                              </h3>
-                              <p className="text-[11px] text-[#9ca3af]">
-                                {custodiaMatch.origen} ➔ {custodiaMatch.destino} •
-                                Destinatario: {custodiaMatch.comprador}
-                              </p>
+                        <div className="bg-[#121316] border border-[#262932] rounded-xl p-5 space-y-4">
+                          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-5">
+                            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                              <div className="bg-white p-2 rounded-lg shrink-0">
+                                <QRCodeSVG
+                                  value={`${origenAppUrl}/?pedido=${encodeURIComponent(
+                                    custodiaMatch.codigo
+                                  )}`}
+                                  size={124}
+                                  bgColor="#ffffff"
+                                  fgColor="#000000"
+                                />
+                              </div>
+
+                              <div className="space-y-1 text-center sm:text-left">
+                                <span className="text-xs font-mono font-bold text-[#e5b54f]">
+                                  #{custodiaMatch.codigo}
+                                </span>
+                                <h3 className="text-base font-bold text-white">
+                                  {infoPaqueteSeguimiento.textoLimpio}
+                                </h3>
+                                <p className="text-xs text-[#9ca3af]">
+                                  Sede Origen:{" "}
+                                  <strong className="text-white">{custodiaMatch.origen}</strong> →
+                                  Sede Destino:{" "}
+                                  <strong className="text-white">{custodiaMatch.destino}</strong>
+                                </p>
+                                <p className="text-xs text-[#9ca3af]">
+                                  Entrega: {custodiaMatch.vendedor} • Destinatario:{" "}
+                                  {custodiaMatch.comprador}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const link = `${origenAppUrl}/?pedido=${encodeURIComponent(
+                                      custodiaMatch.codigo
+                                    )}`;
+                                    navigator.clipboard?.writeText(link);
+                                  }}
+                                  className="mt-1 inline-block px-3 py-1 rounded bg-[#252219] border border-[#d4a23c]/40 text-[11px] font-bold text-[#e5b54f]"
+                                >
+                                  Copiar enlace del Ticket QR
+                                </button>
+                              </div>
                             </div>
+
                             <span
-                              className={`px-3 py-1 rounded text-[11px] font-bold uppercase border ${badgeEstadoTabla(
+                              className={`px-3 py-1 rounded text-[11px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
                                 custodiaMatch.estado
                               )}`}
                             >
@@ -4087,7 +4230,7 @@ export default function IntiTechApp() {
                         </div>
                       ) : (
                         <p className="text-xs text-[#6b7280]">
-                          Ingresa un código CUST-XXXX válido para ver su estado.
+                          Ingresa un código CUST-XXXX válido para ver su QR y estado.
                         </p>
                       )}
                     </div>
@@ -4146,34 +4289,45 @@ export default function IntiTechApp() {
                         className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
                       />
 
-                      <select
-                        value={origenCustodia}
-                        onChange={(e) =>
-                          setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
-                        }
-                        className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                      >
-                        <option value="Miraflores">Recepción: Sede Miraflores</option>
-                        <option value="Lince">Recepción: Sede Lince</option>
-                      </select>
+                      <div>
+                        <label className="block text-[11px] text-[#9ca3af] mb-1">
+                          Sede Origen
+                        </label>
+                        <select
+                          value={origenCustodia}
+                          onChange={(e) =>
+                            setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
+                          }
+                          className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
+                        >
+                          <option value="Miraflores">Sede Miraflores</option>
+                          <option value="Lince">Sede Lince</option>
+                        </select>
+                      </div>
 
-                      <select
-                        value={destinoCustodia}
-                        onChange={(e) =>
-                          setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
-                        }
-                        className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                      >
-                        <option value="Lince">Entrega: Sede Lince</option>
-                        <option value="Miraflores">Entrega: Sede Miraflores</option>
-                      </select>
+                      <div>
+                        <label className="block text-[11px] text-[#9ca3af] mb-1">
+                          Sede Destino
+                        </label>
+                        <select
+                          value={destinoCustodia}
+                          onChange={(e) =>
+                            setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
+                          }
+                          className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
+                        >
+                          <option value="Miraflores">Sede Miraflores</option>
+                          <option value="Lince">Sede Lince</option>
+                        </select>
+                      </div>
 
                       <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <label className="text-[11px] text-[#9ca3af] cursor-pointer">
-                          Foto opcional:{" "}
+                        <label className="text-[11px] text-[#e5b54f] font-semibold cursor-pointer">
+                          Foto obligatoria:{" "}
                           <input
                             type="file"
                             accept="image/*"
+                            required
                             onChange={manejarSeleccionFoto}
                             className="text-[11px] text-[#e5b54f]"
                           />
@@ -4223,7 +4377,7 @@ export default function IntiTechApp() {
               rel="noreferrer"
               className="hover:text-[#4ade80] transition"
             >
-              WhatsApp +51 989 826 899 ↗
+              WhatsApp +51 989 826 899
             </a>
             <span>•</span>
             <a
@@ -4232,7 +4386,7 @@ export default function IntiTechApp() {
               rel="noreferrer"
               className="hover:text-[#93c5fd] transition"
             >
-              Facebook Oficial ↗
+              Facebook Oficial
             </a>
             <span>•</span>
             <a
@@ -4241,7 +4395,7 @@ export default function IntiTechApp() {
               rel="noreferrer"
               className="hover:text-[#e5b54f] transition"
             >
-              TikTok @intitechcoleccionables ↗
+              TikTok @intitechcoleccionables
             </a>
           </div>
         </div>
@@ -4498,37 +4652,53 @@ export default function IntiTechApp() {
                 onChange={(e) => setDetalleCartaInput(e.target.value)}
                 className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
               />
-              <select
-                value={origenCustodia}
-                onChange={(e) =>
-                  setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
-                }
-                className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-              >
-                <option value="Miraflores">Origen: Miraflores</option>
-                <option value="Lince">Origen: Lince</option>
-              </select>
-              <select
-                value={destinoCustodia}
-                onChange={(e) =>
-                  setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
-                }
-                className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-              >
-                <option value="Lince">Destino: Lince</option>
-                <option value="Miraflores">Destino: Miraflores</option>
-              </select>
+              <div>
+                <label className="block text-[11px] text-[#9ca3af] mb-1">
+                  Sede Origen
+                </label>
+                <select
+                  value={origenCustodia}
+                  onChange={(e) =>
+                    setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
+                  }
+                  className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                >
+                  <option value="Miraflores">Miraflores</option>
+                  <option value="Lince">Lince</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-[#9ca3af] mb-1">
+                  Sede Destino
+                </label>
+                <select
+                  value={destinoCustodia}
+                  onChange={(e) =>
+                    setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
+                  }
+                  className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                >
+                  <option value="Miraflores">Miraflores</option>
+                  <option value="Lince">Lince</option>
+                </select>
+              </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] text-[#9ca3af] mb-1">
-                  Foto de evidencia en mostrador
+                <label className="block text-[11px] text-[#e5b54f] font-semibold mb-1">
+                  Foto de evidencia en mostrador (obligatoria)
                 </label>
                 <input
                   type="file"
                   accept="image/*"
+                  required
                   onChange={manejarSeleccionFoto}
                   className="text-[11px] text-[#e5b54f]"
                 />
+                {nombreFotoInput && (
+                  <span className="block text-[11px] text-[#4ade80] mt-1">
+                    Archivo listo: {nombreFotoInput}
+                  </span>
+                )}
               </div>
 
               {errorCustodia && (
@@ -4609,7 +4779,7 @@ export default function IntiTechApp() {
                   rel="noreferrer"
                   className="block w-full py-2 px-3 rounded-lg bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs text-center transition"
                 >
-                  💬 Reservar Miraflores
+                  Reservar Miraflores
                 </a>
               </div>
 
@@ -4629,7 +4799,7 @@ export default function IntiTechApp() {
                   rel="noreferrer"
                   className="block w-full py-2 px-3 rounded-lg bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs text-center transition"
                 >
-                  💬 Reservar Lince
+                  Reservar Lince
                 </a>
               </div>
             </div>
