@@ -427,8 +427,6 @@ const TORNEOS_INICIALES: NoticiaTorneo[] = [
   },
 ];
 
-const CACHE_IMAGENES_CARTAS: Record<string, string | null> = {};
-
 function limpiarTelefonoPeru(telefono: string): string {
   const soloDigitos = telefono.replace(/\D/g, "");
   if (!soloDigitos) return CONFIG_SEDES.Miraflores.whatsapp;
@@ -615,24 +613,10 @@ function ImagenCartaOficial({
   carta: Carta;
   compacta?: boolean;
 }) {
-  const calidad = compacta ? "ref" : "hd";
-  const claveCache = `${carta.juego}:${carta.nombre.toLowerCase()}:${calidad}`;
-  const tieneCache = Object.prototype.hasOwnProperty.call(
-    CACHE_IMAGENES_CARTAS,
-    claveCache
-  );
-  const [urlImagen, setUrlImagen] = useState<string | null>(
-    tieneCache ? CACHE_IMAGENES_CARTAS[claveCache] : null
-  );
-  const [buscando, setBuscando] = useState<boolean>(!tieneCache);
+  const [urlImagen, setUrlImagen] = useState<string | null>(null);
+  const [buscando, setBuscando] = useState<boolean>(true);
 
   useEffect(() => {
-    if (Object.prototype.hasOwnProperty.call(CACHE_IMAGENES_CARTAS, claveCache)) {
-      setUrlImagen(CACHE_IMAGENES_CARTAS[claveCache]);
-      setBuscando(false);
-      return;
-    }
-
     let activo = true;
     const buscarImagen = async () => {
       setBuscando(true);
@@ -658,8 +642,8 @@ function ImagenCartaOficial({
                 null
               : data?.image_uris?.large ||
                 data?.card_faces?.[0]?.image_uris?.large ||
+                data?.image_uris?.png ||
                 data?.image_uris?.normal ||
-                data?.card_faces?.[0]?.image_uris?.normal ||
                 null;
           }
         } else {
@@ -680,7 +664,6 @@ function ImagenCartaOficial({
       } catch {
         // Mantiene el ícono de respaldo si no hay resultado
       } finally {
-        CACHE_IMAGENES_CARTAS[claveCache] = encontrada;
         if (activo) {
           setUrlImagen(encontrada);
           setBuscando(false);
@@ -692,18 +675,18 @@ function ImagenCartaOficial({
     return () => {
       activo = false;
     };
-  }, [carta.juego, carta.nombre, claveCache, compacta]);
+  }, [carta.juego, carta.nombre, compacta]);
 
   const dimensiones = compacta
     ? "w-20 h-28"
-    : "w-52 sm:w-60 aspect-[5/7]";
+    : "w-64 sm:w-72 aspect-[5/7]";
 
   if (buscando) {
     return (
       <div
-        className={`${dimensiones} rounded-xl bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-[11px] text-[#9ca3af] text-center px-2 animate-pulse shrink-0`}
+        className={`${dimensiones} rounded-xl bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-xs text-[#9ca3af] text-center px-3 animate-pulse shrink-0`}
       >
-        Cargando carta...
+        Cargando carta en HD...
       </div>
     );
   }
@@ -714,8 +697,8 @@ function ImagenCartaOficial({
         src={urlImagen}
         alt={carta.nombre}
         className={`${dimensiones} ${
-          compacta ? "object-cover" : "object-contain bg-[#0c0d10] p-1"
-        } rounded-xl border border-[#d4a23c]/50 shadow-xl shrink-0`}
+          compacta ? "object-cover" : "object-contain bg-[#0c0d10] p-1.5"
+        } rounded-xl border border-[#d4a23c]/50 shadow-2xl shrink-0`}
       />
     );
   }
@@ -724,7 +707,7 @@ function ImagenCartaOficial({
     <div
       className={`${dimensiones} rounded-xl bg-gradient-to-br from-[#1d2029] to-[#121316] border border-[#2e323c] flex flex-col items-center justify-center gap-1 shrink-0`}
     >
-      <span className={compacta ? "text-2xl" : "text-4xl"}>
+      <span className={compacta ? "text-2xl" : "text-5xl"}>
         {carta.imagen || "🃏"}
       </span>
       <span className="text-[10px] uppercase tracking-wider text-[#9ca3af] font-bold">
@@ -4566,28 +4549,28 @@ export default function IntiTechApp() {
 
       {cartaDetalleModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
           onClick={() => setCartaDetalleModal(null)}
         >
           <div
-            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl max-w-3xl w-full p-6 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-start gap-3">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 w-full">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 w-full">
                 <ImagenCartaOficial carta={cartaDetalleModal} />
-                <div className="space-y-2 flex-1 text-center sm:text-left">
+                <div className="space-y-2.5 flex-1 text-center sm:text-left">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#e5b54f] block">
                     {cartaDetalleModal.juego} • {cartaDetalleModal.rareza}
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-black text-white leading-tight">
+                  <h3 className="text-2xl sm:text-3xl font-black text-white leading-tight">
                     {cartaDetalleModal.nombre}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#9ca3af]">
                     {cartaDetalleModal.expansion} • {cartaDetalleModal.idioma}
                   </p>
                   <div>
-                    <span className="inline-block px-2.5 py-1 rounded bg-[#121316] border border-[#2a2e39] text-[11px] text-[#d1d5db]">
+                    <span className="inline-block px-3 py-1 rounded-lg bg-[#121316] border border-[#2a2e39] text-xs text-[#d1d5db]">
                       Estado: {cartaDetalleModal.condicion}
                     </span>
                   </div>
