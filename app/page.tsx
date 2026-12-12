@@ -427,6 +427,8 @@ const TORNEOS_INICIALES: NoticiaTorneo[] = [
   },
 ];
 
+const CACHE_IMAGENES_CARTAS: Record<string, string | null> = {};
+
 function limpiarTelefonoPeru(telefono: string): string {
   const soloDigitos = telefono.replace(/\D/g, "");
   if (!soloDigitos) return CONFIG_SEDES.Miraflores.whatsapp;
@@ -606,11 +608,30 @@ function ReproductorTikTok({ url }: { url: string }) {
   );
 }
 
-function ImagenCartaOficial({ carta }: { carta: Carta }) {
-  const [urlImagen, setUrlImagen] = useState<string | null>(null);
-  const [buscando, setBuscando] = useState<boolean>(true);
+function ImagenCartaOficial({
+  carta,
+  compacta = false,
+}: {
+  carta: Carta;
+  compacta?: boolean;
+}) {
+  const claveCache = `${carta.juego}:${carta.nombre.toLowerCase()}`;
+  const tieneCache = Object.prototype.hasOwnProperty.call(
+    CACHE_IMAGENES_CARTAS,
+    claveCache
+  );
+  const [urlImagen, setUrlImagen] = useState<string | null>(
+    tieneCache ? CACHE_IMAGENES_CARTAS[claveCache] : null
+  );
+  const [buscando, setBuscando] = useState<boolean>(!tieneCache);
 
   useEffect(() => {
+    if (Object.prototype.hasOwnProperty.call(CACHE_IMAGENES_CARTAS, claveCache)) {
+      setUrlImagen(CACHE_IMAGENES_CARTAS[claveCache]);
+      setBuscando(false);
+      return;
+    }
+
     let activo = true;
     const buscarImagen = async () => {
       setBuscando(true);
@@ -619,6 +640,7 @@ function ImagenCartaOficial({ carta }: { carta: Carta }) {
         .replace(/\b(ex|gx|vmax|vstar|v|holo|foil|alt art|full art)\b/gi, "")
         .trim();
 
+      let encontrada: string | null = null;
       try {
         if (carta.juego === "Magic") {
           const res = await fetch(
@@ -628,11 +650,10 @@ function ImagenCartaOficial({ carta }: { carta: Carta }) {
           );
           if (res.ok) {
             const data = await res.json();
-            const img =
+            encontrada =
               data?.image_uris?.normal ||
               data?.card_faces?.[0]?.image_uris?.normal ||
               null;
-            if (activo && img) setUrlImagen(img);
           }
         } else {
           const res = await fetch(
@@ -642,14 +663,17 @@ function ImagenCartaOficial({ carta }: { carta: Carta }) {
           );
           if (res.ok) {
             const data = await res.json();
-            const img = data?.data?.[0]?.images?.small || null;
-            if (activo && img) setUrlImagen(img);
+            encontrada = data?.data?.[0]?.images?.small || null;
           }
         }
       } catch {
         // Mantiene el ícono de respaldo si no hay resultado
       } finally {
-        if (activo) setBuscando(false);
+        CACHE_IMAGENES_CARTAS[claveCache] = encontrada;
+        if (activo) {
+          setUrlImagen(encontrada);
+          setBuscando(false);
+        }
       }
     };
 
@@ -657,12 +681,16 @@ function ImagenCartaOficial({ carta }: { carta: Carta }) {
     return () => {
       activo = false;
     };
-  }, [carta]);
+  }, [carta.juego, carta.nombre, claveCache]);
+
+  const dimensiones = compacta ? "w-20 h-28" : "w-28 h-40";
 
   if (buscando) {
     return (
-      <div className="w-28 h-40 rounded-xl bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-[10px] text-[#9ca3af] animate-pulse shrink-0">
-        Cargando arte...
+      <div
+        className={`${dimensiones} rounded-xl bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-[10px] text-[#9ca3af] text-center px-1 animate-pulse shrink-0`}
+      >
+        Cargando...
       </div>
     );
   }
@@ -672,14 +700,18 @@ function ImagenCartaOficial({ carta }: { carta: Carta }) {
       <img
         src={urlImagen}
         alt={carta.nombre}
-        className="w-28 h-40 object-cover rounded-xl border border-[#d4a23c]/50 shadow-lg shrink-0"
+        className={`${dimensiones} object-cover rounded-xl border border-[#d4a23c]/50 shadow-lg shrink-0`}
       />
     );
   }
 
   return (
-    <div className="w-28 h-40 rounded-xl bg-gradient-to-br from-[#1d2029] to-[#121316] border border-[#2e323c] flex flex-col items-center justify-center gap-1 shrink-0">
-      <span className="text-3xl">{carta.imagen || "🃏"}</span>
+    <div
+      className={`${dimensiones} rounded-xl bg-gradient-to-br from-[#1d2029] to-[#121316] border border-[#2e323c] flex flex-col items-center justify-center gap-1 shrink-0`}
+    >
+      <span className={compacta ? "text-2xl" : "text-3xl"}>
+        {carta.imagen || "🃏"}
+      </span>
       <span className="text-[9px] uppercase tracking-wider text-[#9ca3af] font-bold">
         {carta.juego}
       </span>
@@ -2973,7 +3005,7 @@ export default function IntiTechApp() {
         </>
       ) : (
         /* ==============================================================
-           VISTA PÚBLICA (INICIO REDISEÑADO + TIKTOK + FACEBOOK + WHATSAPP + CATÁLOGO)
+           VISTA PÚBLICA (INICIO REDISEÑADO + TIKTOK + FACEBOOK + WHATSAPP + CATÁLOGO CON IMÁGENES)
            ============================================================== */
         <>
           <header className="bg-[#0e1014]/95 backdrop-blur-md border-b border-[#23262f] sticky top-0 z-30">
@@ -3399,7 +3431,7 @@ export default function IntiTechApp() {
                   </div>
                 </section>
 
-                {/* 5. BUSCADOR DE CARTAS Y STOCK POR SEDE */}
+                {/* 5. BUSCADOR DE CARTAS Y STOCK POR SEDE (CON IMÁGENES SIEMPRE VISIBLES) */}
                 <section
                   id="seccion-catalogo-inicio"
                   className="bg-[#14161c] border border-[#262a36] rounded-2xl p-6 space-y-5"
@@ -3461,10 +3493,12 @@ export default function IntiTechApp() {
                         <div
                           key={c.id}
                           onClick={() => setCartaDetalleModal(c)}
-                          className="bg-[#0e1014] border border-[#242834] hover:border-[#d4a23c]/70 rounded-xl p-4 flex items-center justify-between gap-3 cursor-pointer transition group"
+                          className="bg-[#0e1014] border border-[#242834] hover:border-[#d4a23c]/70 rounded-xl p-3.5 flex items-center gap-3.5 cursor-pointer transition group"
                         >
-                          <div className="min-w-0 space-y-1">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#e5b54f]">
+                          <ImagenCartaOficial carta={c} compacta />
+
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#e5b54f] block truncate">
                               {c.juego} • {c.condicion}
                             </span>
                             <h3 className="text-sm font-bold text-white truncate group-hover:text-[#f3d078]">
@@ -3473,7 +3507,7 @@ export default function IntiTechApp() {
                             <p className="text-[11px] text-[#9ca3af] truncate">
                               {c.expansion}
                             </p>
-                            <div className="flex items-center gap-2 pt-1 text-[10px]">
+                            <div className="flex items-center gap-1.5 pt-1 text-[10px] flex-wrap">
                               <span
                                 className={`px-2 py-0.5 rounded font-semibold ${
                                   c.miraflores > 0
@@ -3481,7 +3515,7 @@ export default function IntiTechApp() {
                                     : "bg-[#1a1c22] text-[#6b7280]"
                                 }`}
                               >
-                                Miraflores: {c.miraflores}
+                                Mir: {c.miraflores}
                               </span>
                               <span
                                 className={`px-2 py-0.5 rounded font-semibold ${
@@ -3490,18 +3524,17 @@ export default function IntiTechApp() {
                                     : "bg-[#1a1c22] text-[#6b7280]"
                                 }`}
                               >
-                                Lince: {c.lince}
+                                Lin: {c.lince}
                               </span>
                             </div>
-                          </div>
-
-                          <div className="text-right shrink-0">
-                            <span className="text-base font-black text-[#e5b54f] block">
-                              S/. {c.precio.toFixed(2)}
-                            </span>
-                            <span className="text-[10px] text-[#4ade80] font-semibold">
-                              Reservar ↗
-                            </span>
+                            <div className="flex items-center justify-between pt-1">
+                              <span className="text-sm font-black text-[#e5b54f]">
+                                S/. {c.precio.toFixed(2)}
+                              </span>
+                              <span className="text-[10px] text-[#4ade80] font-semibold">
+                                Reservar ↗
+                              </span>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -3747,10 +3780,10 @@ export default function IntiTechApp() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <h1 className="text-xl font-extrabold text-white">
-                        Catálogo de Cartas Singles
+                        Catálogo de Cartas Singles ({cartasFiltradas.length})
                       </h1>
                       <p className="text-xs text-[#9ca3af]">
-                        Haz clic en cualquier carta para ver su arte oficial y reservarla por WhatsApp
+                        Haz clic en cualquier carta para ampliarla y reservarla directo por WhatsApp
                       </p>
                     </div>
                   </div>
@@ -3788,17 +3821,19 @@ export default function IntiTechApp() {
                       <div
                         key={c.id}
                         onClick={() => setCartaDetalleModal(c)}
-                        className="bg-[#121316] border border-[#262932] hover:border-[#d4a23c]/60 rounded-xl p-4 flex items-center justify-between gap-3 cursor-pointer transition"
+                        className="bg-[#121316] border border-[#262932] hover:border-[#d4a23c]/60 rounded-xl p-3.5 flex items-center gap-3.5 cursor-pointer transition group"
                       >
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold uppercase text-[#e5b54f]">
+                        <ImagenCartaOficial carta={c} compacta />
+
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <span className="text-[10px] font-bold uppercase text-[#e5b54f] block truncate">
                             {c.juego} • {c.condicion}
                           </span>
-                          <h3 className="text-sm font-bold text-white truncate mt-0.5">
+                          <h3 className="text-sm font-bold text-white truncate group-hover:text-[#f3d078]">
                             {c.nombre}
                           </h3>
                           <p className="text-[11px] text-[#9ca3af] truncate">{c.expansion}</p>
-                          <div className="flex items-center gap-2 mt-2 text-[10px]">
+                          <div className="flex items-center gap-1.5 pt-1 text-[10px] flex-wrap">
                             <span
                               className={`px-2 py-0.5 rounded font-semibold ${
                                 c.miraflores > 0
@@ -3806,7 +3841,7 @@ export default function IntiTechApp() {
                                   : "bg-[#1c1f26] text-[#6b7280]"
                               }`}
                             >
-                              Miraflores: {c.miraflores}
+                              Mir: {c.miraflores}
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded font-semibold ${
@@ -3815,18 +3850,17 @@ export default function IntiTechApp() {
                                   : "bg-[#1c1f26] text-[#6b7280]"
                               }`}
                             >
-                              Lince: {c.lince}
+                              Lin: {c.lince}
                             </span>
                           </div>
-                        </div>
-
-                        <div className="text-right shrink-0">
-                          <span className="text-sm font-extrabold text-[#e5b54f] block">
-                            S/. {c.precio.toFixed(2)}
-                          </span>
-                          <span className="text-[10px] text-[#4ade80] font-semibold">
-                            Ver y Reservar ↗
-                          </span>
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-sm font-extrabold text-[#e5b54f]">
+                              S/. {c.precio.toFixed(2)}
+                            </span>
+                            <span className="text-[10px] text-[#4ade80] font-semibold">
+                              Ver y Reservar ↗
+                            </span>
+                          </div>
                         </div>
                       </div>
                     ))}
