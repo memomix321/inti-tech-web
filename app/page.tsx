@@ -657,13 +657,16 @@ function ImagenCartaOficial({
           }
         } else {
           const res = await fetch(
-            `https://api.pokemontcg.io/v2/cards?q=name:"${encodeURIComponent(
+            `https://api.tcgdex.net/v2/en/cards?name=${encodeURIComponent(
               nombreLimpio || carta.nombre
-            )}"&pageSize=1`
+            )}`
           );
           if (res.ok) {
             const data = await res.json();
-            encontrada = data?.data?.[0]?.images?.small || null;
+            const conImagen = Array.isArray(data)
+              ? data.find((item: { image?: string }) => Boolean(item?.image))
+              : null;
+            encontrada = conImagen?.image ? `${conImagen.image}/low.webp` : null;
           }
         }
       } catch {
@@ -1114,7 +1117,6 @@ export default function IntiTechApp() {
     await sincronizarCuentaEnDb(actualizada);
   };
 
-  // Publicar o eliminar Torneo / Noticia con TikTok y/o Facebook
   const publicarTorneoRedes = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorTorneoAdmin("");
@@ -3489,7 +3491,7 @@ export default function IntiTechApp() {
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
-                      {cartasFiltradas.slice(0, 6).map((c) => (
+                      {cartasFiltradas.slice(0, 9).map((c) => (
                         <div
                           key={c.id}
                           onClick={() => setCartaDetalleModal(c)}
