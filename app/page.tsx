@@ -615,7 +615,8 @@ function ImagenCartaOficial({
   carta: Carta;
   compacta?: boolean;
 }) {
-  const claveCache = `${carta.juego}:${carta.nombre.toLowerCase()}`;
+  const calidad = compacta ? "ref" : "hd";
+  const claveCache = `${carta.juego}:${carta.nombre.toLowerCase()}:${calidad}`;
   const tieneCache = Object.prototype.hasOwnProperty.call(
     CACHE_IMAGENES_CARTAS,
     claveCache
@@ -650,10 +651,16 @@ function ImagenCartaOficial({
           );
           if (res.ok) {
             const data = await res.json();
-            encontrada =
-              data?.image_uris?.normal ||
-              data?.card_faces?.[0]?.image_uris?.normal ||
-              null;
+            encontrada = compacta
+              ? data?.image_uris?.normal ||
+                data?.card_faces?.[0]?.image_uris?.normal ||
+                data?.image_uris?.large ||
+                null
+              : data?.image_uris?.large ||
+                data?.card_faces?.[0]?.image_uris?.large ||
+                data?.image_uris?.normal ||
+                data?.card_faces?.[0]?.image_uris?.normal ||
+                null;
           }
         } else {
           const res = await fetch(
@@ -666,7 +673,8 @@ function ImagenCartaOficial({
             const conImagen = Array.isArray(data)
               ? data.find((item: { image?: string }) => Boolean(item?.image))
               : null;
-            encontrada = conImagen?.image ? `${conImagen.image}/low.webp` : null;
+            const sufijo = compacta ? "low.webp" : "high.webp";
+            encontrada = conImagen?.image ? `${conImagen.image}/${sufijo}` : null;
           }
         }
       } catch {
@@ -684,16 +692,18 @@ function ImagenCartaOficial({
     return () => {
       activo = false;
     };
-  }, [carta.juego, carta.nombre, claveCache]);
+  }, [carta.juego, carta.nombre, claveCache, compacta]);
 
-  const dimensiones = compacta ? "w-20 h-28" : "w-28 h-40";
+  const dimensiones = compacta
+    ? "w-20 h-28"
+    : "w-52 sm:w-60 aspect-[5/7]";
 
   if (buscando) {
     return (
       <div
-        className={`${dimensiones} rounded-xl bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-[10px] text-[#9ca3af] text-center px-1 animate-pulse shrink-0`}
+        className={`${dimensiones} rounded-xl bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-[11px] text-[#9ca3af] text-center px-2 animate-pulse shrink-0`}
       >
-        Cargando...
+        Cargando carta...
       </div>
     );
   }
@@ -703,7 +713,9 @@ function ImagenCartaOficial({
       <img
         src={urlImagen}
         alt={carta.nombre}
-        className={`${dimensiones} object-cover rounded-xl border border-[#d4a23c]/50 shadow-lg shrink-0`}
+        className={`${dimensiones} ${
+          compacta ? "object-cover" : "object-contain bg-[#0c0d10] p-1"
+        } rounded-xl border border-[#d4a23c]/50 shadow-xl shrink-0`}
       />
     );
   }
@@ -712,10 +724,10 @@ function ImagenCartaOficial({
     <div
       className={`${dimensiones} rounded-xl bg-gradient-to-br from-[#1d2029] to-[#121316] border border-[#2e323c] flex flex-col items-center justify-center gap-1 shrink-0`}
     >
-      <span className={compacta ? "text-2xl" : "text-3xl"}>
+      <span className={compacta ? "text-2xl" : "text-4xl"}>
         {carta.imagen || "🃏"}
       </span>
-      <span className="text-[9px] uppercase tracking-wider text-[#9ca3af] font-bold">
+      <span className="text-[10px] uppercase tracking-wider text-[#9ca3af] font-bold">
         {carta.juego}
       </span>
     </div>
@@ -4558,48 +4570,50 @@ export default function IntiTechApp() {
           onClick={() => setCartaDetalleModal(null)}
         >
           <div
-            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-start gap-3">
-              <div className="flex items-start gap-3.5">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 w-full">
                 <ImagenCartaOficial carta={cartaDetalleModal} />
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase text-[#e5b54f]">
+                <div className="space-y-2 flex-1 text-center sm:text-left">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#e5b54f] block">
                     {cartaDetalleModal.juego} • {cartaDetalleModal.rareza}
                   </span>
-                  <h3 className="text-lg font-extrabold text-white leading-tight">
+                  <h3 className="text-xl sm:text-2xl font-black text-white leading-tight">
                     {cartaDetalleModal.nombre}
                   </h3>
-                  <p className="text-xs text-[#9ca3af]">
+                  <p className="text-xs sm:text-sm text-[#9ca3af]">
                     {cartaDetalleModal.expansion} • {cartaDetalleModal.idioma}
                   </p>
-                  <span className="inline-block px-2 py-0.5 rounded bg-[#121316] border border-[#2a2e39] text-[10px] text-[#d1d5db]">
-                    Estado: {cartaDetalleModal.condicion}
-                  </span>
+                  <div>
+                    <span className="inline-block px-2.5 py-1 rounded bg-[#121316] border border-[#2a2e39] text-[11px] text-[#d1d5db]">
+                      Estado: {cartaDetalleModal.condicion}
+                    </span>
+                  </div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setCartaDetalleModal(null)}
-                className="text-xs text-[#9ca3af] hover:text-white"
+                className="text-sm text-[#9ca3af] hover:text-white px-2 py-1"
               >
                 ✕
               </button>
             </div>
 
             <div className="bg-[#121316] border border-[#262932] rounded-xl p-4 flex items-center justify-between">
-              <span className="text-xs text-[#9ca3af]">Precio en tienda</span>
-              <span className="text-xl font-extrabold text-[#e5b54f]">
+              <span className="text-xs sm:text-sm text-[#9ca3af]">Precio en tienda</span>
+              <span className="text-xl sm:text-2xl font-black text-[#e5b54f]">
                 S/. {cartaDetalleModal.precio.toFixed(2)}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-[#121316] border border-[#262932] rounded-lg p-3 space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="bg-[#121316] border border-[#262932] rounded-xl p-3.5 space-y-2.5">
                 <div>
                   <span className="text-[#9ca3af] block">Sede Miraflores</span>
-                  <span className="font-bold text-white mt-0.5 block">
+                  <span className="font-bold text-white text-sm mt-0.5 block">
                     {cartaDetalleModal.miraflores} unidad(es)
                   </span>
                 </div>
@@ -4610,16 +4624,16 @@ export default function IntiTechApp() {
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="block w-full py-1.5 px-2 rounded bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-[11px] text-center transition"
+                  className="block w-full py-2 px-3 rounded-lg bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs text-center transition"
                 >
                   💬 Reservar Miraflores
                 </a>
               </div>
 
-              <div className="bg-[#121316] border border-[#262932] rounded-lg p-3 space-y-2">
+              <div className="bg-[#121316] border border-[#262932] rounded-xl p-3.5 space-y-2.5">
                 <div>
                   <span className="text-[#9ca3af] block">Sede Lince</span>
-                  <span className="font-bold text-white mt-0.5 block">
+                  <span className="font-bold text-white text-sm mt-0.5 block">
                     {cartaDetalleModal.lince} unidad(es)
                   </span>
                 </div>
@@ -4630,7 +4644,7 @@ export default function IntiTechApp() {
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="block w-full py-1.5 px-2 rounded bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-[11px] text-center transition"
+                  className="block w-full py-2 px-3 rounded-lg bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs text-center transition"
                 >
                   💬 Reservar Lince
                 </a>
