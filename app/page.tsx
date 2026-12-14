@@ -712,7 +712,13 @@ function ImagenCartaOficial({
     <div
       className={`${dimensiones} rounded-xl bg-gradient-to-br from-[#1d2029] to-[#121316] border border-[#2e323c] flex flex-col items-center justify-center gap-1 shrink-0`}
     >
-      <span className={compacta ? "text-lg font-black text-[#e5b54f]" : "text-4xl font-black text-[#e5b54f]"}>
+      <span
+        className={
+          compacta
+            ? "text-lg font-black text-[#e5b54f]"
+            : "text-4xl font-black text-[#e5b54f]"
+        }
+      >
         {carta.imagen || "TCG"}
       </span>
       <span className="text-[10px] uppercase tracking-wider text-[#9ca3af] font-bold">
@@ -872,7 +878,7 @@ export default function IntiTechApp() {
   const [confirmacion, setConfirmacion] = useState<ConfirmacionPendiente | null>(null);
   const [ejecutandoConfirmacion, setEjecutandoConfirmacion] = useState<boolean>(false);
 
-  // Formulario Pre-registro / Nueva Custodia
+  // Formulario Pre-registro / Nueva Custodia (Flujo en 2 pasos: 1. Código -> 2. Foto con código)
   const [vendedorInput, setVendedorInput] = useState<string>("");
   const [contactoVendedorInput, setContactoVendedorInput] = useState<string>("");
   const [compradorInput, setCompradorInput] = useState<string>("");
@@ -888,6 +894,8 @@ export default function IntiTechApp() {
   const [errorCustodia, setErrorCustodia] = useState<string>("");
   const [ultimoCodigoCustodia, setUltimoCodigoCustodia] = useState<string>("");
   const [guardandoCustodia, setGuardandoCustodia] = useState<boolean>(false);
+  const [codigoGeneradoPaso1, setCodigoGeneradoPaso1] = useState<string>("");
+  const [idCustodiaPaso1, setIdCustodiaPaso1] = useState<number | null>(null);
 
   // Filtros y selección Panel de Gestión
   const [busquedaCustodia, setBusquedaCustodia] = useState<string>("");
@@ -1407,7 +1415,8 @@ export default function IntiTechApp() {
     }
   };
 
-  const registrarCustodiaCliente = async (e: React.FormEvent) => {
+  // PASO 1: Registra los datos y entrega el código CUST-XXXX para rotular el paquete o carta
+  const generarCodigoPreRegistro = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorCustodia("");
 
@@ -1416,17 +1425,25 @@ export default function IntiTechApp() {
       return;
     }
 
-    if (!fotoBase64Input) {
-      setErrorCustodia("La foto de evidencia es obligatoria para generar el ticket QR.");
-      return;
-    }
-
     setGuardandoCustodia(true);
-    const maxNum = encomiendas.reduce((acc, item) => {
+
+    const { data: ultimoRow } = await supabase
+      .from("custodias")
+      .select("codigo")
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const numDb = ultimoRow?.codigo
+      ? Number(String(ultimoRow.codigo).replace("CUST-", ""))
+      : 2000;
+    const maxLocal = encomiendas.reduce((acc, item) => {
       const num = Number(item.codigo.replace("CUST-", ""));
       return !isNaN(num) && num > acc ? num : acc;
     }, 2000);
-    const codigoCustodia = `CUST-${maxNum + 1}`;
+    const siguienteNum = Math.max(!isNaN(numDb) ? numDb : 2000, maxLocal) + 1;
+    const codigoCustodia = `CUST-${siguienteNum}`;
+
     const marcaTiempo = Date.now();
     setAhoraMs(marcaTiempo);
 
@@ -1453,7 +1470,7 @@ export default function IntiTechApp() {
       origen: origenCustodia,
       destino: destinoCustodia,
       estado: "Pre-registrado",
-      foto_url: fotoBase64Input,
+      foto_url: null,
       gestionado_por: autorRegistro,
     };
 
@@ -1461,19 +1478,69 @@ export default function IntiTechApp() {
     setGuardandoCustodia(false);
 
     if (error || !data) {
-      setErrorCustodia(`No se pudo guardar en Supabase: ${error?.message || "Error desconocido"}`);
+      setErrorCustodia(
+        `No se pudo generar el código en Supabase: ${error?.message || "Error desconocido"}`
+      );
       return;
     }
 
     const creada: EncomiendaCliente = mapearCustodiaDesdeDb(data);
     setEncomiendas((prev) => [creada, ...prev]);
-    setCustodiaSeleccionadaId(creada.id);
-    setEstadoDraftDetalle(creada.estado);
-    setUltimoCodigoCustodia(codigoCustodia);
-    setCodigoConsulta(codigoCustodia);
+    setIdCustodiaPaso1(creada.id);
+    setCodigoGeneradoPaso1(creada.codigo);
+    setFotoBase64Input("");
+    setNombreFotoInput("");
+  };
+
+  // PASO 2: Adjunta la foto donde ya aparece el código CUST-XXXX y finaliza el ticket QR
+  const completarFotoPreRegistro = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorCustodia("");
+
+    if (!idCustodiaPaso1 || !codigoGeneradoPaso1) {
+      setErrorCustodia("Primero genera el código de pre-registro.");
+      return;
+    }
+
+    if (!fotoBase64Input) {
+      setErrorCustodia(
+        `Adjunta la foto de la carta o paquete con el código ${codigoGeneradoPaso1} visible.`
+      );
+      return;
+    }
+
+    setGuardandoCustodia(true);
+    const { data, error } = await supabase
+      .from("custodias")
+      .update({ foto_url: fotoBase64Input })
+      .eq("id", idCustodiaPaso1)
+      .select()
+      .single();
+
+    setGuardandoCustodia(false);
+
+    if (error || !data) {
+      setErrorCustodia(
+        `No se pudo guardar la foto en Supabase: ${error?.message || "Error desconocido"}`
+      );
+      return;
+    }
+
+    const actualizada: EncomiendaCliente = mapearCustodiaDesdeDb(data);
+    setEncomiendas((prev) =>
+      prev.map((item) => (item.id === actualizada.id ? actualizada : item))
+    );
+
+    const codigoFinal = codigoGeneradoPaso1;
+    setCustodiaSeleccionadaId(actualizada.id);
+    setEstadoDraftDetalle(actualizada.estado);
+    setUltimoCodigoCustodia(codigoFinal);
+    setCodigoConsulta(codigoFinal);
     setTabModuloPublico("consultar");
     setModalNuevaCustodiaStaff(false);
 
+    setIdCustodiaPaso1(null);
+    setCodigoGeneradoPaso1("");
     setVendedorInput("");
     setContactoVendedorInput("");
     setCompradorInput("");
@@ -1830,6 +1897,180 @@ export default function IntiTechApp() {
 
   const enPanelInterno = puedeVerStaff && cuentaActiva && vistaPublica === "panel";
 
+  const renderFormularioCustodiaDosPasos = (bgInputClass: string, enModal = false) => {
+    const spanFull = enModal ? "sm:col-span-2" : "md:col-span-2";
+    const gridCols = enModal
+      ? "grid-cols-1 sm:grid-cols-2"
+      : "grid-cols-1 md:grid-cols-2";
+
+    if (!codigoGeneradoPaso1) {
+      return (
+        <form
+          onSubmit={generarCodigoPreRegistro}
+          className={`grid ${gridCols} gap-3 pt-2 border-t border-[#26251e] text-xs`}
+        >
+          <div
+            className={`${spanFull} bg-[#1a1812] border border-[#d4a23c]/40 rounded-xl px-3.5 py-2.5 text-[11px] text-[#f3d078]`}
+          >
+            <strong>Paso 1 de 2:</strong> Completa los datos del envío para obtener tu código
+            único <span className="font-mono font-bold">CUST-XXXX</span>. Luego lo escribirás en
+            el paquete o carta antes de tomar la foto.
+          </div>
+
+          <input
+            type="text"
+            placeholder="Nombre de quien entrega en tienda"
+            value={vendedorInput}
+            onChange={(e) => setVendedorInput(e.target.value)}
+            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+          />
+          <input
+            type="text"
+            placeholder="WhatsApp de quien entrega"
+            value={contactoVendedorInput}
+            onChange={(e) => setContactoVendedorInput(e.target.value)}
+            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+          />
+          <input
+            type="text"
+            placeholder="Nombre de quien recoge"
+            value={compradorInput}
+            onChange={(e) => setCompradorInput(e.target.value)}
+            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+          />
+          <input
+            type="text"
+            placeholder="WhatsApp de quien recoge"
+            value={contactoCompradorInput}
+            onChange={(e) => setContactoCompradorInput(e.target.value)}
+            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+          />
+
+          <select
+            value={tipoPaqueteInput}
+            onChange={(e) => setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)}
+            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+          >
+            <option value="Carta suelta">Carta suelta (revisión en caja)</option>
+            <option value="Paquete / Lote cerrado">Paquete / Lote cerrado (sellado)</option>
+          </select>
+
+          <input
+            type="text"
+            placeholder="Descripción declarada de la carta o lote"
+            value={detalleCartaInput}
+            onChange={(e) => setDetalleCartaInput(e.target.value)}
+            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+          />
+
+          <div>
+            <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Origen</label>
+            <select
+              value={origenCustodia}
+              onChange={(e) => setOrigenCustodia(e.target.value as "Miraflores" | "Lince")}
+              className={`w-full ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+            >
+              <option value="Miraflores">Sede Miraflores</option>
+              <option value="Lince">Sede Lince</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Destino</label>
+            <select
+              value={destinoCustodia}
+              onChange={(e) => setDestinoCustodia(e.target.value as "Miraflores" | "Lince")}
+              className={`w-full ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+            >
+              <option value="Miraflores">Sede Miraflores</option>
+              <option value="Lince">Sede Lince</option>
+            </select>
+          </div>
+
+          {errorCustodia && (
+            <p className={`${spanFull} text-red-400 text-xs`}>{errorCustodia}</p>
+          )}
+
+          <div className={`${spanFull} flex justify-end pt-1`}>
+            <button
+              type="submit"
+              disabled={guardandoCustodia}
+              className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
+            >
+              {guardandoCustodia
+                ? "Generando código..."
+                : "Paso 1: Obtener Código de Custodia"}
+            </button>
+          </div>
+        </form>
+      );
+    }
+
+    return (
+      <form
+        onSubmit={completarFotoPreRegistro}
+        className="space-y-4 pt-3 border-t border-[#26251e] text-xs"
+      >
+        <div className="bg-[#18150f] border-2 border-[#d4a23c] rounded-2xl p-4 sm:p-5 text-center space-y-2">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#e5b54f] block">
+            Paso 2 de 2 • Código Asignado
+          </span>
+          <div className="flex items-center justify-center gap-3 flex-wrap">
+            <span className="text-2xl sm:text-3xl font-mono font-black text-white tracking-wider bg-[#0e1014] px-4 py-1.5 rounded-xl border border-[#d4a23c]/60">
+              {codigoGeneradoPaso1}
+            </span>
+            <button
+              type="button"
+              onClick={() => navigator.clipboard?.writeText(codigoGeneradoPaso1)}
+              className="px-3 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold text-[11px]"
+            >
+              Copiar código
+            </button>
+          </div>
+          <p className="text-xs text-[#d1d5db] max-w-xl mx-auto pt-1">
+            Escribe{" "}
+            <strong className="text-[#f3d078] font-mono">{codigoGeneradoPaso1}</strong> en un
+            papel, etiqueta o sobre junto a la carta/paquete y tómale una foto clara para
+            finalizar el ticket QR.
+          </p>
+        </div>
+
+        <div
+          className={`${bgInputClass} border border-[#2e323c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
+        >
+          <label className="text-xs text-[#e5b54f] font-semibold cursor-pointer space-y-1">
+            <span className="block">
+              Adjuntar foto con el código{" "}
+              <span className="font-mono underline">{codigoGeneradoPaso1}</span> visible:
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              required
+              onChange={manejarSeleccionFoto}
+              className="text-[11px] text-[#e5b54f]"
+            />
+            {nombreFotoInput && (
+              <span className="block text-[#4ade80] text-[11px]">
+                Foto cargada: {nombreFotoInput}
+              </span>
+            )}
+          </label>
+
+          <button
+            type="submit"
+            disabled={guardandoCustodia}
+            className="px-5 py-2.5 rounded-xl bg-[#1f7a4c] hover:bg-[#25945c] text-white font-extrabold text-xs transition shrink-0"
+          >
+            {guardandoCustodia ? "Guardando foto..." : "Finalizar y Generar Ticket QR"}
+          </button>
+        </div>
+
+        {errorCustodia && <p className="text-red-400 text-xs">{errorCustodia}</p>}
+      </form>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#0c0d10] text-[#e8eef5] font-sans flex flex-col">
       {enPanelInterno && cuentaActiva ? (
@@ -2031,6 +2272,8 @@ export default function IntiTechApp() {
                           type="button"
                           onClick={() => {
                             setErrorCustodia("");
+                            setCodigoGeneradoPaso1("");
+                            setIdCustodiaPaso1(null);
                             setModalNuevaCustodiaStaff(true);
                           }}
                           className="px-4 py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition shrink-0"
@@ -3619,7 +3862,8 @@ export default function IntiTechApp() {
                         Bóveda de Custodia &amp; Rastreo con Ticket QR
                       </h2>
                       <p className="text-xs text-[#9ca3af]">
-                        Registra una entrega en la misma sede o traslado entre sedes y obtén tu código QR al instante.
+                        Registra una entrega en la misma sede o traslado entre sedes y obtén tu
+                        código QR al instante.
                       </p>
                     </div>
 
@@ -3639,6 +3883,8 @@ export default function IntiTechApp() {
                         type="button"
                         onClick={() => {
                           setErrorCustodia("");
+                          setCodigoGeneradoPaso1("");
+                          setIdCustodiaPaso1(null);
                           setTabModuloPublico("preregistro");
                         }}
                         className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
@@ -3749,125 +3995,14 @@ export default function IntiTechApp() {
                       )}
                     </div>
                   ) : (
-                    <form
-                      onSubmit={registrarCustodiaCliente}
-                      className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#26251e] text-xs"
-                    >
-                      <input
-                        type="text"
-                        placeholder="Nombre de quien entrega en tienda"
-                        value={vendedorInput}
-                        onChange={(e) => setVendedorInput(e.target.value)}
-                        className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="WhatsApp de quien entrega"
-                        value={contactoVendedorInput}
-                        onChange={(e) => setContactoVendedorInput(e.target.value)}
-                        className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Nombre de quien recoge"
-                        value={compradorInput}
-                        onChange={(e) => setCompradorInput(e.target.value)}
-                        className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="WhatsApp de quien recoge"
-                        value={contactoCompradorInput}
-                        onChange={(e) => setContactoCompradorInput(e.target.value)}
-                        className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                      />
-
-                      <select
-                        value={tipoPaqueteInput}
-                        onChange={(e) =>
-                          setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)
-                        }
-                        className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                      >
-                        <option value="Carta suelta">Carta suelta (revisión en caja)</option>
-                        <option value="Paquete / Lote cerrado">
-                          Paquete / Lote cerrado (sellado)
-                        </option>
-                      </select>
-
-                      <input
-                        type="text"
-                        placeholder="Descripción declarada de la carta o lote"
-                        value={detalleCartaInput}
-                        onChange={(e) => setDetalleCartaInput(e.target.value)}
-                        className="bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                      />
-
-                      <div>
-                        <label className="block text-[11px] text-[#9ca3af] mb-1">
-                          Sede Origen
-                        </label>
-                        <select
-                          value={origenCustodia}
-                          onChange={(e) =>
-                            setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
-                          }
-                          className="w-full bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                        >
-                          <option value="Miraflores">Sede Miraflores</option>
-                          <option value="Lince">Sede Lince</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] text-[#9ca3af] mb-1">
-                          Sede Destino
-                        </label>
-                        <select
-                          value={destinoCustodia}
-                          onChange={(e) =>
-                            setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
-                          }
-                          className="w-full bg-[#0e1014] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white"
-                        >
-                          <option value="Miraflores">Sede Miraflores</option>
-                          <option value="Lince">Sede Lince</option>
-                        </select>
-                      </div>
-
-                      <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                        <label className="text-[11px] text-[#e5b54f] font-semibold cursor-pointer">
-                          Foto obligatoria:{" "}
-                          <input
-                            type="file"
-                            accept="image/*"
-                            required
-                            onChange={manejarSeleccionFoto}
-                            className="text-[11px] text-[#e5b54f]"
-                          />
-                          {nombreFotoInput && (
-                            <span className="ml-2 text-[#4ade80]">{nombreFotoInput}</span>
-                          )}
-                        </label>
-
-                        <button
-                          type="submit"
-                          disabled={guardandoCustodia}
-                          className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
-                        >
-                          {guardandoCustodia ? "Registrando..." : "Generar Ticket QR"}
-                        </button>
-                      </div>
-
-                      {errorCustodia && (
-                        <p className="md:col-span-2 text-red-400 text-xs">{errorCustodia}</p>
-                      )}
+                    <div className="space-y-2">
+                      {renderFormularioCustodiaDosPasos("bg-[#0e1014]", false)}
                       {ultimoCodigoCustodia && (
-                        <p className="md:col-span-2 text-[#4ade80] text-xs">
+                        <p className="text-[#4ade80] text-xs pt-1">
                           Ticket registrado: <strong>{ultimoCodigoCustodia}</strong>
                         </p>
                       )}
-                    </form>
+                    </div>
                   )}
                 </section>
               </div>
@@ -4126,6 +4261,8 @@ export default function IntiTechApp() {
                         type="button"
                         onClick={() => {
                           setErrorCustodia("");
+                          setCodigoGeneradoPaso1("");
+                          setIdCustodiaPaso1(null);
                           setTabModuloPublico("preregistro");
                         }}
                         className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
@@ -4235,125 +4372,14 @@ export default function IntiTechApp() {
                       )}
                     </div>
                   ) : (
-                    <form
-                      onSubmit={registrarCustodiaCliente}
-                      className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs"
-                    >
-                      <input
-                        type="text"
-                        placeholder="Nombre de quien entrega en tienda"
-                        value={vendedorInput}
-                        onChange={(e) => setVendedorInput(e.target.value)}
-                        className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="WhatsApp de quien entrega"
-                        value={contactoVendedorInput}
-                        onChange={(e) => setContactoVendedorInput(e.target.value)}
-                        className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Nombre de quien recoge"
-                        value={compradorInput}
-                        onChange={(e) => setCompradorInput(e.target.value)}
-                        className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="WhatsApp de quien recoge"
-                        value={contactoCompradorInput}
-                        onChange={(e) => setContactoCompradorInput(e.target.value)}
-                        className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                      />
-
-                      <select
-                        value={tipoPaqueteInput}
-                        onChange={(e) =>
-                          setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)
-                        }
-                        className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                      >
-                        <option value="Carta suelta">Carta suelta (revisión en caja)</option>
-                        <option value="Paquete / Lote cerrado">
-                          Paquete / Lote cerrado (sellado)
-                        </option>
-                      </select>
-
-                      <input
-                        type="text"
-                        placeholder="Descripción declarada de la carta o lote"
-                        value={detalleCartaInput}
-                        onChange={(e) => setDetalleCartaInput(e.target.value)}
-                        className="bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                      />
-
-                      <div>
-                        <label className="block text-[11px] text-[#9ca3af] mb-1">
-                          Sede Origen
-                        </label>
-                        <select
-                          value={origenCustodia}
-                          onChange={(e) =>
-                            setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
-                          }
-                          className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                        >
-                          <option value="Miraflores">Sede Miraflores</option>
-                          <option value="Lince">Sede Lince</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] text-[#9ca3af] mb-1">
-                          Sede Destino
-                        </label>
-                        <select
-                          value={destinoCustodia}
-                          onChange={(e) =>
-                            setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
-                          }
-                          className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white"
-                        >
-                          <option value="Miraflores">Sede Miraflores</option>
-                          <option value="Lince">Sede Lince</option>
-                        </select>
-                      </div>
-
-                      <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <label className="text-[11px] text-[#e5b54f] font-semibold cursor-pointer">
-                          Foto obligatoria:{" "}
-                          <input
-                            type="file"
-                            accept="image/*"
-                            required
-                            onChange={manejarSeleccionFoto}
-                            className="text-[11px] text-[#e5b54f]"
-                          />
-                          {nombreFotoInput && (
-                            <span className="ml-2 text-[#4ade80]">{nombreFotoInput}</span>
-                          )}
-                        </label>
-
-                        <button
-                          type="submit"
-                          disabled={guardandoCustodia}
-                          className="px-5 py-2.5 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
-                        >
-                          {guardandoCustodia ? "Registrando..." : "Generar Ticket QR"}
-                        </button>
-                      </div>
-
-                      {errorCustodia && (
-                        <p className="md:col-span-2 text-red-400 text-xs">{errorCustodia}</p>
-                      )}
+                    <div className="space-y-2">
+                      {renderFormularioCustodiaDosPasos("bg-[#121316]", false)}
                       {ultimoCodigoCustodia && (
-                        <p className="md:col-span-2 text-[#4ade80] text-xs">
+                        <p className="text-[#4ade80] text-xs pt-1">
                           Ticket registrado: <strong>{ultimoCodigoCustodia}</strong>
                         </p>
                       )}
-                    </form>
+                    </div>
                   )}
                 </section>
               )}
@@ -4603,116 +4629,7 @@ export default function IntiTechApp() {
               </button>
             </div>
 
-            <form
-              onSubmit={registrarCustodiaCliente}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
-            >
-              <input
-                type="text"
-                placeholder="Quien deja el envío"
-                value={vendedorInput}
-                onChange={(e) => setVendedorInput(e.target.value)}
-                className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-              />
-              <input
-                type="text"
-                placeholder="WhatsApp remitente"
-                value={contactoVendedorInput}
-                onChange={(e) => setContactoVendedorInput(e.target.value)}
-                className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-              />
-              <input
-                type="text"
-                placeholder="Quien recoge"
-                value={compradorInput}
-                onChange={(e) => setCompradorInput(e.target.value)}
-                className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-              />
-              <input
-                type="text"
-                placeholder="WhatsApp destinatario"
-                value={contactoCompradorInput}
-                onChange={(e) => setContactoCompradorInput(e.target.value)}
-                className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-              />
-              <select
-                value={tipoPaqueteInput}
-                onChange={(e) =>
-                  setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)
-                }
-                className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-              >
-                <option value="Carta suelta">Carta suelta</option>
-                <option value="Paquete / Lote cerrado">Paquete / Lote cerrado</option>
-              </select>
-              <input
-                type="text"
-                placeholder="Detalle de cartas o lote"
-                value={detalleCartaInput}
-                onChange={(e) => setDetalleCartaInput(e.target.value)}
-                className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-              />
-              <div>
-                <label className="block text-[11px] text-[#9ca3af] mb-1">
-                  Sede Origen
-                </label>
-                <select
-                  value={origenCustodia}
-                  onChange={(e) =>
-                    setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
-                  }
-                  className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-                >
-                  <option value="Miraflores">Miraflores</option>
-                  <option value="Lince">Lince</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] text-[#9ca3af] mb-1">
-                  Sede Destino
-                </label>
-                <select
-                  value={destinoCustodia}
-                  onChange={(e) =>
-                    setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
-                  }
-                  className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-                >
-                  <option value="Miraflores">Miraflores</option>
-                  <option value="Lince">Lince</option>
-                </select>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="block text-[11px] text-[#e5b54f] font-semibold mb-1">
-                  Foto de evidencia en mostrador (obligatoria)
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  required
-                  onChange={manejarSeleccionFoto}
-                  className="text-[11px] text-[#e5b54f]"
-                />
-                {nombreFotoInput && (
-                  <span className="block text-[11px] text-[#4ade80] mt-1">
-                    Archivo listo: {nombreFotoInput}
-                  </span>
-                )}
-              </div>
-
-              {errorCustodia && (
-                <p className="sm:col-span-2 text-red-400 text-xs">{errorCustodia}</p>
-              )}
-
-              <button
-                type="submit"
-                disabled={guardandoCustodia}
-                className="sm:col-span-2 py-2.5 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
-              >
-                {guardandoCustodia ? "Guardando..." : "Crear Custodia y Generar QR"}
-              </button>
-            </form>
+            {renderFormularioCustodiaDosPasos("bg-[#121316]", true)}
           </div>
         </div>
       )}
