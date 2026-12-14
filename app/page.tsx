@@ -187,7 +187,9 @@ type EstadoCustodia =
   | "Listo para recoger"
   | "Entregado";
 
-type TipoPaqueteCustodia = "Carta suelta" | "Paquete / Lote cerrado";
+type TipoPaqueteCustodia =
+  | "Paquete de cartas"
+  | "Producto (Deckbox, binders,etc)";
 type RolUsuario = "usuario" | "trabajador" | "admin";
 type VistaPublica =
   | "inicio"
@@ -751,11 +753,13 @@ function mapearCustodiaDesdeDb(row: Record<string, unknown>): EncomiendaCliente 
 }
 
 function analizarDetallePaquete(detalle: string) {
-  const esPaqueteCerrado = detalle.startsWith("[PAQUETE CERRADO");
-  const textoLimpio = detalle.replace(
-    /^\[(PAQUETE CERRADO|CARTA SUELTA)[^\]]*\]\s*/i,
-    ""
-  );
+  const esPaqueteCerrado = detalle.startsWith("[PAQUETE");
+  const textoLimpio =
+    detalle
+      .replace(/^\[[^\]]*\]\s*/i, "")
+      .trim() ||
+    detalle.match(/^\[([^\]]+)\]/)?.[1] ||
+    detalle;
   const etiqueta = detalle.match(/^\[([^\]]+)\]/)?.[1] || null;
   return { esPaqueteCerrado, textoLimpio, etiqueta };
 }
@@ -883,9 +887,10 @@ export default function IntiTechApp() {
   const [contactoVendedorInput, setContactoVendedorInput] = useState<string>("");
   const [compradorInput, setCompradorInput] = useState<string>("");
   const [contactoCompradorInput, setContactoCompradorInput] = useState<string>("");
-  const [tipoPaqueteInput, setTipoPaqueteInput] = useState<TipoPaqueteCustodia>("Carta suelta");
+  const [tipoPaqueteInput, setTipoPaqueteInput] = useState<TipoPaqueteCustodia>(
+    "Paquete de cartas"
+  );
   const [cantidadCartasInput, setCantidadCartasInput] = useState<number>(1);
-  const [detalleCartaInput, setDetalleCartaInput] = useState<string>("");
   const [comisionInput, setComisionInput] = useState<number>(5.0);
   const [origenCustodia, setOrigenCustodia] = useState<"Miraflores" | "Lince">("Miraflores");
   const [destinoCustodia, setDestinoCustodia] = useState<"Miraflores" | "Lince">("Lince");
@@ -1415,13 +1420,13 @@ export default function IntiTechApp() {
     }
   };
 
-  // PASO 1: Registra los datos y entrega el código CUST-XXXX para rotular el paquete o carta
+  // PASO 1: Registra los datos y entrega el código CUST-XXXX para rotular el paquete o producto
   const generarCodigoPreRegistro = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorCustodia("");
 
-    if (!vendedorInput.trim() || !compradorInput.trim() || !detalleCartaInput.trim()) {
-      setErrorCustodia("Completa quien deja el envío, quien lo recoge y la descripción declarada.");
+    if (!vendedorInput.trim() || !compradorInput.trim()) {
+      setErrorCustodia("Completa quien deja el envío y quien lo recoge.");
       return;
     }
 
@@ -1447,12 +1452,7 @@ export default function IntiTechApp() {
     const marcaTiempo = Date.now();
     setAhoraMs(marcaTiempo);
 
-    const cant = Math.max(1, Number(cantidadCartasInput) || 1);
-    const prefijo =
-      tipoPaqueteInput === "Paquete / Lote cerrado"
-        ? `[PAQUETE CERRADO • ${cant} carta(s) declaradas • Contenido sin verificar]`
-        : `[CARTA SUELTA • ${cant} carta(s)]`;
-    const detalleFormateado = `${prefijo} ${detalleCartaInput.trim()}`;
+    const detalleFormateado = `[${tipoPaqueteInput}] ${tipoPaqueteInput}`;
     const autorRegistro = cuentaActiva ? cuentaActiva.usuario : "Cliente (Pre-registro)";
 
     const payload = {
@@ -1504,7 +1504,7 @@ export default function IntiTechApp() {
 
     if (!fotoBase64Input) {
       setErrorCustodia(
-        `Adjunta la foto de la carta o paquete con el código ${codigoGeneradoPaso1} visible.`
+        `Adjunta la foto del envío con el código ${codigoGeneradoPaso1} visible.`
       );
       return;
     }
@@ -1545,9 +1545,8 @@ export default function IntiTechApp() {
     setContactoVendedorInput("");
     setCompradorInput("");
     setContactoCompradorInput("");
-    setTipoPaqueteInput("Carta suelta");
+    setTipoPaqueteInput("Paquete de cartas");
     setCantidadCartasInput(1);
-    setDetalleCartaInput("");
     setComisionInput(5.0);
     setFotoBase64Input("");
     setNombreFotoInput("");
@@ -1914,7 +1913,7 @@ export default function IntiTechApp() {
           >
             <strong>Paso 1 de 2:</strong> Completa los datos del envío para obtener tu código
             único <span className="font-mono font-bold">CUST-XXXX</span>. Luego lo escribirás en
-            el paquete o carta antes de tomar la foto.
+            el paquete o producto antes de tomar la foto.
           </div>
 
           <input
@@ -1949,19 +1948,13 @@ export default function IntiTechApp() {
           <select
             value={tipoPaqueteInput}
             onChange={(e) => setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)}
-            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+            className={`${spanFull} ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
           >
-            <option value="Carta suelta">Carta suelta (revisión en caja)</option>
-            <option value="Paquete / Lote cerrado">Paquete / Lote cerrado (sellado)</option>
+            <option value="Paquete de cartas">Paquete de cartas</option>
+            <option value="Producto (Deckbox, binders,etc)">
+              Producto (Deckbox, binders,etc)
+            </option>
           </select>
-
-          <input
-            type="text"
-            placeholder="Descripción declarada de la carta o lote"
-            value={detalleCartaInput}
-            onChange={(e) => setDetalleCartaInput(e.target.value)}
-            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-          />
 
           <div>
             <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Origen</label>
@@ -2030,7 +2023,7 @@ export default function IntiTechApp() {
           <p className="text-xs text-[#d1d5db] max-w-xl mx-auto pt-1">
             Escribe{" "}
             <strong className="text-[#f3d078] font-mono">{codigoGeneradoPaso1}</strong> en un
-            papel, etiqueta o sobre junto a la carta/paquete y tómale una foto clara para
+            papel, etiqueta o sobre junto al paquete o producto y tómale una foto clara para
             finalizar el ticket QR.
           </p>
         </div>
