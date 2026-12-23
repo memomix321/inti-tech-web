@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "../lib/supabase";
 
@@ -248,6 +249,8 @@ interface EncomiendaCliente {
   estado: EstadoCustodia;
   fotoUrl?: string;
   gestionadoPor?: string;
+  clienteUserId?: string | null;
+  clienteEmail?: string | null;
 }
 
 interface ConfirmacionPendiente {
@@ -749,6 +752,8 @@ function mapearCustodiaDesdeDb(row: Record<string, unknown>): EncomiendaCliente 
     estado: (row.estado as EstadoCustodia) || "Pre-registrado",
     fotoUrl: row.foto_url ? String(row.foto_url) : undefined,
     gestionadoPor: row.gestionado_por ? String(row.gestionado_por) : undefined,
+    clienteUserId: row.cliente_user_id ? String(row.cliente_user_id) : null,
+    clienteEmail: row.cliente_email ? String(row.cliente_email) : null,
   };
 }
 
@@ -831,6 +836,18 @@ export default function IntiTechApp() {
   const [passwordLogin, setPasswordLogin] = useState<string>("");
   const [errorLogin, setErrorLogin] = useState<string>("");
 
+  // Auth de Cliente (Google / Correo / Invitado)
+  const [usuarioCliente, setUsuarioCliente] = useState<User | null>(null);
+  const [modoAccesoCliente, setModoAccesoCliente] = useState<
+    "invitado" | "google" | "correo"
+  >("invitado");
+  const [modoAuthCorreo, setModoAuthCorreo] = useState<"login" | "registro">("login");
+  const [correoClienteInput, setCorreoClienteInput] = useState<string>("");
+  const [claveClienteInput, setClaveClienteInput] = useState<string>("");
+  const [cargandoAuthCliente, setCargandoAuthCliente] = useState<boolean>(false);
+  const [avisoAuthCliente, setAvisoAuthCliente] = useState<string>("");
+  const [errorAuthCliente, setErrorAuthCliente] = useState<string>("");
+
   // Modal Mi Perfil
   const [modalPerfilOpen, setModalPerfilOpen] = useState<boolean>(false);
   const [perfilNombreDraft, setPerfilNombreDraft] = useState<string>("");
@@ -866,7 +883,9 @@ export default function IntiTechApp() {
   // Navegación pública y gestión
   const [vistaPublica, setVistaPublica] = useState<VistaPublica>("inicio");
   const [tabGestion, setTabGestion] = useState<TabGestion>("custodias");
-  const [tabModuloPublico, setTabModuloPublico] = useState<"consultar" | "preregistro">("consultar");
+  const [tabModuloPublico, setTabModuloPublico] = useState<
+    "consultar" | "preregistro" | "historial"
+  >("consultar");
 
   const [juegoFiltro, setJuegoFiltro] = useState<string>("todos");
   const [sedeFiltroPublico, setSedeFiltroPublico] = useState<string>("todas");
@@ -955,6 +974,86 @@ export default function IntiTechApp() {
     } finally {
       setEjecutandoConfirmacion(false);
       setConfirmacion(null);
+    }
+  };
+
+  // Auth Cliente: Google OAuth
+  const iniciarSesionGoogleCliente = async () => {
+    setErrorAuthCliente("");
+    setAvisoAuthCliente("");
+    setCargandoAuthCliente(true);
+    const redirectTo =
+      typeof window !== "undefined" ? `${window.location.origin}/` : undefined;
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
+
+    setCargandoAuthCliente(false);
+    if (error) {
+      setErrorAuthCliente(`No se pudo iniciar con Google: ${error.message}`);
+    }
+  };
+
+  // Auth Cliente: Correo y contraseña (login o registro)
+  const enviarAuthCorreoCliente = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorAuthCliente("");
+    setAvisoAuthCliente("");
+
+    const emailLimpio = correoClienteInput.trim();
+    const passLimpio = claveClienteInput.trim();
+
+    if (!emailLimpio || passLimpio.length < 6) {
+      setErrorAuthCliente("Ingresa un correo válido y una contraseña de al menos 6 caracteres.");
+      return;
+    }
+
+    setCargandoAuthCliente(true);
+    if (modoAuthCorreo === "registro") {
+      const { data, error } = await supabase.auth.signUp({
+        email: emailLimpio,
+        password: passLimpio,
+      });
+      setCargandoAuthCliente(false);
+      if (error) {
+        setErrorAuthCliente(error.message);
+        return;
+      }
+      if (data.user) {
+        setUsuarioCliente(data.user);
+        setModoAccesoCliente("correo");
+      }
+      setAvisoAuthCliente(
+        "Cuenta creada. Si tu proyecto pide confirmación por correo, revisa tu bandeja."
+      );
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: emailLimpio,
+        password: passLimpio,
+      });
+      setCargandoAuthCliente(false);
+      if (error) {
+        setErrorAuthCliente(error.message);
+        return;
+      }
+      if (data.user) {
+        setUsuarioCliente(data.user);
+        setModoAccesoCliente("correo");
+        setAvisoAuthCliente(`Sesión iniciada como ${data.user.email}.`);
+      }
+    }
+  };
+
+  const cerrarSesionCliente = async () => {
+    await supabase.auth.signOut();
+    setUsuarioCliente(null);
+    setModoAccesoCliente("invitado");
+    setAvisoAuthCliente("");
+    setErrorAuthCliente("");
+    if (tabModuloPublico === "historial") {
+      setTabModuloPublico("preregistro");
     }
   };
 
@@ -1285,6 +1384,25 @@ export default function IntiTechApp() {
       }
     }
 
+    const cargarSesionClienteInicial = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (data.user) {
+        setUsuarioCliente(data.user);
+        const provider = data.user.app_metadata?.provider;
+        setModoAccesoCliente(provider === "google" ? "google" : "correo");
+      }
+    };
+    cargarSesionClienteInicial();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user ?? null;
+      setUsuarioCliente(u);
+      if (u) {
+        const provider = u.app_metadata?.provider;
+        setModoAccesoCliente(provider === "google" ? "google" : "correo");
+      }
+    });
+
     const cargarDatosIniciales = async () => {
       setCargandoDb(true);
       setErrorDb("");
@@ -1389,6 +1507,10 @@ export default function IntiTechApp() {
     };
 
     cargarDatosIniciales();
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
   }, []);
 
   const cartasFiltradas = cartas.filter((c) => {
@@ -1453,7 +1575,11 @@ export default function IntiTechApp() {
     setAhoraMs(marcaTiempo);
 
     const detalleFormateado = `[${tipoPaqueteInput}] ${tipoPaqueteInput}`;
-    const autorRegistro = cuentaActiva ? cuentaActiva.usuario : "Cliente (Pre-registro)";
+    const autorRegistro = cuentaActiva
+      ? cuentaActiva.usuario
+      : usuarioCliente?.email
+      ? `Cliente (${usuarioCliente.email})`
+      : "Cliente (Invitado)";
 
     const payload = {
       codigo: codigoCustodia,
@@ -1472,6 +1598,8 @@ export default function IntiTechApp() {
       estado: "Pre-registrado",
       foto_url: null,
       gestionado_por: autorRegistro,
+      cliente_user_id: !cuentaActiva && usuarioCliente ? usuarioCliente.id : null,
+      cliente_email: !cuentaActiva && usuarioCliente ? usuarioCliente.email || null : null,
     };
 
     const { data, error } = await supabase.from("custodias").insert([payload]).select().single();
@@ -1781,6 +1909,16 @@ export default function IntiTechApp() {
       ? encomiendas.filter((e) => new Date(e.fechaRegistro).getTime() >= haceSieteDias)
       : encomiendas;
 
+  const historialCliente = usuarioCliente
+    ? encomiendas.filter(
+        (e) =>
+          (e.clienteUserId && e.clienteUserId === usuarioCliente.id) ||
+          (usuarioCliente.email &&
+            e.clienteEmail &&
+            e.clienteEmail.toLowerCase() === usuarioCliente.email.toLowerCase())
+      )
+    : [];
+
   const encomiendasFiltradas = encomiendas.filter((enc) => {
     const texto = busquedaCustodia.trim().toLowerCase();
     const coincideTexto =
@@ -1896,6 +2034,122 @@ export default function IntiTechApp() {
 
   const enPanelInterno = puedeVerStaff && cuentaActiva && vistaPublica === "panel";
 
+  const renderAccesoClienteBox = (bgInputClass: string) => {
+    return (
+      <div
+        className={`${bgInputClass} border border-[#2d323e] rounded-xl p-4 space-y-3 text-xs`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#e5b54f] block">
+              Acceso de Cliente para Custodia
+            </span>
+            <p className="text-[#d1d5db]">
+              {usuarioCliente
+                ? `Conectado como ${usuarioCliente.email} (${
+                    modoAccesoCliente === "google" ? "Google" : "Cuenta propia"
+                  }). Tu historial queda vinculado.`
+                : "Elige cómo deseas registrar tu envío (opcional para ver tu historial de cartas)."}
+            </p>
+          </div>
+          {usuarioCliente && (
+            <button
+              type="button"
+              onClick={cerrarSesionCliente}
+              className="px-3 py-1.5 rounded-lg bg-[#1a1c22] border border-[#2e323c] text-[#9ca3af] hover:text-white font-semibold shrink-0"
+            >
+              Cerrar sesión cliente
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={cargandoAuthCliente}
+            onClick={iniciarSesionGoogleCliente}
+            className="px-3.5 py-2 rounded-lg bg-white text-[#121316] hover:bg-[#e5e7eb] font-extrabold transition"
+          >
+            {cargandoAuthCliente ? "Conectando..." : "Continuar con Google"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setModoAccesoCliente("correo");
+              setErrorAuthCliente("");
+              setAvisoAuthCliente("");
+            }}
+            className={`px-3.5 py-2 rounded-lg border font-bold transition ${
+              modoAccesoCliente === "correo"
+                ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
+                : "bg-[#121316] border-[#2e323c] text-[#d1d5db] hover:text-white"
+            }`}
+          >
+            Cuenta propia (Correo)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setModoAccesoCliente("invitado");
+              setErrorAuthCliente("");
+              setAvisoAuthCliente("Modo invitado activo: se generará tu código QR sin cuenta.");
+            }}
+            className={`px-3.5 py-2 rounded-lg border font-bold transition ${
+              modoAccesoCliente === "invitado" && !usuarioCliente
+                ? "bg-[#1f2430] border-[#60a5fa]/60 text-[#93c5fd]"
+                : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
+            }`}
+          >
+            Continuar sin cuenta (Invitado)
+          </button>
+        </div>
+
+        {modoAccesoCliente === "correo" && !usuarioCliente && (
+          <form
+            onSubmit={enviarAuthCorreoCliente}
+            className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-[#262932]"
+          >
+            <input
+              type="email"
+              placeholder="Correo electrónico"
+              value={correoClienteInput}
+              onChange={(e) => setCorreoClienteInput(e.target.value)}
+              className="bg-[#0e1014] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+            />
+            <input
+              type="password"
+              placeholder="Contraseña (mín. 6)"
+              value={claveClienteInput}
+              onChange={(e) => setClaveClienteInput(e.target.value)}
+              className="bg-[#0e1014] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+            />
+            <button
+              type="submit"
+              disabled={cargandoAuthCliente}
+              className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold rounded-lg px-3 py-2"
+            >
+              {modoAuthCorreo === "login" ? "Iniciar sesión" : "Crear cuenta"}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setModoAuthCorreo((prev) => (prev === "login" ? "registro" : "login"))
+              }
+              className="bg-[#181a1f] border border-[#2e323c] text-[#e5b54f] font-semibold rounded-lg px-3 py-2"
+            >
+              {modoAuthCorreo === "login" ? "Cambiar a Registro" : "Ya tengo cuenta"}
+            </button>
+          </form>
+        )}
+
+        {errorAuthCliente && <p className="text-red-400 text-[11px]">{errorAuthCliente}</p>}
+        {avisoAuthCliente && <p className="text-[#4ade80] text-[11px]">{avisoAuthCliente}</p>}
+      </div>
+    );
+  };
+
   const renderFormularioCustodiaDosPasos = (bgInputClass: string, enModal = false) => {
     const spanFull = enModal ? "sm:col-span-2" : "md:col-span-2";
     const gridCols = enModal
@@ -1904,98 +2158,102 @@ export default function IntiTechApp() {
 
     if (!codigoGeneradoPaso1) {
       return (
-        <form
-          onSubmit={generarCodigoPreRegistro}
-          className={`grid ${gridCols} gap-3 pt-2 border-t border-[#26251e] text-xs`}
-        >
-          <div
-            className={`${spanFull} bg-[#1a1812] border border-[#d4a23c]/40 rounded-xl px-3.5 py-2.5 text-[11px] text-[#f3d078]`}
+        <div className="space-y-3 pt-2 border-t border-[#26251e]">
+          {!enModal && !cuentaActiva && renderAccesoClienteBox(bgInputClass)}
+
+          <form
+            onSubmit={generarCodigoPreRegistro}
+            className={`grid ${gridCols} gap-3 text-xs`}
           >
-            <strong>Paso 1 de 2:</strong> Completa los datos del envío para obtener tu código
-            único <span className="font-mono font-bold">CUST-XXXX</span>. Luego lo escribirás en
-            el paquete o producto antes de tomar la foto.
-          </div>
+            <div
+              className={`${spanFull} bg-[#1a1812] border border-[#d4a23c]/40 rounded-xl px-3.5 py-2.5 text-[11px] text-[#f3d078]`}
+            >
+              <strong>Paso 1 de 2:</strong> Completa los datos del envío para obtener tu código
+              único <span className="font-mono font-bold">CUST-XXXX</span>. Luego lo escribirás en
+              el paquete o producto antes de tomar la foto.
+            </div>
 
-          <input
-            type="text"
-            placeholder="Nombre de quien entrega en tienda"
-            value={vendedorInput}
-            onChange={(e) => setVendedorInput(e.target.value)}
-            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-          />
-          <input
-            type="text"
-            placeholder="WhatsApp de quien entrega"
-            value={contactoVendedorInput}
-            onChange={(e) => setContactoVendedorInput(e.target.value)}
-            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-          />
-          <input
-            type="text"
-            placeholder="Nombre de quien recoge"
-            value={compradorInput}
-            onChange={(e) => setCompradorInput(e.target.value)}
-            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-          />
-          <input
-            type="text"
-            placeholder="WhatsApp de quien recoge"
-            value={contactoCompradorInput}
-            onChange={(e) => setContactoCompradorInput(e.target.value)}
-            className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-          />
+            <input
+              type="text"
+              placeholder="Nombre de quien entrega en tienda"
+              value={vendedorInput}
+              onChange={(e) => setVendedorInput(e.target.value)}
+              className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+            />
+            <input
+              type="text"
+              placeholder="WhatsApp de quien entrega"
+              value={contactoVendedorInput}
+              onChange={(e) => setContactoVendedorInput(e.target.value)}
+              className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+            />
+            <input
+              type="text"
+              placeholder="Nombre de quien recoge"
+              value={compradorInput}
+              onChange={(e) => setCompradorInput(e.target.value)}
+              className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+            />
+            <input
+              type="text"
+              placeholder="WhatsApp de quien recoge"
+              value={contactoCompradorInput}
+              onChange={(e) => setContactoCompradorInput(e.target.value)}
+              className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+            />
 
-          <select
-            value={tipoPaqueteInput}
-            onChange={(e) => setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)}
-            className={`${spanFull} ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-          >
-            <option value="Paquete de cartas">Paquete de cartas</option>
-            <option value="Producto (Deckbox, binders,etc)">
-              Producto (Deckbox, binders,etc)
-            </option>
-          </select>
-
-          <div>
-            <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Origen</label>
             <select
-              value={origenCustodia}
-              onChange={(e) => setOrigenCustodia(e.target.value as "Miraflores" | "Lince")}
-              className={`w-full ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+              value={tipoPaqueteInput}
+              onChange={(e) => setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)}
+              className={`${spanFull} ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
             >
-              <option value="Miraflores">Sede Miraflores</option>
-              <option value="Lince">Sede Lince</option>
+              <option value="Paquete de cartas">Paquete de cartas</option>
+              <option value="Producto (Deckbox, binders,etc)">
+                Producto (Deckbox, binders,etc)
+              </option>
             </select>
-          </div>
 
-          <div>
-            <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Destino</label>
-            <select
-              value={destinoCustodia}
-              onChange={(e) => setDestinoCustodia(e.target.value as "Miraflores" | "Lince")}
-              className={`w-full ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-            >
-              <option value="Miraflores">Sede Miraflores</option>
-              <option value="Lince">Sede Lince</option>
-            </select>
-          </div>
+            <div>
+              <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Origen</label>
+              <select
+                value={origenCustodia}
+                onChange={(e) => setOrigenCustodia(e.target.value as "Miraflores" | "Lince")}
+                className={`w-full ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+              >
+                <option value="Miraflores">Sede Miraflores</option>
+                <option value="Lince">Sede Lince</option>
+              </select>
+            </div>
 
-          {errorCustodia && (
-            <p className={`${spanFull} text-red-400 text-xs`}>{errorCustodia}</p>
-          )}
+            <div>
+              <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Destino</label>
+              <select
+                value={destinoCustodia}
+                onChange={(e) => setDestinoCustodia(e.target.value as "Miraflores" | "Lince")}
+                className={`w-full ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+              >
+                <option value="Miraflores">Sede Miraflores</option>
+                <option value="Lince">Sede Lince</option>
+              </select>
+            </div>
 
-          <div className={`${spanFull} flex justify-end pt-1`}>
-            <button
-              type="submit"
-              disabled={guardandoCustodia}
-              className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
-            >
-              {guardandoCustodia
-                ? "Generando código..."
-                : "Paso 1: Obtener Código de Custodia"}
-            </button>
-          </div>
-        </form>
+            {errorCustodia && (
+              <p className={`${spanFull} text-red-400 text-xs`}>{errorCustodia}</p>
+            )}
+
+            <div className={`${spanFull} flex justify-end pt-1`}>
+              <button
+                type="submit"
+                disabled={guardandoCustodia}
+                className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
+              >
+                {guardandoCustodia
+                  ? "Generando código..."
+                  : "Paso 1: Obtener Código de Custodia"}
+              </button>
+            </div>
+          </form>
+        </div>
       );
     }
 
@@ -3860,7 +4118,7 @@ export default function IntiTechApp() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
                       <button
                         type="button"
                         onClick={() => setTabModuloPublico("consultar")}
@@ -3888,6 +4146,19 @@ export default function IntiTechApp() {
                       >
                         Pre-registrar Envío
                       </button>
+                      {usuarioCliente && (
+                        <button
+                          type="button"
+                          onClick={() => setTabModuloPublico("historial")}
+                          className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                            tabModuloPublico === "historial"
+                              ? "bg-[#d4a23c] text-[#121316]"
+                              : "bg-[#0e1014] text-[#9ca3af] border border-[#2a2e39]"
+                          }`}
+                        >
+                          Mi Historial ({historialCliente.length})
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -3985,6 +4256,58 @@ export default function IntiTechApp() {
                           Ingresa un código CUST-XXXX válido para visualizar el ticket QR y el
                           estado de entrega.
                         </p>
+                      )}
+                    </div>
+                  ) : tabModuloPublico === "historial" ? (
+                    <div className="space-y-3 pt-2 border-t border-[#26251e]">
+                      {!usuarioCliente ? (
+                        renderAccesoClienteBox("bg-[#0e1014]")
+                      ) : historialCliente.length === 0 ? (
+                        <p className="text-xs text-[#9ca3af]">
+                          Aún no tienes custodias vinculadas a {usuarioCliente.email}.
+                        </p>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {historialCliente.map((item) => {
+                            const det = analizarDetallePaquete(item.detalleCarta);
+                            return (
+                              <div
+                                key={item.id}
+                                className="bg-[#0e1014] border border-[#262932] rounded-xl p-4 flex items-start justify-between gap-3 text-xs"
+                              >
+                                <div className="space-y-1 min-w-0">
+                                  <span className="font-mono font-bold text-[#e5b54f]">
+                                    #{item.codigo}
+                                  </span>
+                                  <p className="font-bold text-white truncate">
+                                    {det.textoLimpio}
+                                  </p>
+                                  <p className="text-[11px] text-[#9ca3af]">
+                                    {item.origen} → {item.destino} •{" "}
+                                    {new Date(item.fechaRegistro).toLocaleDateString("es-PE")}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCodigoConsulta(item.codigo);
+                                      setTabModuloPublico("consultar");
+                                    }}
+                                    className="text-[11px] text-[#e5b54f] underline"
+                                  >
+                                    Ver QR y seguimiento
+                                  </button>
+                                </div>
+                                <span
+                                  className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
+                                    item.estado
+                                  )}`}
+                                >
+                                  {item.estado}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   ) : (
@@ -4238,7 +4561,7 @@ export default function IntiTechApp() {
                         en vivo.
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <button
                         type="button"
                         onClick={() => setTabModuloPublico("consultar")}
@@ -4266,6 +4589,19 @@ export default function IntiTechApp() {
                       >
                         Pre-registrar Custodia
                       </button>
+                      {usuarioCliente && (
+                        <button
+                          type="button"
+                          onClick={() => setTabModuloPublico("historial")}
+                          className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                            tabModuloPublico === "historial"
+                              ? "bg-[#d4a23c] text-[#121316]"
+                              : "bg-[#121316] text-[#9ca3af] border border-[#2e323c]"
+                          }`}
+                        >
+                          Mi Historial ({historialCliente.length})
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -4362,6 +4698,58 @@ export default function IntiTechApp() {
                         <p className="text-xs text-[#6b7280]">
                           Ingresa un código CUST-XXXX válido para ver su QR y estado.
                         </p>
+                      )}
+                    </div>
+                  ) : tabModuloPublico === "historial" ? (
+                    <div className="space-y-3">
+                      {!usuarioCliente ? (
+                        renderAccesoClienteBox("bg-[#121316]")
+                      ) : historialCliente.length === 0 ? (
+                        <p className="text-xs text-[#9ca3af]">
+                          Aún no tienes custodias vinculadas a {usuarioCliente.email}.
+                        </p>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {historialCliente.map((item) => {
+                            const det = analizarDetallePaquete(item.detalleCarta);
+                            return (
+                              <div
+                                key={item.id}
+                                className="bg-[#121316] border border-[#262932] rounded-xl p-4 flex items-start justify-between gap-3 text-xs"
+                              >
+                                <div className="space-y-1 min-w-0">
+                                  <span className="font-mono font-bold text-[#e5b54f]">
+                                    #{item.codigo}
+                                  </span>
+                                  <p className="font-bold text-white truncate">
+                                    {det.textoLimpio}
+                                  </p>
+                                  <p className="text-[11px] text-[#9ca3af]">
+                                    {item.origen} → {item.destino} •{" "}
+                                    {new Date(item.fechaRegistro).toLocaleDateString("es-PE")}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCodigoConsulta(item.codigo);
+                                      setTabModuloPublico("consultar");
+                                    }}
+                                    className="text-[11px] text-[#e5b54f] underline"
+                                  >
+                                    Ver QR y seguimiento
+                                  </button>
+                                </div>
+                                <span
+                                  className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
+                                    item.estado
+                                  )}`}
+                                >
+                                  {item.estado}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   ) : (
