@@ -901,15 +901,12 @@ export default function IntiTechApp() {
   const [confirmacion, setConfirmacion] = useState<ConfirmacionPendiente | null>(null);
   const [ejecutandoConfirmacion, setEjecutandoConfirmacion] = useState<boolean>(false);
 
-  // Formulario Pre-registro / Nueva Custodia (Flujo en 2 pasos: 1. Código -> 2. Foto con código)
-  const [vendedorInput, setVendedorInput] = useState<string>("");
-  const [contactoVendedorInput, setContactoVendedorInput] = useState<string>("");
+  // Formulario Deja tu Carta / Nueva Custodia (Flujo en 2 pasos: 1. Código -> 2. Foto con código)
   const [compradorInput, setCompradorInput] = useState<string>("");
   const [contactoCompradorInput, setContactoCompradorInput] = useState<string>("");
   const [tipoPaqueteInput, setTipoPaqueteInput] = useState<TipoPaqueteCustodia>(
     "Paquete de cartas"
   );
-  const [cantidadCartasInput, setCantidadCartasInput] = useState<number>(1);
   const [comisionInput, setComisionInput] = useState<number>(5.0);
   const [origenCustodia, setOrigenCustodia] = useState<"Miraflores" | "Lince">("Miraflores");
   const [destinoCustodia, setDestinoCustodia] = useState<"Miraflores" | "Lince">("Lince");
@@ -977,13 +974,15 @@ export default function IntiTechApp() {
     }
   };
 
-  // Auth Cliente: Google OAuth
+  // Auth Cliente: Google OAuth (redirige directo a Deja tu Carta -> Mi Historial)
   const iniciarSesionGoogleCliente = async () => {
     setErrorAuthCliente("");
     setAvisoAuthCliente("");
     setCargandoAuthCliente(true);
     const redirectTo =
-      typeof window !== "undefined" ? `${window.location.origin}/` : undefined;
+      typeof window !== "undefined"
+        ? `${window.location.origin}/?seccion=historial`
+        : undefined;
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -1377,10 +1376,14 @@ export default function IntiTechApp() {
 
       const params = new URLSearchParams(window.location.search);
       const pedidoParam = params.get("pedido");
+      const seccionParam = params.get("seccion");
       if (pedidoParam) {
         setCodigoConsulta(pedidoParam.toUpperCase());
         setVistaPublica("custodia_stock");
         setTabModuloPublico("consultar");
+      } else if (seccionParam === "historial") {
+        setVistaPublica("custodia_stock");
+        setTabModuloPublico("historial");
       }
     }
 
@@ -1394,12 +1397,16 @@ export default function IntiTechApp() {
     };
     cargarSesionClienteInicial();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       const u = session?.user ?? null;
       setUsuarioCliente(u);
       if (u) {
         const provider = u.app_metadata?.provider;
         setModoAccesoCliente(provider === "google" ? "google" : "correo");
+        if (event === "SIGNED_IN") {
+          setVistaPublica("custodia_stock");
+          setTabModuloPublico("historial");
+        }
       }
     });
 
@@ -1547,8 +1554,8 @@ export default function IntiTechApp() {
     e.preventDefault();
     setErrorCustodia("");
 
-    if (!vendedorInput.trim() || !compradorInput.trim()) {
-      setErrorCustodia("Completa quien deja el envío y quien lo recoge.");
+    if (!compradorInput.trim()) {
+      setErrorCustodia("Completa el nombre de quien recoge la carta o paquete.");
       return;
     }
 
@@ -1581,11 +1588,17 @@ export default function IntiTechApp() {
       ? `Cliente (${usuarioCliente.email})`
       : "Cliente (Invitado)";
 
+    const nombreQuienDeja = cuentaActiva
+      ? cuentaActiva.nombre
+      : usuarioCliente?.email
+      ? usuarioCliente.email
+      : "Entrega en tienda";
+
     const payload = {
       codigo: codigoCustodia,
       fecha_registro: new Date(marcaTiempo).toISOString(),
-      vendedor: vendedorInput.trim(),
-      contacto_vendedor: contactoVendedorInput.trim() || "No indicado",
+      vendedor: nombreQuienDeja,
+      contacto_vendedor: "No requerido",
       comprador: compradorInput.trim(),
       contacto_comprador: contactoCompradorInput.trim() || "No indicado",
       detalle_carta: detalleFormateado,
@@ -1669,12 +1682,9 @@ export default function IntiTechApp() {
 
     setIdCustodiaPaso1(null);
     setCodigoGeneradoPaso1("");
-    setVendedorInput("");
-    setContactoVendedorInput("");
     setCompradorInput("");
     setContactoCompradorInput("");
     setTipoPaqueteInput("Paquete de cartas");
-    setCantidadCartasInput(1);
     setComisionInput(5.0);
     setFotoBase64Input("");
     setNombreFotoInput("");
@@ -1957,8 +1967,7 @@ export default function IntiTechApp() {
       "Codigo",
       "Fecha",
       "Detalle Declarado",
-      "Vendedor",
-      "Contacto Vendedor",
+      "Quien Deja",
       "Comprador",
       "Contacto Comprador",
       "Sede Origen",
@@ -1973,7 +1982,6 @@ export default function IntiTechApp() {
       new Date(e.fechaRegistro).toLocaleDateString("es-PE"),
       `"${e.detalleCarta.replace(/"/g, '""')}"`,
       `"${e.vendedor.replace(/"/g, '""')}"`,
-      e.contactoVendedor,
       `"${e.comprador.replace(/"/g, '""')}"`,
       e.contactoComprador,
       e.origen,
@@ -2042,14 +2050,14 @@ export default function IntiTechApp() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#e5b54f] block">
-              Acceso de Cliente para Custodia
+              Acceso de Cliente (Opcional para guardar tu historial)
             </span>
             <p className="text-[#d1d5db]">
               {usuarioCliente
-                ? `Conectado como ${usuarioCliente.email} (${
-                    modoAccesoCliente === "google" ? "Google" : "Cuenta propia"
-                  }). Tu historial queda vinculado.`
-                : "Elige cómo deseas registrar tu envío (opcional para ver tu historial de cartas)."}
+                ? `Sesión activa: ${usuarioCliente.email} (${
+                    modoAccesoCliente === "google" ? "Google" : "Correo"
+                  }). Tus envíos se guardan en Mi Historial.`
+                : "Inicia sesión con Google o correo para ver tu historial, o continúa como invitado."}
             </p>
           </div>
           {usuarioCliente && (
@@ -2086,7 +2094,7 @@ export default function IntiTechApp() {
                 : "bg-[#121316] border-[#2e323c] text-[#d1d5db] hover:text-white"
             }`}
           >
-            Cuenta propia (Correo)
+            Correo y contraseña
           </button>
 
           <button
@@ -2107,41 +2115,65 @@ export default function IntiTechApp() {
         </div>
 
         {modoAccesoCliente === "correo" && !usuarioCliente && (
-          <form
-            onSubmit={enviarAuthCorreoCliente}
-            className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-[#262932]"
-          >
-            <input
-              type="email"
-              placeholder="Correo electrónico"
-              value={correoClienteInput}
-              onChange={(e) => setCorreoClienteInput(e.target.value)}
-              className="bg-[#0e1014] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-            />
-            <input
-              type="password"
-              placeholder="Contraseña (mín. 6)"
-              value={claveClienteInput}
-              onChange={(e) => setClaveClienteInput(e.target.value)}
-              className="bg-[#0e1014] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-            />
-            <button
-              type="submit"
-              disabled={cargandoAuthCliente}
-              className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold rounded-lg px-3 py-2"
+          <div className="pt-3 border-t border-[#262932] space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setModoAuthCorreo("login");
+                  setErrorAuthCliente("");
+                }}
+                className={`py-2 px-3 rounded-lg text-xs font-extrabold border transition ${
+                  modoAuthCorreo === "login"
+                    ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
+                    : "bg-[#0e1014] border-[#2e323c] text-[#9ca3af] hover:text-white"
+                }`}
+              >
+                Ya tengo cuenta (Iniciar sesión)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setModoAuthCorreo("registro");
+                  setErrorAuthCliente("");
+                }}
+                className={`py-2 px-3 rounded-lg text-xs font-extrabold border transition ${
+                  modoAuthCorreo === "registro"
+                    ? "bg-[#d4a23c] border-[#e5b54f] text-[#121316]"
+                    : "bg-[#1a1812] border-[#d4a23c]/60 text-[#f3d078] hover:bg-[#252219]"
+                }`}
+              >
+                + Crear cuenta nueva
+              </button>
+            </div>
+
+            <form
+              onSubmit={enviarAuthCorreoCliente}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2"
             >
-              {modoAuthCorreo === "login" ? "Iniciar sesión" : "Crear cuenta"}
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setModoAuthCorreo((prev) => (prev === "login" ? "registro" : "login"))
-              }
-              className="bg-[#181a1f] border border-[#2e323c] text-[#e5b54f] font-semibold rounded-lg px-3 py-2"
-            >
-              {modoAuthCorreo === "login" ? "Cambiar a Registro" : "Ya tengo cuenta"}
-            </button>
-          </form>
+              <input
+                type="email"
+                placeholder="Tu correo electrónico"
+                value={correoClienteInput}
+                onChange={(e) => setCorreoClienteInput(e.target.value)}
+                className="bg-[#0e1014] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+              />
+              <input
+                type="password"
+                placeholder="Contraseña (mín. 6 caracteres)"
+                value={claveClienteInput}
+                onChange={(e) => setClaveClienteInput(e.target.value)}
+                className="bg-[#0e1014] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+              />
+              <button
+                type="submit"
+                disabled={cargandoAuthCliente}
+                className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold rounded-lg px-3 py-2 transition"
+              >
+                {modoAuthCorreo === "login" ? "Iniciar sesión" : "Registrar mi cuenta"}
+              </button>
+            </form>
+          </div>
         )}
 
         {errorAuthCliente && <p className="text-red-400 text-[11px]">{errorAuthCliente}</p>}
@@ -2168,25 +2200,11 @@ export default function IntiTechApp() {
             <div
               className={`${spanFull} bg-[#1a1812] border border-[#d4a23c]/40 rounded-xl px-3.5 py-2.5 text-[11px] text-[#f3d078]`}
             >
-              <strong>Paso 1 de 2:</strong> Completa los datos del envío para obtener tu código
+              <strong>Paso 1 de 2:</strong> Indica quién recoge el paquete para obtener tu código
               único <span className="font-mono font-bold">CUST-XXXX</span>. Luego lo escribirás en
               el paquete o producto antes de tomar la foto.
             </div>
 
-            <input
-              type="text"
-              placeholder="Nombre de quien entrega en tienda"
-              value={vendedorInput}
-              onChange={(e) => setVendedorInput(e.target.value)}
-              className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-            />
-            <input
-              type="text"
-              placeholder="WhatsApp de quien entrega"
-              value={contactoVendedorInput}
-              onChange={(e) => setContactoVendedorInput(e.target.value)}
-              className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
-            />
             <input
               type="text"
               placeholder="Nombre de quien recoge"
@@ -2214,7 +2232,7 @@ export default function IntiTechApp() {
             </select>
 
             <div>
-              <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Origen</label>
+              <label className="block text-[11px] text-[#9ca3af] mb-1">Sede donde la dejas (Origen)</label>
               <select
                 value={origenCustodia}
                 onChange={(e) => setOrigenCustodia(e.target.value as "Miraflores" | "Lince")}
@@ -2226,7 +2244,7 @@ export default function IntiTechApp() {
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#9ca3af] mb-1">Sede Destino</label>
+              <label className="block text-[11px] text-[#9ca3af] mb-1">Sede donde la recogen (Destino)</label>
               <select
                 value={destinoCustodia}
                 onChange={(e) => setDestinoCustodia(e.target.value as "Miraflores" | "Lince")}
@@ -2366,7 +2384,7 @@ export default function IntiTechApp() {
                         : "hover:text-[#e5b54f]"
                     }`}
                   >
-                    Custodia &amp; Stock (Panel)
+                    Deja tu Carta (Panel)
                   </button>
                 </nav>
               </div>
@@ -2654,10 +2672,10 @@ export default function IntiTechApp() {
                                     </td>
                                     <td className="px-3 py-3">
                                       <div className="font-semibold text-white">
-                                        {enc.vendedor}
+                                        {enc.comprador}
                                       </div>
                                       <div className="text-[11px] text-[#9ca3af]">
-                                        ({enc.contactoVendedor}) → {enc.comprador}
+                                        ({enc.contactoComprador})
                                       </div>
                                     </td>
                                     <td className="px-3 py-3 max-w-[170px] text-[#d1d5db]">
@@ -2816,12 +2834,11 @@ export default function IntiTechApp() {
                                   {detalleSeleccionadoInfo.textoLimpio}
                                 </p>
                                 <p className="text-[11px] text-[#9ca3af] truncate">
-                                  {custodiaSeleccionada.vendedor} →{" "}
-                                  {custodiaSeleccionada.comprador}
+                                  Recoge: {custodiaSeleccionada.comprador}
                                 </p>
                                 {custodiaSeleccionada.gestionadoPor && (
                                   <p className="text-[10px] text-[#d4a23c]">
-                                    Último movimiento: {custodiaSeleccionada.gestionadoPor}
+                                    Registrado por: {custodiaSeleccionada.gestionadoPor}
                                   </p>
                                 )}
                                 <div className="flex items-center gap-2 pt-1">
@@ -3550,7 +3567,7 @@ export default function IntiTechApp() {
         </>
       ) : (
         /* ==============================================================
-           VISTA PÚBLICA (MANTIENE SESIÓN DE STAFF SI ESTÁ LOGUEADO)
+           VISTA PÚBLICA (MANTIENE SESIÓN DE STAFF Y CLIENTE)
            ============================================================== */
         <>
           <header className="bg-[#0e1014]/95 backdrop-blur-md border-b border-[#23262f] sticky top-0 z-30">
@@ -3617,11 +3634,37 @@ export default function IntiTechApp() {
                       : "hover:text-white"
                   }`}
                 >
-                  Custodia QR
+                  Deja tu Carta
                 </button>
               </nav>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                {usuarioCliente && !cuentaActiva && (
+                  <div className="flex items-center gap-2 bg-[#162920] border border-[#4ade80]/40 rounded-lg px-2.5 py-1.5 text-[11px]">
+                    <span className="w-2 h-2 rounded-full bg-[#4ade80] shrink-0" />
+                    <span className="text-white font-semibold max-w-[140px] truncate">
+                      {usuarioCliente.email}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVistaPublica("custodia_stock");
+                        setTabModuloPublico("historial");
+                      }}
+                      className="text-[#4ade80] font-bold hover:underline shrink-0"
+                    >
+                      Mi Historial ({historialCliente.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cerrarSesionCliente}
+                      className="text-[#9ca3af] hover:text-white shrink-0"
+                    >
+                      Salir
+                    </button>
+                  </div>
+                )}
+
                 <a
                   href={WHATSAPP_GENERAL_URL}
                   target="_blank"
@@ -3756,7 +3799,7 @@ export default function IntiTechApp() {
                         }}
                         className="px-4 py-3.5 rounded-xl bg-transparent hover:bg-[#181a20] border border-[#2a2e39] text-[#9ca3af] hover:text-[#e5b54f] font-semibold text-xs transition"
                       >
-                        Rastrear Custodia QR
+                        Deja tu Carta
                       </button>
                     </div>
 
@@ -4110,7 +4153,7 @@ export default function IntiTechApp() {
                         Servicio en Sede y Entre Sedes • Miraflores &amp; Lince
                       </span>
                       <h2 className="text-lg sm:text-xl font-extrabold text-white">
-                        Bóveda de Custodia &amp; Rastreo con Ticket QR
+                        Deja tu Carta &amp; Rastreo con Ticket QR
                       </h2>
                       <p className="text-xs text-[#9ca3af]">
                         Registra una entrega en la misma sede o traslado entre sedes y obtén tu
@@ -4144,7 +4187,7 @@ export default function IntiTechApp() {
                             : "bg-[#0e1014] text-[#9ca3af] border border-[#2a2e39]"
                         }`}
                       >
-                        Pre-registrar Envío
+                        Deja tu Carta
                       </button>
                       {usuarioCliente && (
                         <button
@@ -4206,8 +4249,7 @@ export default function IntiTechApp() {
                                   <strong className="text-white">{custodiaMatch.destino}</strong>
                                 </p>
                                 <p className="text-xs text-[#9ca3af]">
-                                  Entrega: {custodiaMatch.vendedor} • Recoge:{" "}
-                                  {custodiaMatch.comprador}
+                                  Recoge: {custodiaMatch.comprador}
                                 </p>
                                 <button
                                   type="button"
@@ -4554,11 +4596,11 @@ export default function IntiTechApp() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <h2 className="text-base sm:text-lg font-extrabold text-white">
-                        Módulo de Custodia con QR
+                        Deja tu Carta
                       </h2>
                       <p className="text-xs text-[#9ca3af]">
                         Entrega segura de cartas en sede o entre Miraflores y Lince con seguimiento
-                        en vivo.
+                        en vivo por código QR.
                       </p>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -4587,7 +4629,7 @@ export default function IntiTechApp() {
                             : "bg-[#121316] text-[#9ca3af] border border-[#2e323c]"
                         }`}
                       >
-                        Pre-registrar Custodia
+                        Deja tu Carta
                       </button>
                       {usuarioCliente && (
                         <button
@@ -4649,8 +4691,7 @@ export default function IntiTechApp() {
                                   <strong className="text-white">{custodiaMatch.destino}</strong>
                                 </p>
                                 <p className="text-xs text-[#9ca3af]">
-                                  Entrega: {custodiaMatch.vendedor} • Destinatario:{" "}
-                                  {custodiaMatch.comprador}
+                                  Recoge: {custodiaMatch.comprador}
                                 </p>
                                 <button
                                   type="button"
