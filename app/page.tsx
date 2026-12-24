@@ -290,6 +290,33 @@ const ESTADOS_CUSTODIA: EstadoCustodia[] = [
   "Entregado",
 ];
 
+const VISTAS_VALIDAS: VistaPublica[] = [
+  "inicio",
+  "tienda",
+  "torneos",
+  "sedes",
+  "custodia_stock",
+  "mi_cuenta",
+  "panel",
+];
+
+const TABS_CUENTA_VALIDOS: TabMiCuenta[] = [
+  "resumen",
+  "custodias",
+  "compras",
+  "perfil",
+  "seguridad",
+];
+
+const TABS_GESTION_VALIDOS: TabGestion[] = [
+  "inventario",
+  "custodias",
+  "traslados",
+  "torneos_admin",
+  "reportes",
+  "cuentas",
+];
+
 const CUENTAS_INICIALES: CuentaStaff[] = [
   {
     id: "acc-admin",
@@ -494,7 +521,7 @@ function ReproductorFacebook({ entrada }: { entrada: string }) {
   if (!src) return null;
 
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-[#2c3344] bg-white shadow-inner">
+    <div className="w-full overflow-x-auto rounded-lg border border-[#2c3344] bg-white">
       <div className="min-w-[300px] max-w-[500px] mx-auto">
         <iframe
           src={src}
@@ -577,7 +604,7 @@ function ReproductorTikTok({ url }: { url: string }) {
 
   if (cargandoEmbed) {
     return (
-      <div className="rounded-xl border border-[#2e323c] bg-[#0e1013] p-8 text-center text-xs text-[#9ca3af] animate-pulse">
+      <div className="rounded-lg border border-[#2e323c] bg-[#0e1013] p-8 text-center text-xs text-[#9ca3af] animate-pulse">
         Cargando video de @intitechcoleccionables...
       </div>
     );
@@ -587,7 +614,7 @@ function ReproductorTikTok({ url }: { url: string }) {
     return (
       <div className="pt-1">
         <div
-          className="rounded-xl overflow-hidden border border-[#2e323c] bg-[#0e1013] [&>blockquote]:!m-0 [&>blockquote]:!w-full [&>blockquote]:!max-w-full [&>blockquote]:!min-w-0 [&>blockquote>div]:!w-full [&>blockquote>div]:!max-w-full [&>blockquote>section]:!w-full [&>blockquote>section]:!max-w-full [&>blockquote>section]:!min-w-0 [&_iframe]:!max-w-full"
+          className="rounded-lg overflow-hidden border border-[#2e323c] bg-[#0e1013] [&>blockquote]:!m-0 [&>blockquote]:!w-full [&>blockquote]:!max-w-full [&>blockquote]:!min-w-0 [&>blockquote>div]:!w-full [&>blockquote>div]:!max-w-full [&>blockquote>section]:!w-full [&>blockquote>section]:!max-w-full [&>blockquote>section]:!min-w-0 [&_iframe]:!max-w-full"
           dangerouslySetInnerHTML={{ __html: embedHtml }}
         />
       </div>
@@ -597,7 +624,7 @@ function ReproductorTikTok({ url }: { url: string }) {
   if (videoId) {
     return (
       <div className="pt-1">
-        <div className="rounded-xl overflow-hidden border border-[#2e323c] bg-black aspect-[9/16] w-full max-h-[540px]">
+        <div className="rounded-lg overflow-hidden border border-[#2e323c] bg-black aspect-[9/16] w-full max-h-[540px]">
           <iframe
             src={`https://www.tiktok.com/embed/v2/${videoId}`}
             title="TikTok Inti Tech Coleccionables"
@@ -611,13 +638,13 @@ function ReproductorTikTok({ url }: { url: string }) {
   }
 
   return (
-    <div className="rounded-xl border border-[#2e323c] bg-[#0e1013] p-4 text-center text-xs text-[#9ca3af] space-y-2">
+    <div className="rounded-lg border border-[#2e323c] bg-[#0e1013] p-4 text-center text-xs text-[#9ca3af] space-y-2">
       <p>Abre este clip directamente en nuestro TikTok oficial.</p>
       <a
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="inline-block px-3.5 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold"
+        className="inline-block px-3.5 py-1.5 rounded-md bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold"
       >
         Ver en @intitechcoleccionables
       </a>
@@ -701,9 +728,9 @@ function ImagenCartaOficial({
   if (buscando) {
     return (
       <div
-        className={`${dimensiones} rounded-xl bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-xs text-[#9ca3af] text-center px-3 animate-pulse shrink-0`}
+        className={`${dimensiones} rounded-md bg-[#121316] border border-[#2a2e39] flex items-center justify-center text-xs text-[#9ca3af] text-center px-3 animate-pulse shrink-0`}
       >
-        Cargando carta...
+        Cargando...
       </div>
     );
   }
@@ -715,14 +742,14 @@ function ImagenCartaOficial({
         alt={carta.nombre}
         className={`${dimensiones} ${
           compacta ? "object-cover" : "object-contain bg-[#0c0d10] p-1.5"
-        } rounded-xl border border-[#d4a23c]/50 shadow-2xl shrink-0`}
+        } rounded-md border border-[#2f333e] shrink-0`}
       />
     );
   }
 
   return (
     <div
-      className={`${dimensiones} rounded-xl bg-gradient-to-br from-[#1d2029] to-[#121316] border border-[#2e323c] flex flex-col items-center justify-center gap-1 shrink-0`}
+      className={`${dimensiones} rounded-md bg-[#15171d] border border-[#2e323c] flex flex-col items-center justify-center gap-1 shrink-0`}
     >
       <span
         className={
@@ -802,29 +829,27 @@ function comprimirImagen(file: File, maxAncho = 900): Promise<string> {
 
 function EmblemaIntiTech({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f0c75e] via-[#d4a23c] to-[#8c6419] p-[2px] shadow-[0_0_20px_rgba(212,162,60,0.3)] shrink-0">
-        <div className="w-full h-full rounded-full bg-[#121316] flex items-center justify-center">
-          <svg
-            viewBox="0 0 24 24"
-            className="w-6 h-6 text-[#e5b54f]"
-            fill="currentColor"
-          >
-            <circle cx="12" cy="12" r="5" />
-            <path
-              d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
+    <div className="flex items-center gap-2.5">
+      <div className="w-9 h-9 rounded-md bg-[#181a20] border border-[#d4a23c]/60 flex items-center justify-center shrink-0">
+        <svg
+          viewBox="0 0 24 24"
+          className="w-5 h-5 text-[#e5b54f]"
+          fill="currentColor"
+        >
+          <circle cx="12" cy="12" r="4.5" />
+          <path
+            d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
       </div>
       <div className="leading-none">
-        <span className="block font-black tracking-wider text-base sm:text-lg text-white">
+        <span className="block font-black tracking-wider text-sm sm:text-base text-white">
           INTI TECH
         </span>
-        <span className="block text-[10px] font-bold tracking-[0.28em] text-[#e5b54f] mt-0.5">
+        <span className="block text-[9px] font-bold tracking-[0.24em] text-[#d4a23c] mt-0.5">
           {compact ? "PANEL INTERNO" : "COLECCIONABLES"}
         </span>
       </div>
@@ -834,9 +859,13 @@ function EmblemaIntiTech({ compact = false }: { compact?: boolean }) {
 
 export default function IntiTechApp() {
   // Cuentas y sesión Staff / Admin
-  const [cuentasStaff, setCuentasStaff] = useState<CuentaStaff[]>(CUENTAS_INICIALES);
+  const [cuentasStaff, setCuentasStaff] =
+    useState<CuentaStaff[]>(CUENTAS_INICIALES);
   const [cuentaActiva, setCuentaActiva] = useState<CuentaStaff | null>(null);
   const [modalLoginOpen, setModalLoginOpen] = useState<boolean>(false);
+  const [pestañaModalLogin, setPestañaModalLogin] = useState<
+    "cliente" | "staff"
+  >("cliente");
   const [usuarioLogin, setUsuarioLogin] = useState<string>("IntiNato");
   const [passwordLogin, setPasswordLogin] = useState<string>("");
   const [errorLogin, setErrorLogin] = useState<string>("");
@@ -846,7 +875,9 @@ export default function IntiTechApp() {
   const [modoAccesoCliente, setModoAccesoCliente] = useState<
     "invitado" | "google" | "correo"
   >("invitado");
-  const [modoAuthCorreo, setModoAuthCorreo] = useState<"login" | "registro">("login");
+  const [modoAuthCorreo, setModoAuthCorreo] = useState<"login" | "registro">(
+    "login"
+  );
   const [correoClienteInput, setCorreoClienteInput] = useState<string>("");
   const [claveClienteInput, setClaveClienteInput] = useState<string>("");
   const [cargandoAuthCliente, setCargandoAuthCliente] = useState<boolean>(false);
@@ -863,20 +894,25 @@ export default function IntiTechApp() {
   const [clienteSedePreferida, setClienteSedePreferida] = useState<
     "Miraflores" | "Lince"
   >("Miraflores");
-  const [guardandoPerfilCliente, setGuardandoPerfilCliente] = useState<boolean>(false);
+  const [guardandoPerfilCliente, setGuardandoPerfilCliente] =
+    useState<boolean>(false);
   const [avisoPerfilCliente, setAvisoPerfilCliente] = useState<string>("");
   const [errorPerfilCliente, setErrorPerfilCliente] = useState<string>("");
   const [clienteNuevaClave, setClienteNuevaClave] = useState<string>("");
   const [clienteConfirmarClave, setClienteConfirmarClave] = useState<string>("");
-  const [guardandoClaveCliente, setGuardandoClaveCliente] = useState<boolean>(false);
+  const [guardandoClaveCliente, setGuardandoClaveCliente] =
+    useState<boolean>(false);
   const [avisoClaveCliente, setAvisoClaveCliente] = useState<string>("");
   const [errorClaveCliente, setErrorClaveCliente] = useState<string>("");
-  const [qrCustodiaModal, setQrCustodiaModal] = useState<EncomiendaCliente | null>(null);
+  const [qrCustodiaModal, setQrCustodiaModal] =
+    useState<EncomiendaCliente | null>(null);
 
   // Modal Mi Perfil (Staff)
   const [modalPerfilOpen, setModalPerfilOpen] = useState<boolean>(false);
   const [perfilNombreDraft, setPerfilNombreDraft] = useState<string>("");
-  const [perfilSedeDraft, setPerfilSedeDraft] = useState<"Miraflores" | "Lince">("Miraflores");
+  const [perfilSedeDraft, setPerfilSedeDraft] = useState<
+    "Miraflores" | "Lince"
+  >("Miraflores");
   const [perfilAvatarDraft, setPerfilAvatarDraft] = useState<string>("");
   const [nuevaClavePerfil, setNuevaClavePerfil] = useState<string>("");
   const [confirmarClavePerfil, setConfirmarClavePerfil] = useState<string>("");
@@ -886,18 +922,27 @@ export default function IntiTechApp() {
   // Admin: crear o editar cuentas de trabajadores
   const [nuevoUsuarioStaff, setNuevoUsuarioStaff] = useState<string>("");
   const [nuevoNombreStaff, setNuevoNombreStaff] = useState<string>("");
-  const [nuevoPasswordStaff, setNuevoPasswordStaff] = useState<string>("inti123");
-  const [nuevoRolStaff, setNuevoRolStaff] = useState<"trabajador" | "admin">("trabajador");
-  const [nuevaSedeStaff, setNuevaSedeStaff] = useState<"Miraflores" | "Lince">("Miraflores");
+  const [nuevoPasswordStaff, setNuevoPasswordStaff] =
+    useState<string>("inti123");
+  const [nuevoRolStaff, setNuevoRolStaff] = useState<"trabajador" | "admin">(
+    "trabajador"
+  );
+  const [nuevaSedeStaff, setNuevaSedeStaff] = useState<"Miraflores" | "Lince">(
+    "Miraflores"
+  );
   const [avisoCuentaAdmin, setAvisoCuentaAdmin] = useState<string>("");
   const [errorCuentaAdmin, setErrorCuentaAdmin] = useState<string>("");
 
   // Torneos y Noticias con TikTok + Facebook
-  const [torneosNoticias, setTorneosNoticias] = useState<NoticiaTorneo[]>(TORNEOS_INICIALES);
+  const [torneosNoticias, setTorneosNoticias] =
+    useState<NoticiaTorneo[]>(TORNEOS_INICIALES);
   const [torneoTituloInput, setTorneoTituloInput] = useState<string>("");
   const [torneoFechaInput, setTorneoFechaInput] = useState<string>("");
-  const [torneoSedeInput, setTorneoSedeInput] = useState<"Miraflores" | "Lince" | "Ambas">("Miraflores");
-  const [torneoJuegoInput, setTorneoJuegoInput] = useState<string>("Riftbound TCG");
+  const [torneoSedeInput, setTorneoSedeInput] = useState<
+    "Miraflores" | "Lince" | "Ambas"
+  >("Miraflores");
+  const [torneoJuegoInput, setTorneoJuegoInput] =
+    useState<string>("Riftbound TCG");
   const [torneoDescInput, setTorneoDescInput] = useState<string>("");
   const [torneoTiktokInput, setTorneoTiktokInput] = useState<string>("");
   const [torneoFacebookInput, setTorneoFacebookInput] = useState<string>("");
@@ -905,12 +950,15 @@ export default function IntiTechApp() {
   const [errorTorneoAdmin, setErrorTorneoAdmin] = useState<string>("");
   const [filtroJuegoArena, setFiltroJuegoArena] = useState<string>("todos");
 
-  // Navegación pública y gestión
+  // Navegación pública y gestión (sincronizada con URL para F5)
   const [vistaPublica, setVistaPublica] = useState<VistaPublica>("inicio");
   const [tabGestion, setTabGestion] = useState<TabGestion>("custodias");
   const [tabModuloPublico, setTabModuloPublico] = useState<
     "consultar" | "preregistro" | "historial"
   >("consultar");
+
+  // Toast discreto de fluidez
+  const [toastMsg, setToastMsg] = useState<string>("");
 
   const [juegoFiltro, setJuegoFiltro] = useState<string>("todos");
   const [sedeFiltroPublico, setSedeFiltroPublico] = useState<string>("todas");
@@ -918,23 +966,31 @@ export default function IntiTechApp() {
   const [cartaDetalleModal, setCartaDetalleModal] = useState<Carta | null>(null);
 
   const [cartas, setCartas] = useState<Carta[]>([]);
-  const [borradoresCartas, setBorradoresCartas] = useState<Record<number, Carta>>({});
+  const [borradoresCartas, setBorradoresCartas] = useState<
+    Record<number, Carta>
+  >({});
   const [encomiendas, setEncomiendas] = useState<EncomiendaCliente[]>([]);
   const [cargandoDb, setCargandoDb] = useState<boolean>(true);
   const [errorDb, setErrorDb] = useState<string>("");
 
-  const [confirmacion, setConfirmacion] = useState<ConfirmacionPendiente | null>(null);
-  const [ejecutandoConfirmacion, setEjecutandoConfirmacion] = useState<boolean>(false);
+  const [confirmacion, setConfirmacion] =
+    useState<ConfirmacionPendiente | null>(null);
+  const [ejecutandoConfirmacion, setEjecutandoConfirmacion] =
+    useState<boolean>(false);
 
   // Formulario Deja tu Carta / Nueva Custodia
   const [compradorInput, setCompradorInput] = useState<string>("");
-  const [contactoCompradorInput, setContactoCompradorInput] = useState<string>("");
-  const [tipoPaqueteInput, setTipoPaqueteInput] = useState<TipoPaqueteCustodia>(
-    "Paquete de cartas"
-  );
+  const [contactoCompradorInput, setContactoCompradorInput] =
+    useState<string>("");
+  const [tipoPaqueteInput, setTipoPaqueteInput] =
+    useState<TipoPaqueteCustodia>("Paquete de cartas");
   const [comisionInput, setComisionInput] = useState<number>(5.0);
-  const [origenCustodia, setOrigenCustodia] = useState<"Miraflores" | "Lince">("Miraflores");
-  const [destinoCustodia, setDestinoCustodia] = useState<"Miraflores" | "Lince">("Lince");
+  const [origenCustodia, setOrigenCustodia] = useState<"Miraflores" | "Lince">(
+    "Miraflores"
+  );
+  const [destinoCustodia, setDestinoCustodia] = useState<
+    "Miraflores" | "Lince"
+  >("Lince");
   const [fotoBase64Input, setFotoBase64Input] = useState<string>("");
   const [nombreFotoInput, setNombreFotoInput] = useState<string>("");
   const [errorCustodia, setErrorCustodia] = useState<string>("");
@@ -945,12 +1001,19 @@ export default function IntiTechApp() {
 
   // Filtros y selección Panel de Gestión
   const [busquedaCustodia, setBusquedaCustodia] = useState<string>("");
-  const [filtroSedeGestion, setFiltroSedeGestion] = useState<"todas" | "Miraflores" | "Lince">("todas");
-  const [filtroEstadoCustodia, setFiltroEstadoCustodia] = useState<string>("todos");
+  const [filtroSedeGestion, setFiltroSedeGestion] = useState<
+    "todas" | "Miraflores" | "Lince"
+  >("todas");
+  const [filtroEstadoCustodia, setFiltroEstadoCustodia] =
+    useState<string>("todos");
   const [avisoEstadoCustodia, setAvisoEstadoCustodia] = useState<string>("");
-  const [custodiaSeleccionadaId, setCustodiaSeleccionadaId] = useState<number | null>(null);
-  const [estadoDraftDetalle, setEstadoDraftDetalle] = useState<EstadoCustodia>("Pre-registrado");
-  const [modalNuevaCustodiaStaff, setModalNuevaCustodiaStaff] = useState<boolean>(false);
+  const [custodiaSeleccionadaId, setCustodiaSeleccionadaId] = useState<
+    number | null
+  >(null);
+  const [estadoDraftDetalle, setEstadoDraftDetalle] =
+    useState<EstadoCustodia>("Pre-registrado");
+  const [modalNuevaCustodiaStaff, setModalNuevaCustodiaStaff] =
+    useState<boolean>(false);
 
   // Formulario Nueva Carta Admin
   const [nuevaNombre, setNuevaNombre] = useState<string>("");
@@ -958,7 +1021,8 @@ export default function IntiTechApp() {
   const [nuevaExpansion, setNuevaExpansion] = useState<string>("");
   const [nuevaRareza, setNuevaRareza] = useState<string>("Rare");
   const [nuevaIdioma, setNuevaIdioma] = useState<string>("Inglés");
-  const [nuevaCondicion, setNuevaCondicion] = useState<CondicionCarta>("Como Nuevo");
+  const [nuevaCondicion, setNuevaCondicion] =
+    useState<CondicionCarta>("Como Nuevo");
   const [nuevaPrecio, setNuevaPrecio] = useState<number>(50);
   const [nuevaMiraflores, setNuevaMiraflores] = useState<number>(1);
   const [nuevaLince, setNuevaLince] = useState<number>(1);
@@ -968,17 +1032,92 @@ export default function IntiTechApp() {
   // Consulta Ticket Público
   const [codigoConsulta, setCodigoConsulta] = useState<string>("CUST-2001");
   const [fotoModalUrl, setFotoModalUrl] = useState<string | null>(null);
-  const [origenAppUrl, setOrigenAppUrl] = useState<string>("http://localhost:3000");
+  const [origenAppUrl, setOrigenAppUrl] = useState<string>(
+    "http://localhost:3000"
+  );
   const [ahoraMs, setAhoraMs] = useState<number>(0);
 
   const rol: RolUsuario = cuentaActiva ? cuentaActiva.rol : "usuario";
   const puedeVerStaff = rol === "trabajador" || rol === "admin";
   const puedeVerAdmin = rol === "admin";
 
+  const mostrarToast = (msg: string) => {
+    setToastMsg(msg);
+  };
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const t = setTimeout(() => setToastMsg(""), 2600);
+    return () => clearTimeout(t);
+  }, [toastMsg]);
+
+  // Cierre de modales con tecla Esc
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setModalLoginOpen(false);
+        setModalPerfilOpen(false);
+        setModalNuevaCustodiaStaff(false);
+        setCartaDetalleModal(null);
+        setQrCustodiaModal(null);
+        setFotoModalUrl(null);
+        setConfirmacion(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Sincronizar URL con vista y pestañas para que F5 mantenga la sección
+  const sincronizarUrl = (
+    nextVista: VistaPublica,
+    nextCuentaTab: TabMiCuenta = tabMiCuenta,
+    nextPanelTab: TabGestion = tabGestion,
+    nextCustodiaTab: "consultar" | "preregistro" | "historial" = tabModuloPublico
+  ) => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (nextVista === "inicio") {
+      params.delete("vista");
+      params.delete("seccion");
+    } else {
+      params.set("vista", nextVista);
+      params.delete("seccion");
+    }
+    if (nextVista === "mi_cuenta") {
+      params.set("tab", nextCuentaTab);
+    } else {
+      params.delete("tab");
+    }
+    if (nextVista === "panel") {
+      params.set("panelTab", nextPanelTab);
+    } else {
+      params.delete("panelTab");
+    }
+    if (nextVista === "custodia_stock") {
+      params.set("custodiaTab", nextCustodiaTab);
+    } else {
+      params.delete("custodiaTab");
+    }
+    const qs = params.toString();
+    const nuevaUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    window.history.replaceState(null, "", nuevaUrl);
+  };
+
+  const irVista = (nextVista: VistaPublica) => {
+    setVistaPublica(nextVista);
+    sincronizarUrl(nextVista);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   const sincronizarMetadataCliente = (user: User | null) => {
     if (!user) return;
     const meta = (user.user_metadata || {}) as Record<string, unknown>;
-    const nombreMeta = String(meta.nombre_completo || meta.full_name || meta.name || "");
+    const nombreMeta = String(
+      meta.nombre_completo || meta.full_name || meta.name || ""
+    );
     const whatsappMeta = String(meta.whatsapp || "");
     const sedeMeta = meta.sede_preferida === "Lince" ? "Lince" : "Miraflores";
     setClienteNombrePerfil(nombreMeta);
@@ -990,6 +1129,7 @@ export default function IntiTechApp() {
   const abrirMiCuenta = (tab: TabMiCuenta = "resumen") => {
     setTabMiCuenta(tab);
     setVistaPublica("mi_cuenta");
+    sincronizarUrl("mi_cuenta", tab);
   };
 
   const guardarSesionLocal = (cuenta: CuentaStaff | null) => {
@@ -1001,7 +1141,10 @@ export default function IntiTechApp() {
     }
   };
 
-  const pedirConfirmacion = (detalle: string, onConfirm: () => Promise<void>) => {
+  const pedirConfirmacion = (
+    detalle: string,
+    onConfirm: () => Promise<void>
+  ) => {
     setConfirmacion({ detalle, onConfirm });
   };
 
@@ -1016,6 +1159,11 @@ export default function IntiTechApp() {
     }
   };
 
+  const copiarTexto = (texto: string, etiqueta = "Copiado") => {
+    navigator.clipboard?.writeText(texto);
+    mostrarToast(`${etiqueta}: ${texto}`);
+  };
+
   // Auth Cliente: Google OAuth
   const iniciarSesionGoogleCliente = async () => {
     setErrorAuthCliente("");
@@ -1023,7 +1171,7 @@ export default function IntiTechApp() {
     setCargandoAuthCliente(true);
     const redirectTo =
       typeof window !== "undefined"
-        ? `${window.location.origin}/?seccion=cuenta`
+        ? `${window.location.origin}/?vista=mi_cuenta&tab=resumen`
         : undefined;
 
     const { error } = await supabase.auth.signInWithOAuth({
@@ -1047,7 +1195,9 @@ export default function IntiTechApp() {
     const passLimpio = claveClienteInput.trim();
 
     if (!emailLimpio || passLimpio.length < 6) {
-      setErrorAuthCliente("Ingresa un correo válido y una contraseña de al menos 6 caracteres.");
+      setErrorAuthCliente(
+        "Ingresa un correo válido y una contraseña de al menos 6 caracteres."
+      );
       return;
     }
 
@@ -1084,7 +1234,9 @@ export default function IntiTechApp() {
         setUsuarioCliente(data.user);
         setModoAccesoCliente("correo");
         sincronizarMetadataCliente(data.user);
-        setAvisoAuthCliente(`Sesión iniciada como ${data.user.email}.`);
+        setModalLoginOpen(false);
+        abrirMiCuenta("resumen");
+        mostrarToast(`Sesión iniciada como ${data.user.email}`);
       }
     }
   };
@@ -1117,6 +1269,7 @@ export default function IntiTechApp() {
     setAvisoPerfilCliente(
       "Perfil guardado. Tu sede preferida se usará automáticamente en Deja tu Carta."
     );
+    mostrarToast("Perfil actualizado");
   };
 
   const cambiarClaveCliente = async (e: React.FormEvent) => {
@@ -1125,11 +1278,15 @@ export default function IntiTechApp() {
     setAvisoClaveCliente("");
 
     if (clienteNuevaClave.trim().length < 6) {
-      setErrorClaveCliente("La nueva contraseña debe tener al menos 6 caracteres.");
+      setErrorClaveCliente(
+        "La nueva contraseña debe tener al menos 6 caracteres."
+      );
       return;
     }
     if (clienteNuevaClave.trim() !== clienteConfirmarClave.trim()) {
-      setErrorClaveCliente("La nueva contraseña y su confirmación no coinciden.");
+      setErrorClaveCliente(
+        "La nueva contraseña y su confirmación no coinciden."
+      );
       return;
     }
 
@@ -1147,6 +1304,7 @@ export default function IntiTechApp() {
     setClienteNuevaClave("");
     setClienteConfirmarClave("");
     setAvisoClaveCliente("Contraseña actualizada correctamente.");
+    mostrarToast("Contraseña actualizada");
   };
 
   const cerrarSesionCliente = async () => {
@@ -1156,11 +1314,12 @@ export default function IntiTechApp() {
     setAvisoAuthCliente("");
     setErrorAuthCliente("");
     if (vistaPublica === "mi_cuenta") {
-      setVistaPublica("inicio");
+      irVista("inicio");
     }
     if (tabModuloPublico === "historial") {
       setTabModuloPublico("preregistro");
     }
+    mostrarToast("Sesión de cliente cerrada");
   };
 
   const sincronizarCuentaEnDb = async (cuenta: CuentaStaff) => {
@@ -1208,7 +1367,9 @@ export default function IntiTechApp() {
     }
 
     if (!encontrada.activo) {
-      setErrorLogin("Esta cuenta está desactivada. Consulta con el administrador.");
+      setErrorLogin(
+        "Esta cuenta está desactivada. Consulta con el administrador."
+      );
       return;
     }
 
@@ -1218,10 +1379,14 @@ export default function IntiTechApp() {
     };
 
     setCuentasStaff((prev) => {
-      const existe = prev.some((c) => c.usuario.toLowerCase() === actualizada.usuario.toLowerCase());
+      const existe = prev.some(
+        (c) => c.usuario.toLowerCase() === actualizada.usuario.toLowerCase()
+      );
       return existe
         ? prev.map((c) =>
-            c.usuario.toLowerCase() === actualizada.usuario.toLowerCase() ? actualizada : c
+            c.usuario.toLowerCase() === actualizada.usuario.toLowerCase()
+              ? actualizada
+              : c
           )
         : [...prev, actualizada];
     });
@@ -1229,8 +1394,10 @@ export default function IntiTechApp() {
     guardarSesionLocal(actualizada);
     setVistaPublica("panel");
     setTabGestion("custodias");
+    sincronizarUrl("panel", tabMiCuenta, "custodias");
     setModalLoginOpen(false);
     setPasswordLogin("");
+    mostrarToast(`Bienvenido, ${actualizada.usuario}`);
     await sincronizarCuentaEnDb(actualizada);
   };
 
@@ -1238,7 +1405,8 @@ export default function IntiTechApp() {
     setCuentaActiva(null);
     guardarSesionLocal(null);
     setModalPerfilOpen(false);
-    setVistaPublica("inicio");
+    irVista("inicio");
+    mostrarToast("Sesión staff cerrada");
   };
 
   const abrirModalPerfil = () => {
@@ -1297,7 +1465,9 @@ export default function IntiTechApp() {
       password: claveFinal,
     };
 
-    setCuentasStaff((prev) => prev.map((c) => (c.id === actualizada.id ? actualizada : c)));
+    setCuentasStaff((prev) =>
+      prev.map((c) => (c.id === actualizada.id ? actualizada : c))
+    );
     setCuentaActiva(actualizada);
     guardarSesionLocal(actualizada);
     setNuevaClavePerfil("");
@@ -1314,7 +1484,9 @@ export default function IntiTechApp() {
 
     const userClean = nuevoUsuarioStaff.trim();
     if (!userClean || !nuevoPasswordStaff.trim()) {
-      setErrorCuentaAdmin("Ingresa el nombre de usuario (ej. IntiSofia) y una contraseña.");
+      setErrorCuentaAdmin(
+        "Ingresa el nombre de usuario (ej. IntiSofia) y una contraseña."
+      );
       return;
     }
 
@@ -1349,7 +1521,9 @@ export default function IntiTechApp() {
     const objetivo = cuentasStaff.find((c) => c.id === id);
     if (!objetivo) return;
     const actualizada = { ...objetivo, password: nuevaClave.trim() };
-    setCuentasStaff((prev) => prev.map((c) => (c.id === id ? actualizada : c)));
+    setCuentasStaff((prev) =>
+      prev.map((c) => (c.id === id ? actualizada : c))
+    );
     if (cuentaActiva?.id === id) {
       setCuentaActiva(actualizada);
       guardarSesionLocal(actualizada);
@@ -1363,9 +1537,13 @@ export default function IntiTechApp() {
     const objetivo = cuentasStaff.find((c) => c.id === id);
     if (!objetivo) return;
     const actualizada = { ...objetivo, activo: !objetivo.activo };
-    setCuentasStaff((prev) => prev.map((c) => (c.id === id ? actualizada : c)));
+    setCuentasStaff((prev) =>
+      prev.map((c) => (c.id === id ? actualizada : c))
+    );
     setAvisoCuentaAdmin(
-      `Cuenta ${objetivo.usuario} marcada como ${actualizada.activo ? "ACTIVA" : "SUSPENDIDA"}.`
+      `Cuenta ${objetivo.usuario} marcada como ${
+        actualizada.activo ? "ACTIVA" : "SUSPENDIDA"
+      }.`
     );
     await sincronizarCuentaEnDb(actualizada);
   };
@@ -1377,7 +1555,9 @@ export default function IntiTechApp() {
     if (!puedeVerStaff || !cuentaActiva) return;
 
     if (!torneoTituloInput.trim() || !torneoFechaInput.trim()) {
-      setErrorTorneoAdmin("Ingresa al menos el título del torneo/noticia y la fecha u hora.");
+      setErrorTorneoAdmin(
+        "Ingresa al menos el título del torneo/noticia y la fecha u hora."
+      );
       return;
     }
 
@@ -1439,7 +1619,9 @@ export default function IntiTechApp() {
         juego: String(data.juego),
         descripcion: String(data.descripcion),
         tiktokUrl: data.tiktok_url ? String(data.tiktok_url) : undefined,
-        facebookEmbed: data.facebook_embed ? String(data.facebook_embed) : undefined,
+        facebookEmbed: data.facebook_embed
+          ? String(data.facebook_embed)
+          : undefined,
         publicadoPor: data.publicado_por ? String(data.publicado_por) : undefined,
       };
       setTorneosNoticias((prev) => [creado, ...prev]);
@@ -1466,28 +1648,47 @@ export default function IntiTechApp() {
 
   useEffect(() => {
     setAhoraMs(Date.now());
-    if (typeof window !== "undefined") {
-      setOrigenAppUrl(window.location.origin);
+    let sesionStaffActiva: CuentaStaff | null = null;
 
-      const sesionGuardada = window.localStorage.getItem(SESSION_STORAGE_KEY);
-      if (sesionGuardada) {
-        try {
-          const parsed = JSON.parse(sesionGuardada) as CuentaStaff;
-          if (parsed?.usuario && parsed?.activo !== false) {
-            setCuentaActiva(parsed);
-          }
-        } catch {
-          window.localStorage.removeItem(SESSION_STORAGE_KEY);
-        }
-      }
+    const aplicarParametrosUrl = () => {
+      if (typeof window === "undefined") return;
+      setOrigenAppUrl(window.location.origin);
 
       const params = new URLSearchParams(window.location.search);
       const pedidoParam = params.get("pedido");
+      const vistaParam = params.get("vista") as VistaPublica | null;
       const seccionParam = params.get("seccion");
+      const tabParam = params.get("tab") as TabMiCuenta | null;
+      const panelTabParam = params.get("panelTab") as TabGestion | null;
+      const custodiaTabParam = params.get("custodiaTab") as
+        | "consultar"
+        | "preregistro"
+        | "historial"
+        | null;
+
+      if (tabParam && TABS_CUENTA_VALIDOS.includes(tabParam)) {
+        setTabMiCuenta(tabParam);
+      }
+      if (panelTabParam && TABS_GESTION_VALIDOS.includes(panelTabParam)) {
+        setTabGestion(panelTabParam);
+      }
+      if (
+        custodiaTabParam &&
+        ["consultar", "preregistro", "historial"].includes(custodiaTabParam)
+      ) {
+        setTabModuloPublico(custodiaTabParam);
+      }
+
       if (pedidoParam) {
         setCodigoConsulta(pedidoParam.toUpperCase());
         setVistaPublica("custodia_stock");
         setTabModuloPublico("consultar");
+      } else if (vistaParam && VISTAS_VALIDAS.includes(vistaParam)) {
+        if (vistaParam === "panel" && !sesionStaffActiva) {
+          setVistaPublica("inicio");
+        } else {
+          setVistaPublica(vistaParam);
+        }
       } else if (seccionParam === "cuenta") {
         setVistaPublica("mi_cuenta");
         setTabMiCuenta("resumen");
@@ -1495,6 +1696,23 @@ export default function IntiTechApp() {
         setVistaPublica("mi_cuenta");
         setTabMiCuenta("custodias");
       }
+    };
+
+    if (typeof window !== "undefined") {
+      const sesionGuardada = window.localStorage.getItem(SESSION_STORAGE_KEY);
+      if (sesionGuardada) {
+        try {
+          const parsed = JSON.parse(sesionGuardada) as CuentaStaff;
+          if (parsed?.usuario && parsed?.activo !== false) {
+            sesionStaffActiva = parsed;
+            setCuentaActiva(parsed);
+          }
+        } catch {
+          window.localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      }
+      aplicarParametrosUrl();
+      window.addEventListener("popstate", aplicarParametrosUrl);
     }
 
     const cargarSesionClienteInicial = async () => {
@@ -1508,25 +1726,30 @@ export default function IntiTechApp() {
     };
     cargarSesionClienteInicial();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-      const u = session?.user ?? null;
-      setUsuarioCliente(u);
-      if (u) {
-        const provider = u.app_metadata?.provider;
-        setModoAccesoCliente(provider === "google" ? "google" : "correo");
-        sincronizarMetadataCliente(u);
-        if (event === "SIGNED_IN") {
-          setVistaPublica("mi_cuenta");
-          setTabMiCuenta("resumen");
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        const u = session?.user ?? null;
+        setUsuarioCliente(u);
+        if (u) {
+          const provider = u.app_metadata?.provider;
+          setModoAccesoCliente(provider === "google" ? "google" : "correo");
+          sincronizarMetadataCliente(u);
+          if (event === "SIGNED_IN") {
+            setVistaPublica("mi_cuenta");
+            setTabMiCuenta("resumen");
+            sincronizarUrl("mi_cuenta", "resumen");
+          }
         }
       }
-    });
+    );
 
     const cargarDatosIniciales = async () => {
       setCargandoDb(true);
       setErrorDb("");
 
-      const { data: cuentasDb } = await supabase.from("cuentas_staff").select("*");
+      const { data: cuentasDb } = await supabase
+        .from("cuentas_staff")
+        .select("*");
       if (cuentasDb && cuentasDb.length > 0) {
         const mapeadasCuentas: CuentaStaff[] = cuentasDb.map((row) => ({
           id: String(row.id),
@@ -1537,12 +1760,18 @@ export default function IntiTechApp() {
           sede: row.sede === "Lince" ? "Lince" : "Miraflores",
           avatarUrl: row.avatar_url ? String(row.avatar_url) : undefined,
           activo: row.activo !== false,
-          ultimoAcceso: row.ultimo_acceso ? String(row.ultimo_acceso) : undefined,
+          ultimoAcceso: row.ultimo_acceso
+            ? String(row.ultimo_acceso)
+            : undefined,
         }));
-        const idsExistentes = new Set(mapeadasCuentas.map((c) => c.usuario.toLowerCase()));
+        const idsExistentes = new Set(
+          mapeadasCuentas.map((c) => c.usuario.toLowerCase())
+        );
         const combinadas = [
           ...mapeadasCuentas,
-          ...CUENTAS_INICIALES.filter((c) => !idsExistentes.has(c.usuario.toLowerCase())),
+          ...CUENTAS_INICIALES.filter(
+            (c) => !idsExistentes.has(c.usuario.toLowerCase())
+          ),
         ];
         setCuentasStaff(combinadas);
       }
@@ -1560,8 +1789,12 @@ export default function IntiTechApp() {
           juego: String(row.juego),
           descripcion: String(row.descripcion),
           tiktokUrl: row.tiktok_url ? String(row.tiktok_url) : undefined,
-          facebookEmbed: row.facebook_embed ? String(row.facebook_embed) : undefined,
-          publicadoPor: row.publicado_por ? String(row.publicado_por) : undefined,
+          facebookEmbed: row.facebook_embed
+            ? String(row.facebook_embed)
+            : undefined,
+          publicadoPor: row.publicado_por
+            ? String(row.publicado_por)
+            : undefined,
         }));
         setTorneosNoticias([...desdeDb, ...TORNEOS_INICIALES]);
       }
@@ -1629,6 +1862,7 @@ export default function IntiTechApp() {
 
     return () => {
       authListener?.subscription.unsubscribe();
+      window.removeEventListener("popstate", aplicarParametrosUrl);
     };
   }, []);
 
@@ -1644,7 +1878,9 @@ export default function IntiTechApp() {
     return coincideJuego && coincideSede && coincideTexto;
   });
 
-  const manejarSeleccionFoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const manejarSeleccionFoto = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     setErrorCustodia("");
     const file = e.target.files?.[0];
     if (!file) {
@@ -1657,7 +1893,9 @@ export default function IntiTechApp() {
       setFotoBase64Input(comprimida);
       setNombreFotoInput(file.name);
     } catch {
-      setErrorCustodia("No se pudo procesar la foto seleccionada. Intenta con otra imagen.");
+      setErrorCustodia(
+        "No se pudo procesar la foto seleccionada. Intenta con otra imagen."
+      );
     }
   };
 
@@ -1667,7 +1905,9 @@ export default function IntiTechApp() {
     setErrorCustodia("");
 
     if (!compradorInput.trim()) {
-      setErrorCustodia("Completa el nombre de quien recoge la carta o paquete.");
+      setErrorCustodia(
+        "Completa el nombre de quien recoge la carta o paquete."
+      );
       return;
     }
 
@@ -1715,7 +1955,8 @@ export default function IntiTechApp() {
       contacto_comprador: contactoCompradorInput.trim() || "No indicado",
       detalle_carta: detalleFormateado,
       condicion: "Como Nuevo",
-      comision_servicio: Number(comisionInput) >= 0 ? Number(comisionInput) : 5.0,
+      comision_servicio:
+        Number(comisionInput) >= 0 ? Number(comisionInput) : 5.0,
       comision_pagada: false,
       monto_cobro: 0,
       origen: origenCustodia,
@@ -1723,16 +1964,24 @@ export default function IntiTechApp() {
       estado: "Pre-registrado",
       foto_url: null,
       gestionado_por: autorRegistro,
-      cliente_user_id: !cuentaActiva && usuarioCliente ? usuarioCliente.id : null,
-      cliente_email: !cuentaActiva && usuarioCliente ? usuarioCliente.email || null : null,
+      cliente_user_id:
+        !cuentaActiva && usuarioCliente ? usuarioCliente.id : null,
+      cliente_email:
+        !cuentaActiva && usuarioCliente ? usuarioCliente.email || null : null,
     };
 
-    const { data, error } = await supabase.from("custodias").insert([payload]).select().single();
+    const { data, error } = await supabase
+      .from("custodias")
+      .insert([payload])
+      .select()
+      .single();
     setGuardandoCustodia(false);
 
     if (error || !data) {
       setErrorCustodia(
-        `No se pudo generar el código en Supabase: ${error?.message || "Error desconocido"}`
+        `No se pudo generar el código en Supabase: ${
+          error?.message || "Error desconocido"
+        }`
       );
       return;
     }
@@ -1743,6 +1992,7 @@ export default function IntiTechApp() {
     setCodigoGeneradoPaso1(creada.codigo);
     setFotoBase64Input("");
     setNombreFotoInput("");
+    mostrarToast(`Código ${creada.codigo} generado`);
   };
 
   // PASO 2: Adjunta la foto donde ya aparece el código CUST-XXXX y finaliza el ticket QR
@@ -1774,7 +2024,9 @@ export default function IntiTechApp() {
 
     if (error || !data) {
       setErrorCustodia(
-        `No se pudo guardar la foto en Supabase: ${error?.message || "Error desconocido"}`
+        `No se pudo guardar la foto en Supabase: ${
+          error?.message || "Error desconocido"
+        }`
       );
       return;
     }
@@ -1800,6 +2052,7 @@ export default function IntiTechApp() {
     setComisionInput(5.0);
     setFotoBase64Input("");
     setNombreFotoInput("");
+    mostrarToast(`Ticket ${codigoFinal} listo con QR`);
   };
 
   const solicitarAlternarComisionPagada = (id: number) => {
@@ -1810,13 +2063,20 @@ export default function IntiTechApp() {
 
     const nuevoValor = !actual.comisionPagada;
     const accionTexto = nuevoValor
-      ? `Marcar comisión como PAGADA en ${actual.codigo} (S/. ${actual.comisionServicio.toFixed(2)}) como ${cuentaActiva.usuario}`
+      ? `Marcar comisión como PAGADA en ${
+          actual.codigo
+        } (S/. ${actual.comisionServicio.toFixed(2)}) como ${
+          cuentaActiva.usuario
+        }`
       : `Marcar comisión como PENDIENTE en ${actual.codigo} como ${cuentaActiva.usuario}`;
 
     pedirConfirmacion(accionTexto, async () => {
       const { error } = await supabase
         .from("custodias")
-        .update({ comision_pagada: nuevoValor, gestionado_por: cuentaActiva.usuario })
+        .update({
+          comision_pagada: nuevoValor,
+          gestionado_por: cuentaActiva.usuario,
+        })
         .eq("id", id);
 
       if (error) {
@@ -1827,14 +2087,22 @@ export default function IntiTechApp() {
       setEncomiendas((prev) =>
         prev.map((enc) =>
           enc.id === id
-            ? { ...enc, comisionPagada: nuevoValor, gestionadoPor: cuentaActiva.usuario }
+            ? {
+                ...enc,
+                comisionPagada: nuevoValor,
+                gestionadoPor: cuentaActiva.usuario,
+              }
             : enc
         )
       );
+      mostrarToast("Comisión actualizada");
     });
   };
 
-  const solicitarActualizarEstadoCustodia = (id: number, nuevoEstado: EstadoCustodia) => {
+  const solicitarActualizarEstadoCustodia = (
+    id: number,
+    nuevoEstado: EstadoCustodia
+  ) => {
     if (!puedeVerStaff || !cuentaActiva) return;
     setAvisoEstadoCustodia("");
 
@@ -1857,7 +2125,10 @@ export default function IntiTechApp() {
       async () => {
         const { error } = await supabase
           .from("custodias")
-          .update({ estado: nuevoEstado, gestionado_por: cuentaActiva.usuario })
+          .update({
+            estado: nuevoEstado,
+            gestionado_por: cuentaActiva.usuario,
+          })
           .eq("id", id);
 
         if (error) {
@@ -1868,13 +2139,18 @@ export default function IntiTechApp() {
         setEncomiendas((prev) =>
           prev.map((enc) =>
             enc.id === id
-              ? { ...enc, estado: nuevoEstado, gestionadoPor: cuentaActiva.usuario }
+              ? {
+                  ...enc,
+                  estado: nuevoEstado,
+                  gestionadoPor: cuentaActiva.usuario,
+                }
               : enc
           )
         );
         if (custodiaSeleccionadaId === id) {
           setEstadoDraftDetalle(nuevoEstado);
         }
+        mostrarToast(`Estado: ${nuevoEstado}`);
       }
     );
   };
@@ -1889,7 +2165,10 @@ export default function IntiTechApp() {
     pedirConfirmacion(
       `Anular y eliminar permanentemente el registro ${objetivo.codigo} (${textoLimpio})`,
       async () => {
-        const { error } = await supabase.from("custodias").delete().eq("id", id);
+        const { error } = await supabase
+          .from("custodias")
+          .delete()
+          .eq("id", id);
         if (error) {
           setAvisoEstadoCustodia(`Error al anular registro: ${error.message}`);
           return;
@@ -1901,6 +2180,7 @@ export default function IntiTechApp() {
           setCustodiaSeleccionadaId(siguiente ? siguiente.id : null);
           setEstadoDraftDetalle(siguiente ? siguiente.estado : "Pre-registrado");
         }
+        mostrarToast(`Registro ${objetivo.codigo} anulado`);
       }
     );
   };
@@ -1911,7 +2191,9 @@ export default function IntiTechApp() {
     valor: number | CondicionCarta
   ) => {
     const valorFinal =
-      campo === "condicion" ? (valor as CondicionCarta) : Math.max(0, Number(valor) || 0);
+      campo === "condicion"
+        ? (valor as CondicionCarta)
+        : Math.max(0, Number(valor) || 0);
 
     setBorradoresCartas((prev) => {
       const base = prev[id] || cartas.find((c) => c.id === id);
@@ -1935,7 +2217,9 @@ export default function IntiTechApp() {
     pedirConfirmacion(
       `Guardar cambios en "${original.nombre}": Precio S/. ${borrador.precio.toFixed(
         2
-      )}, Miraflores: ${borrador.miraflores}, Lince: ${borrador.lince}, Estado: ${borrador.condicion}`,
+      )}, Miraflores: ${borrador.miraflores}, Lince: ${borrador.lince}, Estado: ${
+        borrador.condicion
+      }`,
       async () => {
         if (id > 0) {
           const { error } = await supabase
@@ -1949,13 +2233,18 @@ export default function IntiTechApp() {
             .eq("id", id);
 
           if (error) {
-            setErrorAdminCarta(`Error guardando cambio en catálogo: ${error.message}`);
+            setErrorAdminCarta(
+              `Error guardando cambio en catálogo: ${error.message}`
+            );
             return;
           }
         }
 
-        setCartas((prev) => prev.map((c) => (c.id === id ? { ...borrador } : c)));
+        setCartas((prev) =>
+          prev.map((c) => (c.id === id ? { ...borrador } : c))
+        );
         setAvisoAdminCarta(`Cambios guardados en ${original.nombre}.`);
+        mostrarToast("Carta actualizada");
       }
     );
   };
@@ -1986,11 +2275,19 @@ export default function IntiTechApp() {
     };
 
     pedirConfirmacion(
-      `Agregar nueva carta "${payload.nombre}" (${payload.juego}) a S/. ${payload.precio.toFixed(2)}`,
+      `Agregar nueva carta "${payload.nombre}" (${
+        payload.juego
+      }) a S/. ${payload.precio.toFixed(2)}`,
       async () => {
-        const { data, error } = await supabase.from("cartas").insert([payload]).select().single();
+        const { data, error } = await supabase
+          .from("cartas")
+          .insert([payload])
+          .select()
+          .single();
         if (error || !data) {
-          setErrorAdminCarta(`Error al añadir carta: ${error?.message || "Error desconocido"}`);
+          setErrorAdminCarta(
+            `Error al añadir carta: ${error?.message || "Error desconocido"}`
+          );
           return;
         }
 
@@ -2002,13 +2299,17 @@ export default function IntiTechApp() {
         };
 
         setCartas((prev) => [...prev, nuevaCarta]);
-        setBorradoresCartas((prev) => ({ ...prev, [nuevaCarta.id]: nuevaCarta }));
+        setBorradoresCartas((prev) => ({
+          ...prev,
+          [nuevaCarta.id]: nuevaCarta,
+        }));
         setNuevaNombre("");
         setNuevaExpansion("");
         setNuevaPrecio(50);
         setNuevaMiraflores(1);
         setNuevaLince(1);
         setAvisoAdminCarta(`Carta "${nuevaCarta.nombre}" añadida al catálogo.`);
+        mostrarToast("Carta añadida");
       }
     );
   };
@@ -2022,13 +2323,16 @@ export default function IntiTechApp() {
     .reduce((acc, e) => acc + e.comisionServicio, 0);
 
   const trasladosPendientes = encomiendas.filter(
-    (e) => e.estado === "Recepcionado en origen" || e.estado === "En tránsito"
+    (e) =>
+      e.estado === "Recepcionado en origen" || e.estado === "En tránsito"
   );
 
   const haceSieteDias = ahoraMs > 0 ? ahoraMs - 7 * 24 * 60 * 60 * 1000 : 0;
   const custodiasSemana =
     ahoraMs > 0
-      ? encomiendas.filter((e) => new Date(e.fechaRegistro).getTime() >= haceSieteDias)
+      ? encomiendas.filter(
+          (e) => new Date(e.fechaRegistro).getTime() >= haceSieteDias
+        )
       : encomiendas;
 
   const historialCliente = usuarioCliente
@@ -2053,8 +2357,10 @@ export default function IntiTechApp() {
 
   const historialClienteFiltrado = historialCliente.filter((e) => {
     if (filtroCustodiasCliente === "activas") return e.estado !== "Entregado";
-    if (filtroCustodiasCliente === "listas") return e.estado === "Listo para recoger";
-    if (filtroCustodiasCliente === "entregadas") return e.estado === "Entregado";
+    if (filtroCustodiasCliente === "listas")
+      return e.estado === "Listo para recoger";
+    if (filtroCustodiasCliente === "entregadas")
+      return e.estado === "Entregado";
     return true;
   });
 
@@ -2124,18 +2430,26 @@ export default function IntiTechApp() {
       e.gestionadoPor || "-",
       e.estado,
     ]);
-    const csvContenido = [encabezados.join(","), ...filas.map((f) => f.join(","))].join("\n");
-    const blob = new Blob([csvContenido], { type: "text/csv;charset=utf-8;" });
+    const csvContenido = [
+      encabezados.join(","),
+      ...filas.map((f) => f.join(",")),
+    ].join("\n");
+    const blob = new Blob([csvContenido], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
     const enlace = document.createElement("a");
     enlace.href = url;
     enlace.download = `inti-tech-custodia-semanal.csv`;
     enlace.click();
     URL.revokeObjectURL(url);
+    mostrarToast("CSV descargado");
   };
 
   const consultaLimpia = codigoConsulta.trim().toUpperCase();
-  const custodiaMatch = encomiendas.find((e) => e.codigo.toUpperCase() === consultaLimpia);
+  const custodiaMatch = encomiendas.find(
+    (e) => e.codigo.toUpperCase() === consultaLimpia
+  );
   const indiceEstadoActual = custodiaMatch
     ? (ESTADOS_CUSTODIA as string[]).indexOf(custodiaMatch.estado)
     : -1;
@@ -2148,15 +2462,15 @@ export default function IntiTechApp() {
 
   const badgeEstadoTabla = (estado: EstadoCustodia) => {
     if (estado === "Recepcionado en origen" || estado === "En tránsito") {
-      return "bg-[#1a3a2a] text-[#4ade80] border-[#22543d]";
+      return "bg-[#152d22] text-[#4ade80] border-[#22543d]";
     }
     if (estado === "Listo para recoger") {
-      return "bg-[#3d2e14] text-[#fbbf24] border-[#785316]";
+      return "bg-[#2e2412] text-[#fbbf24] border-[#6b4f18]";
     }
     if (estado === "Entregado") {
-      return "bg-[#252830] text-[#9ca3af] border-[#374151]";
+      return "bg-[#1f2229] text-[#9ca3af] border-[#323642]";
     }
-    return "bg-[#2a2315] text-[#e5b54f] border-[#6b5220]";
+    return "bg-[#262116] text-[#e5b54f] border-[#5c471b]";
   };
 
   const videoDestacadoHero =
@@ -2173,23 +2487,24 @@ export default function IntiTechApp() {
       : t.juego.toLowerCase().includes(filtroJuegoArena.toLowerCase())
   );
 
-  const enPanelInterno = puedeVerStaff && cuentaActiva && vistaPublica === "panel";
+  const enPanelInterno =
+    puedeVerStaff && cuentaActiva && vistaPublica === "panel";
 
   const renderAccesoClienteBox = (bgInputClass: string) => {
     return (
       <div
-        className={`${bgInputClass} border border-[#2d323e] rounded-xl p-4 space-y-3 text-xs`}
+        className={`${bgInputClass} border border-[#2a2e38] rounded-lg p-4 space-y-3 text-xs`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#e5b54f] block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4a23c] block">
               Acceso de Cliente (Opcional para guardar tu historial)
             </span>
             <p className="text-[#d1d5db]">
               {usuarioCliente
                 ? `Sesión activa: ${usuarioCliente.email} (${
                     modoAccesoCliente === "google" ? "Google" : "Correo"
-                  }). Tus envíos se guardan en Mi Cuenta.`
+                  }).`
                 : "Inicia sesión con Google o correo para ver tu historial, o continúa como invitado."}
             </p>
           </div>
@@ -2198,14 +2513,14 @@ export default function IntiTechApp() {
               <button
                 type="button"
                 onClick={() => abrirMiCuenta("resumen")}
-                className="px-3 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold"
+                className="px-3 py-1.5 rounded-md bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold"
               >
                 Ir a Mi Cuenta
               </button>
               <button
                 type="button"
                 onClick={cerrarSesionCliente}
-                className="px-3 py-1.5 rounded-lg bg-[#1a1c22] border border-[#2e323c] text-[#9ca3af] hover:text-white font-semibold"
+                className="px-3 py-1.5 rounded-md bg-[#1a1c22] border border-[#2e323c] text-[#9ca3af] hover:text-white font-semibold"
               >
                 Cerrar sesión
               </button>
@@ -2218,9 +2533,11 @@ export default function IntiTechApp() {
             type="button"
             disabled={cargandoAuthCliente}
             onClick={iniciarSesionGoogleCliente}
-            className="px-3.5 py-2 rounded-lg bg-white text-[#121316] hover:bg-[#e5e7eb] font-extrabold transition"
+            className="px-3.5 py-2 rounded-md bg-white text-[#121316] hover:bg-[#e5e7eb] font-bold transition"
           >
-            {cargandoAuthCliente ? "Conectando..." : "Continuar con Google"}
+            {cargandoAuthCliente
+              ? "Conectando..."
+              : "Continuar con Google"}
           </button>
 
           <button
@@ -2230,7 +2547,7 @@ export default function IntiTechApp() {
               setErrorAuthCliente("");
               setAvisoAuthCliente("");
             }}
-            className={`px-3.5 py-2 rounded-lg border font-bold transition ${
+            className={`px-3.5 py-2 rounded-md border font-bold transition ${
               modoAccesoCliente === "correo"
                 ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
                 : "bg-[#121316] border-[#2e323c] text-[#d1d5db] hover:text-white"
@@ -2244,15 +2561,17 @@ export default function IntiTechApp() {
             onClick={() => {
               setModoAccesoCliente("invitado");
               setErrorAuthCliente("");
-              setAvisoAuthCliente("Modo invitado activo: se generará tu código QR sin cuenta.");
+              setAvisoAuthCliente(
+                "Modo invitado activo: se generará tu código QR sin cuenta."
+              );
             }}
-            className={`px-3.5 py-2 rounded-lg border font-bold transition ${
+            className={`px-3.5 py-2 rounded-md border font-bold transition ${
               modoAccesoCliente === "invitado" && !usuarioCliente
-                ? "bg-[#1f2430] border-[#60a5fa]/60 text-[#93c5fd]"
+                ? "bg-[#1a1e28] border-[#4b5563] text-[#e5e7eb]"
                 : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
             }`}
           >
-            Continuar sin cuenta (Invitado)
+            Invitado
           </button>
         </div>
 
@@ -2265,13 +2584,13 @@ export default function IntiTechApp() {
                   setModoAuthCorreo("login");
                   setErrorAuthCliente("");
                 }}
-                className={`py-2 px-3 rounded-lg text-xs font-extrabold border transition ${
+                className={`py-2 px-3 rounded-md text-xs font-bold border transition ${
                   modoAuthCorreo === "login"
                     ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
                     : "bg-[#0e1014] border-[#2e323c] text-[#9ca3af] hover:text-white"
                 }`}
               >
-                Ya tengo cuenta (Iniciar sesión)
+                Iniciar sesión
               </button>
               <button
                 type="button"
@@ -2279,13 +2598,13 @@ export default function IntiTechApp() {
                   setModoAuthCorreo("registro");
                   setErrorAuthCliente("");
                 }}
-                className={`py-2 px-3 rounded-lg text-xs font-extrabold border transition ${
+                className={`py-2 px-3 rounded-md text-xs font-bold border transition ${
                   modoAuthCorreo === "registro"
                     ? "bg-[#d4a23c] border-[#e5b54f] text-[#121316]"
                     : "bg-[#1a1812] border-[#d4a23c]/60 text-[#f3d078] hover:bg-[#252219]"
                 }`}
               >
-                + Crear cuenta nueva
+                Crear cuenta
               </button>
             </div>
 
@@ -2298,33 +2617,42 @@ export default function IntiTechApp() {
                 placeholder="Tu correo electrónico"
                 value={correoClienteInput}
                 onChange={(e) => setCorreoClienteInput(e.target.value)}
-                className="bg-[#0e1014] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                className="bg-[#0e1014] border border-[#2e323c] rounded-md px-3 py-2 text-white"
               />
               <input
                 type="password"
-                placeholder="Contraseña (mín. 6 caracteres)"
+                placeholder="Contraseña (mín. 6)"
                 value={claveClienteInput}
                 onChange={(e) => setClaveClienteInput(e.target.value)}
-                className="bg-[#0e1014] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                className="bg-[#0e1014] border border-[#2e323c] rounded-md px-3 py-2 text-white"
               />
               <button
                 type="submit"
                 disabled={cargandoAuthCliente}
-                className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold rounded-lg px-3 py-2 transition"
+                className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold rounded-md px-3 py-2 transition"
               >
-                {modoAuthCorreo === "login" ? "Iniciar sesión" : "Registrar mi cuenta"}
+                {modoAuthCorreo === "login"
+                  ? "Entrar"
+                  : "Registrar"}
               </button>
             </form>
           </div>
         )}
 
-        {errorAuthCliente && <p className="text-red-400 text-[11px]">{errorAuthCliente}</p>}
-        {avisoAuthCliente && <p className="text-[#4ade80] text-[11px]">{avisoAuthCliente}</p>}
+        {errorAuthCliente && (
+          <p className="text-red-400 text-[11px]">{errorAuthCliente}</p>
+        )}
+        {avisoAuthCliente && (
+          <p className="text-[#4ade80] text-[11px]">{avisoAuthCliente}</p>
+        )}
       </div>
     );
   };
 
-  const renderFormularioCustodiaDosPasos = (bgInputClass: string, enModal = false) => {
+  const renderFormularioCustodiaDosPasos = (
+    bgInputClass: string,
+    enModal = false
+  ) => {
     const spanFull = enModal ? "sm:col-span-2" : "md:col-span-2";
     const gridCols = enModal
       ? "grid-cols-1 sm:grid-cols-2"
@@ -2340,11 +2668,10 @@ export default function IntiTechApp() {
             className={`grid ${gridCols} gap-3 text-xs`}
           >
             <div
-              className={`${spanFull} bg-[#1a1812] border border-[#d4a23c]/40 rounded-xl px-3.5 py-2.5 text-[11px] text-[#f3d078]`}
+              className={`${spanFull} bg-[#181611] border border-[#3a3220] rounded-md px-3.5 py-2.5 text-[11px] text-[#e5d3a3]`}
             >
-              <strong>Paso 1 de 2:</strong> Indica quién recoge el paquete para obtener tu código
-              único <span className="font-mono font-bold">CUST-XXXX</span>. Luego lo escribirás en
-              el paquete o producto antes de tomar la foto.
+              <strong>Paso 1 de 2:</strong> Indica quién recoge el paquete para
+              obtener tu código <span className="font-mono font-bold">CUST-XXXX</span>.
             </div>
 
             <input
@@ -2352,20 +2679,22 @@ export default function IntiTechApp() {
               placeholder="Nombre de quien recoge"
               value={compradorInput}
               onChange={(e) => setCompradorInput(e.target.value)}
-              className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+              className={`${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
             />
             <input
               type="text"
               placeholder="WhatsApp de quien recoge"
               value={contactoCompradorInput}
               onChange={(e) => setContactoCompradorInput(e.target.value)}
-              className={`${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+              className={`${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
             />
 
             <select
               value={tipoPaqueteInput}
-              onChange={(e) => setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)}
-              className={`${spanFull} ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+              onChange={(e) =>
+                setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)
+              }
+              className={`${spanFull} ${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
             >
               <option value="Paquete de cartas">Paquete de cartas</option>
               <option value="Producto (Deckbox, binders,etc)">
@@ -2379,8 +2708,10 @@ export default function IntiTechApp() {
               </label>
               <select
                 value={origenCustodia}
-                onChange={(e) => setOrigenCustodia(e.target.value as "Miraflores" | "Lince")}
-                className={`w-full ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+                onChange={(e) =>
+                  setOrigenCustodia(e.target.value as "Miraflores" | "Lince")
+                }
+                className={`w-full ${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
               >
                 <option value="Miraflores">Sede Miraflores</option>
                 <option value="Lince">Sede Lince</option>
@@ -2393,8 +2724,10 @@ export default function IntiTechApp() {
               </label>
               <select
                 value={destinoCustodia}
-                onChange={(e) => setDestinoCustodia(e.target.value as "Miraflores" | "Lince")}
-                className={`w-full ${bgInputClass} border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white`}
+                onChange={(e) =>
+                  setDestinoCustodia(e.target.value as "Miraflores" | "Lince")
+                }
+                className={`w-full ${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
               >
                 <option value="Miraflores">Sede Miraflores</option>
                 <option value="Lince">Sede Lince</option>
@@ -2402,18 +2735,20 @@ export default function IntiTechApp() {
             </div>
 
             {errorCustodia && (
-              <p className={`${spanFull} text-red-400 text-xs`}>{errorCustodia}</p>
+              <p className={`${spanFull} text-red-400 text-xs`}>
+                {errorCustodia}
+              </p>
             )}
 
             <div className={`${spanFull} flex justify-end pt-1`}>
               <button
                 type="submit"
                 disabled={guardandoCustodia}
-                className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
+                className="px-5 py-2.5 rounded-md bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold text-xs transition"
               >
                 {guardandoCustodia
                   ? "Generando código..."
-                  : "Paso 1: Obtener Código de Custodia"}
+                  : "Paso 1: Obtener Código"}
               </button>
             </div>
           </form>
@@ -2426,37 +2761,41 @@ export default function IntiTechApp() {
         onSubmit={completarFotoPreRegistro}
         className="space-y-4 pt-3 border-t border-[#26251e] text-xs"
       >
-        <div className="bg-[#18150f] border-2 border-[#d4a23c] rounded-2xl p-4 sm:p-5 text-center space-y-2">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#e5b54f] block">
+        <div className="bg-[#161410] border border-[#d4a23c]/70 rounded-lg p-4 sm:p-5 text-center space-y-2">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[#e5b54f] block">
             Paso 2 de 2 • Código Asignado
           </span>
           <div className="flex items-center justify-center gap-3 flex-wrap">
-            <span className="text-2xl sm:text-3xl font-mono font-black text-white tracking-wider bg-[#0e1014] px-4 py-1.5 rounded-xl border border-[#d4a23c]/60">
+            <span className="text-2xl font-mono font-black text-white tracking-wider bg-[#0e1014] px-4 py-1.5 rounded-md border border-[#d4a23c]/50 tabular-nums">
               {codigoGeneradoPaso1}
             </span>
             <button
               type="button"
-              onClick={() => navigator.clipboard?.writeText(codigoGeneradoPaso1)}
-              className="px-3 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold text-[11px]"
+              onClick={() => copiarTexto(codigoGeneradoPaso1, "Código")}
+              className="px-3 py-1.5 rounded-md bg-[#252219] border border-[#d4a23c]/40 text-[#e5b54f] font-bold text-[11px]"
             >
-              Copiar código
+              Copiar
             </button>
           </div>
           <p className="text-xs text-[#d1d5db] max-w-xl mx-auto pt-1">
             Escribe{" "}
-            <strong className="text-[#f3d078] font-mono">{codigoGeneradoPaso1}</strong> en un
-            papel, etiqueta o sobre junto al paquete o producto y tómale una foto clara para
-            finalizar el ticket QR.
+            <strong className="text-[#f3d078] font-mono">
+              {codigoGeneradoPaso1}
+            </strong>{" "}
+            en una etiqueta junto al paquete y adjunta una foto clara.
           </p>
         </div>
 
         <div
-          className={`${bgInputClass} border border-[#2e323c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
+          className={`${bgInputClass} border border-[#2e323c] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
         >
           <label className="text-xs text-[#e5b54f] font-semibold cursor-pointer space-y-1">
             <span className="block">
-              Adjuntar foto con el código{" "}
-              <span className="font-mono underline">{codigoGeneradoPaso1}</span> visible:
+              Foto con{" "}
+              <span className="font-mono underline">
+                {codigoGeneradoPaso1}
+              </span>
+              :
             </span>
             <input
               type="file"
@@ -2467,7 +2806,7 @@ export default function IntiTechApp() {
             />
             {nombreFotoInput && (
               <span className="block text-[#4ade80] text-[11px]">
-                Foto cargada: {nombreFotoInput}
+                Cargada: {nombreFotoInput}
               </span>
             )}
           </label>
@@ -2475,106 +2814,115 @@ export default function IntiTechApp() {
           <button
             type="submit"
             disabled={guardandoCustodia}
-            className="px-5 py-2.5 rounded-xl bg-[#1f7a4c] hover:bg-[#25945c] text-white font-extrabold text-xs transition shrink-0"
+            className="px-5 py-2.5 rounded-md bg-[#1f7a4c] hover:bg-[#25945c] text-white font-bold text-xs transition shrink-0"
           >
-            {guardandoCustodia ? "Guardando foto..." : "Finalizar y Generar Ticket QR"}
+            {guardandoCustodia ? "Guardando..." : "Finalizar Ticket QR"}
           </button>
         </div>
 
-        {errorCustodia && <p className="text-red-400 text-xs">{errorCustodia}</p>}
+        {errorCustodia && (
+          <p className="text-red-400 text-xs">{errorCustodia}</p>
+        )}
       </form>
     );
   };
 
   return (
-    <div className="min-h-screen bg-[#0c0d10] text-[#e8eef5] font-sans flex flex-col">
+    <div className="min-h-screen bg-[#0c0d10] text-[#e8eef5] font-sans flex flex-col pb-16 md:pb-0">
       {enPanelInterno && cuentaActiva ? (
         <>
-          <header className="bg-[#181a1f] border-b border-[#2a2d35]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-8 flex-wrap justify-center">
+          <header className="bg-[#14161b] border-b border-[#262932] sticky top-0 z-30">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-6 flex-wrap justify-center">
                 <EmblemaIntiTech compact />
 
-                <nav className="flex items-center gap-5 text-xs sm:text-sm font-medium text-[#a3aab8]">
+                <nav className="flex items-center gap-4 text-xs sm:text-sm font-medium text-[#a3aab8]">
                   <button
                     type="button"
-                    onClick={() => setVistaPublica("inicio")}
+                    onClick={() => irVista("inicio")}
                     className="hover:text-[#e5b54f] transition"
                   >
-                    Inicio (Web Pública)
+                    Web Pública
                   </button>
                   <button
                     type="button"
-                    onClick={() => setTabGestion("inventario")}
+                    onClick={() => {
+                      setTabGestion("inventario");
+                      sincronizarUrl("panel", tabMiCuenta, "inventario");
+                    }}
                     className={`hover:text-[#e5b54f] transition ${
-                      tabGestion === "inventario" ? "text-[#e5b54f] font-bold" : ""
+                      tabGestion === "inventario"
+                        ? "text-[#e5b54f] font-bold"
+                        : ""
                     }`}
                   >
-                    Tienda
+                    Inventario
                   </button>
                   <button
                     type="button"
-                    onClick={() => setTabGestion("torneos_admin")}
+                    onClick={() => {
+                      setTabGestion("torneos_admin");
+                      sincronizarUrl("panel", tabMiCuenta, "torneos_admin");
+                    }}
                     className={`hover:text-[#e5b54f] transition ${
-                      tabGestion === "torneos_admin" ? "text-[#e5b54f] font-bold" : ""
+                      tabGestion === "torneos_admin"
+                        ? "text-[#e5b54f] font-bold"
+                        : ""
                     }`}
                   >
-                    Torneos &amp; Redes
+                    Torneos
                   </button>
                   <button
                     type="button"
-                    onClick={() => setTabGestion("custodias")}
+                    onClick={() => {
+                      setTabGestion("custodias");
+                      sincronizarUrl("panel", tabMiCuenta, "custodias");
+                    }}
                     className={`transition ${
                       tabGestion === "custodias"
                         ? "text-[#e5b54f] font-bold"
                         : "hover:text-[#e5b54f]"
                     }`}
                   >
-                    Deja tu Carta (Panel)
+                    Custodias
                   </button>
                 </nav>
               </div>
 
-              <div className="flex items-center gap-3 bg-[#21242b] border border-[#3a3529] rounded-lg px-3.5 py-2">
+              <div className="flex items-center gap-3 bg-[#1c1f26] border border-[#2f333e] rounded-md px-3 py-1.5">
                 {cuentaActiva.avatarUrl ? (
                   <img
                     src={cuentaActiva.avatarUrl}
                     alt={cuentaActiva.usuario}
-                    className="w-9 h-9 rounded-full object-cover border border-[#d4a23c] shrink-0"
+                    className="w-8 h-8 rounded-md object-cover border border-[#d4a23c]/60 shrink-0"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-[#2f2a1f] border border-[#d4a23c]/50 flex items-center justify-center text-[#e5b54f] font-extrabold text-xs shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-[#252219] border border-[#d4a23c]/40 flex items-center justify-center text-[#e5b54f] font-bold text-xs shrink-0">
                     {cuentaActiva.usuario.slice(0, 2).toUpperCase()}
                   </div>
                 )}
 
-                <div className="text-left">
-                  <div className="flex items-center gap-2 text-xs flex-wrap">
+                <div className="text-left text-xs">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-white">
-                      {cuentaActiva.rol === "admin" ? "Admin" : "Trabajador"}:{" "}
                       {cuentaActiva.usuario}
                     </span>
                     <span className="text-[#9ca3af] text-[11px]">
-                      (Sede: {cuentaActiva.sede})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={cerrarSesionStaff}
-                      className="text-[#9ca3af] hover:text-[#e5b54f] underline text-[11px]"
-                    >
-                      [Cerrar Sesión]
-                    </button>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-[#15171c] border border-[#d4a23c]/50 text-[10px] font-bold uppercase tracking-wider text-[#e5b54f]">
-                      {cuentaActiva.rol}
+                      {cuentaActiva.sede}
                     </span>
                     <button
                       type="button"
                       onClick={abrirModalPerfil}
-                      className="text-[11px] font-semibold text-[#e5b54f] hover:underline"
+                      className="text-[11px] text-[#e5b54f] hover:underline"
                     >
-                      Mi Perfil (Foto / Clave)
+                      Perfil
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cerrarSesionStaff}
+                      className="text-[#9ca3af] hover:text-white text-[11px]"
+                    >
+                      Salir
                     </button>
                   </div>
                 </div>
@@ -2584,85 +2932,56 @@ export default function IntiTechApp() {
 
           <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 space-y-5">
             {errorDb && (
-              <div className="p-3.5 rounded-lg bg-red-950/70 border border-red-500/40 text-red-200 text-xs">
+              <div className="p-3 rounded-md bg-red-950/70 border border-red-500/40 text-red-200 text-xs">
                 {errorDb}
               </div>
             )}
 
-            <div className="space-y-4">
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-wide text-white uppercase">
-                PANEL DE GESTIÓN — INTI TECH TCG
+            <div className="space-y-3">
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-wide text-white uppercase">
+                Panel de Gestión — Inti Tech
               </h1>
 
-              <div className="flex items-center gap-2 flex-wrap border-b border-[#262932] pb-3">
-                <button
-                  type="button"
-                  onClick={() => setTabGestion("inventario")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                    tabGestion === "inventario"
-                      ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
-                      : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
-                  }`}
-                >
-                  Inventario por Sede
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTabGestion("custodias")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                    tabGestion === "custodias"
-                      ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
-                      : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
-                  }`}
-                >
-                  Custodias con QR
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTabGestion("traslados")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                    tabGestion === "traslados"
-                      ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
-                      : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
-                  }`}
-                >
-                  Traslados ({trasladosPendientes.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTabGestion("torneos_admin")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                    tabGestion === "torneos_admin"
-                      ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
-                      : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
-                  }`}
-                >
-                  Torneos, TikTok &amp; Facebook ({torneosNoticias.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTabGestion("reportes")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                    tabGestion === "reportes"
-                      ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
-                      : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
-                  }`}
-                >
-                  Reportes
-                </button>
-                {puedeVerAdmin && (
+              <div className="flex items-center gap-1.5 flex-wrap border-b border-[#23262f] pb-3">
+                {(
+                  [
+                    { id: "inventario", label: "Inventario" },
+                    { id: "custodias", label: "Custodias QR" },
+                    {
+                      id: "traslados",
+                      label: `Traslados (${trasladosPendientes.length})`,
+                    },
+                    {
+                      id: "torneos_admin",
+                      label: `Torneos (${torneosNoticias.length})`,
+                    },
+                    { id: "reportes", label: "Reportes" },
+                    ...(puedeVerAdmin
+                      ? [
+                          {
+                            id: "cuentas" as TabGestion,
+                            label: `Cuentas (${cuentasStaff.length})`,
+                          },
+                        ]
+                      : []),
+                  ] as { id: TabGestion; label: string }[]
+                ).map((t) => (
                   <button
+                    key={t.id}
                     type="button"
-                    onClick={() => setTabGestion("cuentas")}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                      tabGestion === "cuentas"
+                    onClick={() => {
+                      setTabGestion(t.id);
+                      sincronizarUrl("panel", tabMiCuenta, t.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition ${
+                      tabGestion === t.id
                         ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
-                        : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
+                        : "text-[#9ca3af] hover:text-white hover:bg-[#181a20]"
                     }`}
                   >
-                    Cuentas Staff ({cuentasStaff.length})
+                    {t.label}
                   </button>
-                )}
+                ))}
               </div>
             </div>
 
@@ -2674,15 +2993,13 @@ export default function IntiTechApp() {
               <>
                 {(tabGestion === "custodias" || tabGestion === "traslados") && (
                   <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-                    <div className="xl:col-span-8 bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5 space-y-4">
+                    <div className="xl:col-span-8 bg-[#14161b] border border-[#262932] rounded-lg p-5 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <h2 className="text-sm sm:text-base font-bold text-white">
-                            {tabGestion === "traslados"
-                              ? "Traslados Activos entre Miraflores y Lince"
-                              : "Gestión de Custodias (Miraflores & Lince)"}
-                          </h2>
-                        </div>
+                        <h2 className="text-sm sm:text-base font-bold text-white">
+                          {tabGestion === "traslados"
+                            ? "Traslados Activos"
+                            : "Custodias (Miraflores & Lince)"}
+                        </h2>
                         <button
                           type="button"
                           onClick={() => {
@@ -2691,67 +3008,48 @@ export default function IntiTechApp() {
                             setIdCustodiaPaso1(null);
                             setModalNuevaCustodiaStaff(true);
                           }}
-                          className="px-4 py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition shrink-0"
+                          className="px-3.5 py-2 rounded-md bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold text-xs transition shrink-0"
                         >
-                          + Nueva Custodia (Generar QR)
+                          + Nueva Custodia
                         </button>
                       </div>
 
                       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setFiltroSedeGestion(
-                                filtroSedeGestion === "Miraflores" ? "todas" : "Miraflores"
-                              )
-                            }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                              filtroSedeGestion === "Miraflores"
-                                ? "bg-[#2b2518] border-[#d4a23c] text-[#e5b54f]"
-                                : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
-                            }`}
-                          >
-                            Sede: Miraflores
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setFiltroSedeGestion(
-                                filtroSedeGestion === "Lince" ? "todas" : "Lince"
-                              )
-                            }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                              filtroSedeGestion === "Lince"
-                                ? "bg-[#2b2518] border-[#d4a23c] text-[#e5b54f]"
-                                : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
-                            }`}
-                          >
-                            Sede: Lince
-                          </button>
-                          {filtroSedeGestion !== "todas" && (
+                          {(["Miraflores", "Lince"] as const).map((sede) => (
                             <button
+                              key={sede}
                               type="button"
-                              onClick={() => setFiltroSedeGestion("todas")}
-                              className="text-[11px] text-[#9ca3af] hover:text-[#e5b54f] underline"
+                              onClick={() =>
+                                setFiltroSedeGestion(
+                                  filtroSedeGestion === sede ? "todas" : sede
+                                )
+                              }
+                              className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition ${
+                                filtroSedeGestion === sede
+                                  ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
+                                  : "bg-[#0e1014] border-[#2a2e38] text-[#9ca3af] hover:text-white"
+                              }`}
                             >
-                              Ver ambas
+                              {sede}
                             </button>
-                          )}
+                          ))}
                         </div>
 
                         <div className="flex items-center gap-2 flex-1 max-w-md">
                           <input
                             type="text"
-                            placeholder="Buscar por cliente, ticket o código..."
+                            placeholder="Buscar cliente, ticket o código..."
                             value={busquedaCustodia}
                             onChange={(e) => setBusquedaCustodia(e.target.value)}
-                            className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-1.5 text-xs text-white placeholder-[#6b7280] focus:outline-none focus:border-[#d4a23c]"
+                            className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-1.5 text-xs text-white"
                           />
                           <select
                             value={filtroEstadoCustodia}
-                            onChange={(e) => setFiltroEstadoCustodia(e.target.value)}
-                            className="bg-[#121316] border border-[#2e323c] rounded-lg px-2.5 py-1.5 text-xs text-[#d1d5db]"
+                            onChange={(e) =>
+                              setFiltroEstadoCustodia(e.target.value)
+                            }
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-2.5 py-1.5 text-xs text-[#d1d5db]"
                           >
                             <option value="todos">Todos</option>
                             <option value="activas">Activas</option>
@@ -2761,30 +3059,26 @@ export default function IntiTechApp() {
                       </div>
 
                       {avisoEstadoCustodia && (
-                        <div className="p-2.5 rounded-lg bg-[#2b2518] border border-[#d4a23c]/50 text-[#f3d078] text-xs">
+                        <div className="p-2.5 rounded-md bg-[#252219] border border-[#d4a23c]/50 text-[#f3d078] text-xs">
                           {avisoEstadoCustodia}
                         </div>
                       )}
 
-                      <div className="text-xs font-semibold text-[#9ca3af] pt-1">
-                        Listado activo de Custodias:
-                      </div>
-
-                      <div className="overflow-x-auto border border-[#262932] rounded-lg">
-                        <table className="w-full text-left text-xs">
-                          <thead className="bg-[#121316] text-[#9ca3af] border-b border-[#262932]">
+                      <div className="overflow-x-auto border border-[#23262f] rounded-md">
+                        <table className="w-full text-left text-xs tabular-nums">
+                          <thead className="bg-[#0e1014] text-[#9ca3af] border-b border-[#23262f]">
                             <tr>
                               <th className="px-3 py-2.5 font-semibold">Ticket</th>
                               <th className="px-3 py-2.5 font-semibold">Cliente</th>
-                              <th className="px-3 py-2.5 font-semibold">Cartas</th>
+                              <th className="px-3 py-2.5 font-semibold">Detalle</th>
                               <th className="px-3 py-2.5 font-semibold">Fecha</th>
-                              <th className="px-3 py-2.5 font-semibold">Origen / Destino</th>
-                              <th className="px-3 py-2.5 font-semibold">Foto Adjunta</th>
+                              <th className="px-3 py-2.5 font-semibold">Ruta</th>
+                              <th className="px-3 py-2.5 font-semibold">Foto</th>
                               <th className="px-3 py-2.5 font-semibold">Estado</th>
                               <th className="px-3 py-2.5 font-semibold">Acciones</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#23262f]">
+                          <tbody className="divide-y divide-[#1f222a]">
                             {(tabGestion === "traslados"
                               ? trasladosPendientes
                               : encomiendasFiltradas
@@ -2794,7 +3088,7 @@ export default function IntiTechApp() {
                                   colSpan={8}
                                   className="px-4 py-8 text-center text-[#6b7280]"
                                 >
-                                  No hay registros de custodia para este filtro.
+                                  No hay registros para este filtro.
                                 </td>
                               </tr>
                             ) : (
@@ -2802,15 +3096,22 @@ export default function IntiTechApp() {
                                 ? trasladosPendientes
                                 : encomiendasFiltradas
                               ).map((enc) => {
-                                const { textoLimpio } = analizarDetallePaquete(enc.detalleCarta);
-                                const seleccionada = custodiaSeleccionada?.id === enc.id;
+                                const { textoLimpio } = analizarDetallePaquete(
+                                  enc.detalleCarta
+                                );
+                                const seleccionada =
+                                  custodiaSeleccionada?.id === enc.id;
 
                                 return (
                                   <tr
                                     key={enc.id}
-                                    onClick={() => seleccionarCustodiaParaPanel(enc)}
+                                    onClick={() =>
+                                      seleccionarCustodiaParaPanel(enc)
+                                    }
                                     className={`cursor-pointer transition ${
-                                      seleccionada ? "bg-[#252219]" : "hover:bg-[#1e2128]"
+                                      seleccionada
+                                        ? "bg-[#221f18]"
+                                        : "hover:bg-[#1a1d24]"
                                     }`}
                                   >
                                     <td className="px-3 py-3 font-mono font-bold text-[#e5b54f] whitespace-nowrap">
@@ -2821,24 +3122,26 @@ export default function IntiTechApp() {
                                         {enc.comprador}
                                       </div>
                                       <div className="text-[11px] text-[#9ca3af]">
-                                        ({enc.contactoComprador})
+                                        {enc.contactoComprador}
                                       </div>
                                     </td>
                                     <td className="px-3 py-3 max-w-[170px] text-[#d1d5db]">
                                       <p className="line-clamp-2">{textoLimpio}</p>
                                       {enc.gestionadoPor && (
                                         <span className="block text-[10px] text-[#d4a23c] mt-0.5">
-                                          Por: {enc.gestionadoPor}
+                                          {enc.gestionadoPor}
                                         </span>
                                       )}
                                     </td>
                                     <td className="px-3 py-3 whitespace-nowrap text-[#9ca3af]">
-                                      {new Date(enc.fechaRegistro).toLocaleDateString("es-PE")}
+                                      {new Date(
+                                        enc.fechaRegistro
+                                      ).toLocaleDateString("es-PE")}
                                     </td>
                                     <td className="px-3 py-3 whitespace-nowrap text-[#e5e7eb]">
-                                      <div>Origen: {enc.origen}</div>
+                                      <div>{enc.origen}</div>
                                       <div className="text-[10px] text-[#9ca3af]">
-                                        Destino: {enc.destino}
+                                        → {enc.destino}
                                       </div>
                                     </td>
                                     <td
@@ -2848,25 +3151,26 @@ export default function IntiTechApp() {
                                       {enc.fotoUrl ? (
                                         <button
                                           type="button"
-                                          onClick={() => setFotoModalUrl(enc.fotoUrl || null)}
+                                          onClick={() =>
+                                            setFotoModalUrl(enc.fotoUrl || null)
+                                          }
                                           className="block"
-                                          title="Ampliar evidencia"
                                         >
                                           <img
                                             src={enc.fotoUrl}
                                             alt={enc.codigo}
-                                            className="w-10 h-11 object-cover rounded border border-[#d4a23c]/50"
+                                            className="w-10 h-11 object-cover rounded border border-[#2f333e]"
                                           />
                                         </button>
                                       ) : (
-                                        <div className="w-10 h-11 rounded bg-[#121316] border border-[#2a2d35] flex items-center justify-center text-[10px] text-[#6b7280]">
-                                          Sin foto
+                                        <div className="w-10 h-11 rounded bg-[#0e1014] border border-[#262932] flex items-center justify-center text-[10px] text-[#6b7280]">
+                                          —
                                         </div>
                                       )}
                                     </td>
                                     <td className="px-3 py-3 whitespace-nowrap">
                                       <span
-                                        className={`inline-block px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wide border ${badgeEstadoTabla(
+                                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${badgeEstadoTabla(
                                           enc.estado
                                         )}`}
                                       >
@@ -2878,20 +3182,6 @@ export default function IntiTechApp() {
                                       onClick={(e) => e.stopPropagation()}
                                     >
                                       <div className="flex flex-col gap-0.5 text-[#9ca3af]">
-                                        <button
-                                          type="button"
-                                          onClick={() => seleccionarCustodiaParaPanel(enc)}
-                                          className="text-left hover:text-[#e5b54f]"
-                                        >
-                                          [Ver QR]
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() => seleccionarCustodiaParaPanel(enc)}
-                                          className="text-left hover:text-[#e5b54f]"
-                                        >
-                                          [Modificar]
-                                        </button>
                                         {enc.estado !== "Entregado" && (
                                           <button
                                             type="button"
@@ -2903,18 +3193,20 @@ export default function IntiTechApp() {
                                             }
                                             className="text-left hover:text-[#4ade80]"
                                           >
-                                            [Entregar]
+                                            Entregar
                                           </button>
                                         )}
                                         {puedeVerAdmin && (
                                           <button
                                             type="button"
                                             onClick={() =>
-                                              solicitarEliminarCustodiaAdmin(enc.id)
+                                              solicitarEliminarCustodiaAdmin(
+                                                enc.id
+                                              )
                                             }
                                             className="text-left text-red-400/80 hover:text-red-300"
                                           >
-                                            [Anular]
+                                            Anular
                                           </button>
                                         )}
                                       </div>
@@ -2928,134 +3220,112 @@ export default function IntiTechApp() {
                       </div>
                     </div>
 
-                    <aside className="xl:col-span-4 bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5 space-y-4 xl:sticky xl:top-4">
-                      <div>
-                        <h3 className="text-xs font-extrabold tracking-wider text-[#e8eef5] uppercase">
-                          DETALLE DE CUSTODIA SELECCIONADA
+                    <aside className="xl:col-span-4 bg-[#14161b] border border-[#262932] rounded-lg p-5 space-y-4 xl:sticky xl:top-20">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-extrabold tracking-wider text-white uppercase">
+                          Detalle de Custodia
                         </h3>
                         {custodiaSeleccionada && (
-                          <p className="text-xs font-mono font-bold text-[#e5b54f] mt-0.5">
+                          <span className="text-xs font-mono font-bold text-[#e5b54f]">
                             #{custodiaSeleccionada.codigo}
-                          </p>
+                          </span>
                         )}
                       </div>
 
                       {custodiaSeleccionada && detalleSeleccionadoInfo ? (
                         <>
-                          <div className="bg-[#121316] border border-[#262932] rounded-xl p-4 flex flex-col items-center justify-center gap-2">
-                            <div className="bg-white p-2.5 rounded-lg">
+                          <div className="bg-[#0e1014] border border-[#23262f] rounded-md p-4 flex flex-col items-center gap-2">
+                            <div className="bg-white p-2 rounded">
                               <QRCodeSVG
                                 value={`${origenAppUrl}/?pedido=${encodeURIComponent(
                                   custodiaSeleccionada.codigo
                                 )}`}
-                                size={148}
+                                size={144}
                                 bgColor="#ffffff"
                                 fgColor="#000000"
                               />
                             </div>
                             <span className="text-[10px] font-mono text-[#9ca3af]">
-                              QR TICKET: {custodiaSeleccionada.codigo}
+                              QR: {custodiaSeleccionada.codigo}
                             </span>
                           </div>
 
-                          <div className="space-y-2 text-xs">
-                            <p className="text-[#9ca3af]">Evidencia adjunta:</p>
-                            <div className="flex items-center gap-3 bg-[#121316] border border-[#262932] rounded-lg p-2.5">
-                              {custodiaSeleccionada.fotoUrl ? (
-                                <img
-                                  src={custodiaSeleccionada.fotoUrl}
-                                  alt="Evidencia"
-                                  onClick={() =>
-                                    setFotoModalUrl(custodiaSeleccionada.fotoUrl || null)
-                                  }
-                                  className="w-12 h-14 object-cover rounded border border-[#d4a23c]/50 cursor-pointer shrink-0"
-                                />
-                              ) : (
-                                <div className="w-12 h-14 rounded bg-[#181a1f] border border-[#2a2d35] flex items-center justify-center text-[10px] text-[#6b7280] shrink-0">
-                                  Sin foto
-                                </div>
-                              )}
-                              <div className="min-w-0 space-y-0.5">
-                                <p className="font-bold text-white truncate">
-                                  {detalleSeleccionadoInfo.textoLimpio}
-                                </p>
-                                <p className="text-[11px] text-[#9ca3af] truncate">
-                                  Recoge: {custodiaSeleccionada.comprador}
-                                </p>
-                                {custodiaSeleccionada.gestionadoPor && (
-                                  <p className="text-[10px] text-[#d4a23c]">
-                                    Registrado por: {custodiaSeleccionada.gestionadoPor}
-                                  </p>
-                                )}
-                                <div className="flex items-center gap-2 pt-1">
-                                  <span
-                                    className={`text-[10px] font-bold ${
-                                      custodiaSeleccionada.comisionPagada
-                                        ? "text-[#4ade80]"
-                                        : "text-[#fbbf24]"
-                                    }`}
-                                  >
-                                    Comisión S/. {custodiaSeleccionada.comisionServicio.toFixed(2)}{" "}
-                                    ({custodiaSeleccionada.comisionPagada ? "Pagada" : "Pendiente"})
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      solicitarAlternarComisionPagada(custodiaSeleccionada.id)
-                                    }
-                                    className="text-[10px] underline text-[#e5b54f] hover:text-white"
-                                  >
-                                    Cambiar
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="space-y-3">
-                            <div>
-                              <label className="block text-xs text-[#9ca3af] mb-1">
-                                Estado:
-                              </label>
-                              <select
-                                value={estadoDraftDetalle}
-                                onChange={(e) =>
-                                  setEstadoDraftDetalle(e.target.value as EstadoCustodia)
-                                }
-                                className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#d4a23c]"
+                          <div className="space-y-2 text-xs bg-[#0e1014] border border-[#23262f] rounded-md p-3">
+                            <p className="font-bold text-white">
+                              {detalleSeleccionadoInfo.textoLimpio}
+                            </p>
+                            <p className="text-[11px] text-[#9ca3af]">
+                              Recoge: {custodiaSeleccionada.comprador} •{" "}
+                              {custodiaSeleccionada.origen} →{" "}
+                              {custodiaSeleccionada.destino}
+                            </p>
+                            <div className="flex items-center justify-between pt-1">
+                              <span
+                                className={`text-[10px] font-bold ${
+                                  custodiaSeleccionada.comisionPagada
+                                    ? "text-[#4ade80]"
+                                    : "text-[#fbbf24]"
+                                }`}
                               >
-                                {ESTADOS_CUSTODIA.map((est) => (
-                                  <option key={est} value={est}>
-                                    {est}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-
-                            <div>
-                              <label className="block text-xs text-[#9ca3af] mb-1">Ruta:</label>
-                              <div className="w-full bg-[#121316] border border-[#262932] rounded-lg px-3 py-2 text-xs text-[#e5e7eb]">
-                                Sede Origen: {custodiaSeleccionada.origen} → Sede Destino:{" "}
-                                {custodiaSeleccionada.destino}
-                              </div>
+                                Comisión S/.{" "}
+                                {custodiaSeleccionada.comisionServicio.toFixed(
+                                  2
+                                )}{" "}
+                                (
+                                {custodiaSeleccionada.comisionPagada
+                                  ? "Pagada"
+                                  : "Pendiente"}
+                                )
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  solicitarAlternarComisionPagada(
+                                    custodiaSeleccionada.id
+                                  )
+                                }
+                                className="text-[10px] underline text-[#e5b54f]"
+                              >
+                                Cambiar
+                              </button>
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2.5 pt-2">
+                          <div>
+                            <label className="block text-xs text-[#9ca3af] mb-1">
+                              Estado:
+                            </label>
+                            <select
+                              value={estadoDraftDetalle}
+                              onChange={(e) =>
+                                setEstadoDraftDetalle(
+                                  e.target.value as EstadoCustodia
+                                )
+                              }
+                              className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-xs text-white"
+                            >
+                              {ESTADOS_CUSTODIA.map((est) => (
+                                <option key={est} value={est}>
+                                  {est}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
                             <button
                               type="button"
-                              onClick={() => {
-                                const link = `${origenAppUrl}/?pedido=${encodeURIComponent(
-                                  custodiaSeleccionada.codigo
-                                )}`;
-                                navigator.clipboard?.writeText(link);
-                                setAvisoEstadoCustodia(
-                                  `Enlace QR de ${custodiaSeleccionada.codigo} copiado al portapapeles.`
-                                );
-                              }}
-                              className="py-2.5 px-3 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
+                              onClick={() =>
+                                copiarTexto(
+                                  `${origenAppUrl}/?pedido=${encodeURIComponent(
+                                    custodiaSeleccionada.codigo
+                                  )}`,
+                                  "Enlace QR"
+                                )
+                              }
+                              className="py-2 px-3 rounded-md bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold text-xs"
                             >
-                              Copiar / Ticket QR
+                              Copiar QR
                             </button>
 
                             <button
@@ -3063,37 +3333,39 @@ export default function IntiTechApp() {
                               onClick={() =>
                                 solicitarActualizarEstadoCustodia(
                                   custodiaSeleccionada.id,
-                                  estadoDraftDetalle !== custodiaSeleccionada.estado
+                                  estadoDraftDetalle !==
+                                    custodiaSeleccionada.estado
                                     ? estadoDraftDetalle
                                     : "Entregado"
                                 )
                               }
-                              className="py-2.5 px-3 rounded-lg bg-[#1f7a4c] hover:bg-[#25945c] text-white font-extrabold text-xs transition"
+                              className="py-2 px-3 rounded-md bg-[#1f7a4c] hover:bg-[#25945c] text-white font-bold text-xs"
                             >
                               {estadoDraftDetalle !== custodiaSeleccionada.estado
                                 ? "Guardar Estado"
-                                : "Registrar Entrega"}
+                                : "Entregar"}
                             </button>
                           </div>
 
                           {custodiaSeleccionada.contactoComprador &&
-                            custodiaSeleccionada.contactoComprador !== "No indicado" && (
+                            custodiaSeleccionada.contactoComprador !==
+                              "No indicado" && (
                               <a
                                 href={construirUrlWhatsapp(
                                   custodiaSeleccionada.contactoComprador,
-                                  `Hola ${custodiaSeleccionada.comprador}, te escribimos de Inti Tech Coleccionables. Tu custodia #${custodiaSeleccionada.codigo} (${detalleSeleccionadoInfo.textoLimpio}) se encuentra en estado: "${custodiaSeleccionada.estado}" en nuestra sede destino de ${custodiaSeleccionada.destino} (${CONFIG_SEDES[custodiaSeleccionada.destino].direccion}).`
+                                  `Hola ${custodiaSeleccionada.comprador}, tu custodia #${custodiaSeleccionada.codigo} está en estado "${custodiaSeleccionada.estado}" en sede ${custodiaSeleccionada.destino}.`
                                 )}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="w-full py-2.5 px-3 rounded-lg bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs flex items-center justify-center gap-2 transition"
+                                className="w-full py-2 px-3 rounded-md bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs flex items-center justify-center"
                               >
-                                Avisar por WhatsApp ({custodiaSeleccionada.comprador})
+                                Avisar por WhatsApp
                               </a>
                             )}
                         </>
                       ) : (
                         <p className="text-xs text-[#6b7280] py-8 text-center">
-                          Selecciona una custodia de la tabla para ver su detalle.
+                          Selecciona una custodia.
                         </p>
                       )}
                     </aside>
@@ -3103,150 +3375,124 @@ export default function IntiTechApp() {
                 {tabGestion === "inventario" && (
                   <div className="space-y-5">
                     {puedeVerAdmin && (
-                      <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5">
-                        <h2 className="text-base font-bold text-white mb-3">
-                          Agregar Nueva Carta al Inventario
+                      <div className="bg-[#14161b] border border-[#262932] rounded-lg p-5">
+                        <h2 className="text-sm font-bold text-white mb-3">
+                          Agregar Carta al Inventario
                         </h2>
                         <form
                           onSubmit={agregarCartaAdmin}
-                          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end text-xs"
+                          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end text-xs"
                         >
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#9ca3af] mb-1">
-                              Nombre de la carta
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="Ej. Sol Ring / Charizard ex"
-                              value={nuevaNombre}
-                              onChange={(e) => setNuevaNombre(e.target.value)}
-                              className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#9ca3af] mb-1">
-                              Juego
-                            </label>
-                            <select
-                              value={nuevaJuego}
-                              onChange={(e) =>
-                                setNuevaJuego(e.target.value as "Pokémon" | "Magic")
-                              }
-                              className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
-                            >
-                              <option value="Magic">Magic</option>
-                              <option value="Pokémon">Pokémon</option>
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#9ca3af] mb-1">
-                              Expansión / Edición
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="Ej. Commander Masters"
-                              value={nuevaExpansion}
-                              onChange={(e) => setNuevaExpansion(e.target.value)}
-                              className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#9ca3af] mb-1">
-                              Condición
-                            </label>
-                            <select
-                              value={nuevaCondicion}
-                              onChange={(e) =>
-                                setNuevaCondicion(e.target.value as CondicionCarta)
-                              }
-                              className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
-                            >
-                              {CONDICIONES_ES.map((cond) => (
-                                <option key={cond} value={cond}>
-                                  {cond}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#e5b54f] mb-1">
-                              Precio (S/.)
-                            </label>
-                            <input
-                              type="number"
-                              min={0}
-                              step="0.5"
-                              value={nuevaPrecio}
-                              onChange={(e) => setNuevaPrecio(Number(e.target.value))}
-                              className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#9ca3af] mb-1">
-                              Stock Miraflores
-                            </label>
-                            <input
-                              type="number"
-                              min={0}
-                              value={nuevaMiraflores}
-                              onChange={(e) => setNuevaMiraflores(Number(e.target.value))}
-                              className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#9ca3af] mb-1">
-                              Stock Lince
-                            </label>
-                            <input
-                              type="number"
-                              min={0}
-                              value={nuevaLince}
-                              onChange={(e) => setNuevaLince(Number(e.target.value))}
-                              className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
-                            />
-                          </div>
-
+                          <input
+                            type="text"
+                            placeholder="Nombre de la carta"
+                            value={nuevaNombre}
+                            onChange={(e) => setNuevaNombre(e.target.value)}
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          />
+                          <select
+                            value={nuevaJuego}
+                            onChange={(e) =>
+                              setNuevaJuego(
+                                e.target.value as "Pokémon" | "Magic"
+                              )
+                            }
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          >
+                            <option value="Magic">Magic</option>
+                            <option value="Pokémon">Pokémon</option>
+                          </select>
+                          <input
+                            type="text"
+                            placeholder="Expansión"
+                            value={nuevaExpansion}
+                            onChange={(e) => setNuevaExpansion(e.target.value)}
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          />
+                          <select
+                            value={nuevaCondicion}
+                            onChange={(e) =>
+                              setNuevaCondicion(
+                                e.target.value as CondicionCarta
+                              )
+                            }
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          >
+                            {CONDICIONES_ES.map((cond) => (
+                              <option key={cond} value={cond}>
+                                {cond}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="number"
+                            min={0}
+                            step="0.5"
+                            value={nuevaPrecio}
+                            onChange={(e) =>
+                              setNuevaPrecio(Number(e.target.value))
+                            }
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          />
+                          <input
+                            type="number"
+                            min={0}
+                            value={nuevaMiraflores}
+                            onChange={(e) =>
+                              setNuevaMiraflores(Number(e.target.value))
+                            }
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          />
+                          <input
+                            type="number"
+                            min={0}
+                            value={nuevaLince}
+                            onChange={(e) =>
+                              setNuevaLince(Number(e.target.value))
+                            }
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          />
                           <button
                             type="submit"
-                            className="w-full bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold py-2 px-4 rounded-lg text-xs transition"
+                            className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold py-2 px-4 rounded-md"
                           >
-                            + Añadir Carta
+                            + Añadir
                           </button>
                         </form>
                         {errorAdminCarta && (
-                          <p className="text-red-400 text-xs mt-2">{errorAdminCarta}</p>
+                          <p className="text-red-400 text-xs mt-2">
+                            {errorAdminCarta}
+                          </p>
                         )}
                         {avisoAdminCarta && (
-                          <p className="text-[#4ade80] text-xs mt-2">{avisoAdminCarta}</p>
+                          <p className="text-[#4ade80] text-xs mt-2">
+                            {avisoAdminCarta}
+                          </p>
                         )}
                       </div>
                     )}
 
-                    <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5">
-                      <h2 className="text-base font-bold text-white mb-3">
-                        Stock por Sede (Miraflores &amp; Lince)
+                    <div className="bg-[#14161b] border border-[#262932] rounded-lg p-5">
+                      <h2 className="text-sm font-bold text-white mb-3">
+                        Stock por Sede
                       </h2>
-                      <div className="overflow-x-auto border border-[#262932] rounded-lg">
-                        <table className="w-full text-left text-xs">
-                          <thead className="bg-[#121316] text-[#9ca3af] border-b border-[#262932]">
+                      <div className="overflow-x-auto border border-[#23262f] rounded-md">
+                        <table className="w-full text-left text-xs tabular-nums">
+                          <thead className="bg-[#0e1014] text-[#9ca3af] border-b border-[#23262f]">
                             <tr>
                               <th className="p-3">Carta</th>
                               <th className="p-3">Juego</th>
                               <th className="p-3">Condición</th>
-                              <th className="p-3">Precio (S/.)</th>
+                              <th className="p-3">Precio</th>
                               <th className="p-3 text-center">Miraflores</th>
                               <th className="p-3 text-center">Lince</th>
                               <th className="p-3 text-center">Total</th>
-                              {puedeVerAdmin && <th className="p-3 text-center">Acción</th>}
+                              {puedeVerAdmin && (
+                                <th className="p-3 text-center">Acción</th>
+                              )}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#23262f]">
+                          <tbody className="divide-y divide-[#1f222a]">
                             {cartas.map((c) => {
                               const borrador = borradoresCartas[c.id] || c;
                               const hayCambios =
@@ -3254,96 +3500,23 @@ export default function IntiTechApp() {
                                 borrador.miraflores !== c.miraflores ||
                                 borrador.lince !== c.lince ||
                                 borrador.condicion !== c.condicion;
-
                               return (
-                                <tr key={c.id} className="hover:bg-[#1e2128]">
+                                <tr key={c.id}>
                                   <td className="p-3 font-semibold text-white">
-                                    {c.nombre}{" "}
-                                    <span className="text-[11px] text-[#9ca3af]">
-                                      ({c.expansion})
-                                    </span>
+                                    {c.nombre}
                                   </td>
-                                  <td className="p-3 text-[#d1d5db]">{c.juego}</td>
-                                  <td className="p-3">
-                                    {puedeVerAdmin ? (
-                                      <select
-                                        value={borrador.condicion}
-                                        onChange={(e) =>
-                                          editarBorradorCarta(
-                                            c.id,
-                                            "condicion",
-                                            e.target.value as CondicionCarta
-                                          )
-                                        }
-                                        className="bg-[#121316] border border-[#2e323c] rounded px-2 py-1 text-xs text-white"
-                                      >
-                                        {CONDICIONES_ES.map((cond) => (
-                                          <option key={cond} value={cond}>
-                                            {cond}
-                                          </option>
-                                        ))}
-                                      </select>
-                                    ) : (
-                                      c.condicion
-                                    )}
+                                  <td className="p-3 text-[#d1d5db]">
+                                    {c.juego}
                                   </td>
+                                  <td className="p-3">{borrador.condicion}</td>
                                   <td className="p-3 font-bold text-[#e5b54f]">
-                                    {puedeVerAdmin ? (
-                                      <input
-                                        type="number"
-                                        min={0}
-                                        step="0.5"
-                                        value={borrador.precio}
-                                        onChange={(e) =>
-                                          editarBorradorCarta(
-                                            c.id,
-                                            "precio",
-                                            e.target.valueAsNumber
-                                          )
-                                        }
-                                        className="w-20 bg-[#121316] border border-[#2e323c] rounded px-2 py-1 text-xs text-[#e5b54f]"
-                                      />
-                                    ) : (
-                                      `S/. ${c.precio.toFixed(2)}`
-                                    )}
+                                    S/. {borrador.precio.toFixed(2)}
                                   </td>
                                   <td className="p-3 text-center">
-                                    {puedeVerAdmin ? (
-                                      <input
-                                        type="number"
-                                        min={0}
-                                        value={borrador.miraflores}
-                                        onChange={(e) =>
-                                          editarBorradorCarta(
-                                            c.id,
-                                            "miraflores",
-                                            e.target.valueAsNumber
-                                          )
-                                        }
-                                        className="w-14 bg-[#121316] border border-[#2e323c] rounded px-2 py-1 text-xs text-center text-white"
-                                      />
-                                    ) : (
-                                      c.miraflores
-                                    )}
+                                    {borrador.miraflores}
                                   </td>
                                   <td className="p-3 text-center">
-                                    {puedeVerAdmin ? (
-                                      <input
-                                        type="number"
-                                        min={0}
-                                        value={borrador.lince}
-                                        onChange={(e) =>
-                                          editarBorradorCarta(
-                                            c.id,
-                                            "lince",
-                                            e.target.valueAsNumber
-                                          )
-                                        }
-                                        className="w-14 bg-[#121316] border border-[#2e323c] rounded px-2 py-1 text-xs text-center text-white"
-                                      />
-                                    ) : (
-                                      c.lince
-                                    )}
+                                    {borrador.lince}
                                   </td>
                                   <td className="p-3 text-center font-bold text-[#e5b54f]">
                                     {borrador.miraflores + borrador.lince}
@@ -3353,11 +3526,13 @@ export default function IntiTechApp() {
                                       <button
                                         type="button"
                                         disabled={!hayCambios}
-                                        onClick={() => solicitarGuardarFilaCartaAdmin(c.id)}
-                                        className={`px-3 py-1 rounded text-xs font-bold transition ${
+                                        onClick={() =>
+                                          solicitarGuardarFilaCartaAdmin(c.id)
+                                        }
+                                        className={`px-3 py-1 rounded text-xs font-bold ${
                                           hayCambios
-                                            ? "bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316]"
-                                            : "bg-[#121316] text-[#4b5563] border border-[#262932] cursor-not-allowed"
+                                            ? "bg-[#d4a23c] text-[#121316]"
+                                            : "bg-[#0e1014] text-[#4b5563] cursor-not-allowed"
                                         }`}
                                       >
                                         Guardar
@@ -3376,183 +3551,159 @@ export default function IntiTechApp() {
 
                 {tabGestion === "torneos_admin" && (
                   <div className="space-y-5">
-                    <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5 space-y-4">
-                      <div>
-                        <h2 className="text-base font-bold text-white">
-                          Publicar Torneo, Flyer o Video (TikTok &amp; Facebook)
-                        </h2>
-                        <p className="text-xs text-[#9ca3af]">
-                          Puedes pegar un enlace de video de TikTok y/o un enlace o código{" "}
-                          <code>&lt;iframe&gt;</code> de Facebook para actualizar el Inicio al
-                          instante.
-                        </p>
-                      </div>
-
+                    <div className="bg-[#14161b] border border-[#262932] rounded-lg p-5 space-y-4">
+                      <h2 className="text-sm font-bold text-white">
+                        Publicar Torneo o Clip
+                      </h2>
                       <form
                         onSubmit={publicarTorneoRedes}
-                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"
+                        className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"
                       >
                         <input
                           type="text"
-                          placeholder="Título (ej. Gran Torneo Skirmish Riftbound)"
+                          placeholder="Título"
                           value={torneoTituloInput}
                           onChange={(e) => setTorneoTituloInput(e.target.value)}
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
                         />
                         <input
                           type="text"
-                          placeholder="Día y hora (ej. Sábado • 10:00 PM)"
+                          placeholder="Día y hora"
                           value={torneoFechaInput}
                           onChange={(e) => setTorneoFechaInput(e.target.value)}
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
                         />
                         <div className="grid grid-cols-2 gap-2">
                           <select
                             value={torneoSedeInput}
                             onChange={(e) =>
                               setTorneoSedeInput(
-                                e.target.value as "Miraflores" | "Lince" | "Ambas"
+                                e.target.value as
+                                  | "Miraflores"
+                                  | "Lince"
+                                  | "Ambas"
                               )
                             }
-                            className="bg-[#121316] border border-[#2e323c] rounded-lg px-2.5 py-2 text-white"
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-2.5 py-2 text-white"
                           >
                             <option value="Miraflores">Miraflores</option>
                             <option value="Lince">Lince</option>
-                            <option value="Ambas">Ambas Sedes</option>
+                            <option value="Ambas">Ambas</option>
                           </select>
                           <input
                             type="text"
-                            placeholder="Juego (Riftbound / Magic / Pokémon)"
+                            placeholder="Juego"
                             value={torneoJuegoInput}
-                            onChange={(e) => setTorneoJuegoInput(e.target.value)}
-                            className="bg-[#121316] border border-[#2e323c] rounded-lg px-2.5 py-2 text-white"
+                            onChange={(e) =>
+                              setTorneoJuegoInput(e.target.value)
+                            }
+                            className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-2.5 py-2 text-white"
                           />
                         </div>
                         <input
                           type="url"
-                          placeholder="Enlace TikTok (opcional: https://www.tiktok.com/@intitechcoleccionables/video/...)"
+                          placeholder="URL TikTok (opcional)"
                           value={torneoTiktokInput}
                           onChange={(e) => setTorneoTiktokInput(e.target.value)}
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white md:col-span-3"
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white md:col-span-3"
                         />
                         <input
                           type="text"
-                          placeholder="Enlace o <iframe> de Facebook (opcional: actualiza la Cartelera Oficial del Inicio)"
+                          placeholder="URL o <iframe> Facebook (opcional)"
                           value={torneoFacebookInput}
-                          onChange={(e) => setTorneoFacebookInput(e.target.value)}
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white md:col-span-3"
+                          onChange={(e) =>
+                            setTorneoFacebookInput(e.target.value)
+                          }
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white md:col-span-3"
                         />
                         <input
                           type="text"
-                          placeholder="Descripción breve, inscripción o premios"
+                          placeholder="Descripción"
                           value={torneoDescInput}
                           onChange={(e) => setTorneoDescInput(e.target.value)}
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white md:col-span-2"
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white md:col-span-2"
                         />
                         <button
                           type="submit"
-                          className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold rounded-lg px-4 py-2 transition"
+                          className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold rounded-md px-4 py-2"
                         >
-                          + Publicar en Inicio y Torneos
+                          Publicar
                         </button>
                       </form>
-
                       {errorTorneoAdmin && (
-                        <p className="text-red-400 text-xs">{errorTorneoAdmin}</p>
+                        <p className="text-red-400 text-xs">
+                          {errorTorneoAdmin}
+                        </p>
                       )}
                       {avisoTorneoAdmin && (
-                        <p className="text-[#4ade80] text-xs">{avisoTorneoAdmin}</p>
+                        <p className="text-[#4ade80] text-xs">
+                          {avisoTorneoAdmin}
+                        </p>
                       )}
                     </div>
 
-                    <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5 space-y-3">
-                      <h3 className="text-sm font-bold text-white">
-                        Publicaciones Activas ({torneosNoticias.length})
-                      </h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {torneosNoticias.map((t) => (
-                          <div
-                            key={t.id}
-                            className="bg-[#121316] border border-[#262932] rounded-xl p-4 flex justify-between items-start gap-3 text-xs"
-                          >
-                            <div className="space-y-1 min-w-0">
-                              <span className="text-[11px] font-bold text-[#e5b54f]">
-                                {t.fechaEvento} • {t.sede} ({t.juego})
-                              </span>
-                              <h4 className="text-sm font-bold text-white">{t.titulo}</h4>
-                              <p className="text-[#9ca3af]">{t.descripcion}</p>
-                              <div className="flex flex-wrap gap-3 pt-1">
-                                {t.tiktokUrl && (
-                                  <a
-                                    href={t.tiktokUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-[11px] text-[#e5b54f] underline"
-                                  >
-                                    TikTok vinculado
-                                  </a>
-                                )}
-                                {t.facebookEmbed && (
-                                  <span className="text-[11px] text-[#60a5fa] font-semibold">
-                                    Post Facebook vinculado
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => eliminarTorneoRedes(t.id)}
-                              className="px-2.5 py-1 rounded bg-red-950/60 border border-red-500/40 text-red-300 text-[11px] shrink-0"
-                            >
-                              Eliminar
-                            </button>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {torneosNoticias.map((t) => (
+                        <div
+                          key={t.id}
+                          className="bg-[#14161b] border border-[#262932] rounded-lg p-4 flex justify-between items-start gap-3 text-xs"
+                        >
+                          <div className="space-y-1">
+                            <span className="text-[11px] font-bold text-[#e5b54f]">
+                              {t.fechaEvento} • {t.sede}
+                            </span>
+                            <h4 className="text-sm font-bold text-white">
+                              {t.titulo}
+                            </h4>
+                            <p className="text-[#9ca3af]">{t.descripcion}</p>
                           </div>
-                        ))}
-                      </div>
+                          <button
+                            type="button"
+                            onClick={() => eliminarTorneoRedes(t.id)}
+                            className="px-2.5 py-1 rounded bg-red-950/60 border border-red-500/40 text-red-300 text-[11px]"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
 
                 {tabGestion === "reportes" && (
-                  <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-6 space-y-5">
+                  <div className="bg-[#14161b] border border-[#262932] rounded-lg p-6 space-y-5">
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                      <div>
-                        <h2 className="text-base font-bold text-white">
-                          Resumen Operativo y Comisiones
-                        </h2>
-                        <p className="text-xs text-[#9ca3af]">
-                          Exporta el historial semanal de custodias en formato CSV para Excel.
-                        </p>
-                      </div>
+                      <h2 className="text-sm font-bold text-white">
+                        Reportes Operativos
+                      </h2>
                       <button
                         type="button"
                         onClick={exportarCsvSemanal}
-                        className="px-4 py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs"
+                        className="px-4 py-2 rounded-md bg-[#d4a23c] text-[#121316] font-bold text-xs"
                       >
-                        Descargar Reporte Semanal (.CSV)
+                        Exportar CSV (7 días)
                       </button>
                     </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div className="bg-[#121316] border border-[#262932] rounded-xl p-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
+                      <div className="bg-[#0e1014] border border-[#23262f] rounded-md p-4">
                         <span className="text-xs text-[#9ca3af] block">
-                          Valor Inventario (Miraflores + Lince)
+                          Valor Inventario
                         </span>
                         <span className="text-2xl font-extrabold text-[#e5b54f] mt-1 block">
                           S/. {valorTotalInventario.toFixed(2)}
                         </span>
                       </div>
-                      <div className="bg-[#121316] border border-[#262932] rounded-xl p-4">
+                      <div className="bg-[#0e1014] border border-[#23262f] rounded-md p-4">
                         <span className="text-xs text-[#9ca3af] block">
-                          Comisiones Cobradas Totales
+                          Comisiones Cobradas
                         </span>
                         <span className="text-2xl font-extrabold text-[#4ade80] mt-1 block">
                           S/. {comisionesTotalesPagadas.toFixed(2)}
                         </span>
                       </div>
-                      <div className="bg-[#121316] border border-[#262932] rounded-xl p-4">
+                      <div className="bg-[#0e1014] border border-[#23262f] rounded-md p-4">
                         <span className="text-xs text-[#9ca3af] block">
-                          Custodias Registradas (7 días)
+                          Custodias (7 días)
                         </span>
                         <span className="text-2xl font-extrabold text-white mt-1 block">
                           {custodiasSemana.length}
@@ -3564,146 +3715,137 @@ export default function IntiTechApp() {
 
                 {tabGestion === "cuentas" && puedeVerAdmin && (
                   <div className="space-y-5">
-                    <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5 space-y-4">
-                      <div>
-                        <h2 className="text-base font-bold text-white">
-                          Crear Nueva Cuenta de Trabajador / Admin (Sin Correo)
-                        </h2>
-                        <p className="text-xs text-[#9ca3af]">
-                          Cada trabajador entra con su usuario (ej. IntiNato, IntiJorge) y contraseña.
-                        </p>
-                      </div>
-
+                    <div className="bg-[#14161b] border border-[#262932] rounded-lg p-5 space-y-4">
+                      <h2 className="text-sm font-bold text-white">
+                        Nueva Cuenta Staff
+                      </h2>
                       <form
                         onSubmit={crearCuentaDesdeAdmin}
                         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs"
                       >
                         <input
                           type="text"
-                          placeholder="Usuario (ej. IntiSofia)"
+                          placeholder="Usuario"
                           value={nuevoUsuarioStaff}
                           onChange={(e) => setNuevoUsuarioStaff(e.target.value)}
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
                         />
                         <input
                           type="text"
-                          placeholder="Nombre visible"
+                          placeholder="Nombre"
                           value={nuevoNombreStaff}
                           onChange={(e) => setNuevoNombreStaff(e.target.value)}
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
                         />
                         <input
                           type="text"
-                          placeholder="Contraseña inicial"
+                          placeholder="Contraseña"
                           value={nuevoPasswordStaff}
-                          onChange={(e) => setNuevoPasswordStaff(e.target.value)}
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                          onChange={(e) =>
+                            setNuevoPasswordStaff(e.target.value)
+                          }
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
                         />
                         <select
                           value={nuevoRolStaff}
                           onChange={(e) =>
-                            setNuevoRolStaff(e.target.value as "trabajador" | "admin")
+                            setNuevoRolStaff(
+                              e.target.value as "trabajador" | "admin"
+                            )
                           }
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
                         >
                           <option value="trabajador">Trabajador</option>
-                          <option value="admin">Administrador</option>
+                          <option value="admin">Admin</option>
                         </select>
                         <select
                           value={nuevaSedeStaff}
                           onChange={(e) =>
-                            setNuevaSedeStaff(e.target.value as "Miraflores" | "Lince")
+                            setNuevaSedeStaff(
+                              e.target.value as "Miraflores" | "Lince"
+                            )
                           }
-                          className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
+                          className="bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
                         >
-                          <option value="Miraflores">Sede Miraflores</option>
-                          <option value="Lince">Sede Lince</option>
+                          <option value="Miraflores">Miraflores</option>
+                          <option value="Lince">Lince</option>
                         </select>
                         <button
                           type="submit"
-                          className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold rounded-lg px-4 py-2 transition"
+                          className="bg-[#d4a23c] text-[#121316] font-bold rounded-md px-4 py-2"
                         >
-                          + Crear Usuario
+                          Crear
                         </button>
                       </form>
-
                       {errorCuentaAdmin && (
-                        <p className="text-red-400 text-xs">{errorCuentaAdmin}</p>
+                        <p className="text-red-400 text-xs">
+                          {errorCuentaAdmin}
+                        </p>
                       )}
                       {avisoCuentaAdmin && (
-                        <p className="text-[#4ade80] text-xs">{avisoCuentaAdmin}</p>
+                        <p className="text-[#4ade80] text-xs">
+                          {avisoCuentaAdmin}
+                        </p>
                       )}
                     </div>
 
-                    <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-5">
-                      <h3 className="text-sm font-bold text-white mb-3">
-                        Cuentas del Equipo ({cuentasStaff.length})
-                      </h3>
-                      <div className="overflow-x-auto border border-[#262932] rounded-lg">
-                        <table className="w-full text-left text-xs">
-                          <thead className="bg-[#121316] text-[#9ca3af] border-b border-[#262932]">
-                            <tr>
-                              <th className="p-3">Usuario</th>
-                              <th className="p-3">Nombre</th>
-                              <th className="p-3">Rol</th>
-                              <th className="p-3">Sede</th>
-                              <th className="p-3">Contraseña</th>
-                              <th className="p-3">Estado</th>
-                              <th className="p-3">Acciones</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-[#23262f]">
-                            {cuentasStaff.map((acc) => (
-                              <tr key={acc.id} className="hover:bg-[#1e2128]">
-                                <td className="p-3 font-mono font-bold text-[#e5b54f]">
-                                  {acc.usuario}
-                                </td>
-                                <td className="p-3 text-white">{acc.nombre}</td>
-                                <td className="p-3 uppercase text-[11px]">{acc.rol}</td>
-                                <td className="p-3">{acc.sede}</td>
-                                <td className="p-3 font-mono text-[#d1d5db]">
-                                  {acc.password}
-                                </td>
-                                <td className="p-3">
-                                  <span
-                                    className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                      acc.activo
-                                        ? "bg-[#1a3a2a] text-[#4ade80]"
-                                        : "bg-red-950 text-red-300"
-                                    }`}
-                                  >
-                                    {acc.activo ? "ACTIVA" : "SUSPENDIDA"}
-                                  </span>
-                                </td>
-                                <td className="p-3 flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const nueva = window.prompt(
-                                        `Nueva contraseña para ${acc.usuario}:`,
-                                        acc.password
+                    <div className="bg-[#14161b] border border-[#262932] rounded-lg p-5 overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-[#0e1014] text-[#9ca3af]">
+                          <tr>
+                            <th className="p-3">Usuario</th>
+                            <th className="p-3">Rol</th>
+                            <th className="p-3">Sede</th>
+                            <th className="p-3">Estado</th>
+                            <th className="p-3">Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#1f222a]">
+                          {cuentasStaff.map((acc) => (
+                            <tr key={acc.id}>
+                              <td className="p-3 font-mono font-bold text-[#e5b54f]">
+                                {acc.usuario}
+                              </td>
+                              <td className="p-3 uppercase text-[11px]">
+                                {acc.rol}
+                              </td>
+                              <td className="p-3">{acc.sede}</td>
+                              <td className="p-3">
+                                {acc.activo ? "ACTIVA" : "SUSPENDIDA"}
+                              </td>
+                              <td className="p-3 flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const nueva = window.prompt(
+                                      `Nueva clave para ${acc.usuario}:`,
+                                      acc.password
+                                    );
+                                    if (nueva?.trim()) {
+                                      cambiarClaveCuentaAdmin(
+                                        acc.id,
+                                        nueva.trim()
                                       );
-                                      if (nueva && nueva.trim()) {
-                                        cambiarClaveCuentaAdmin(acc.id, nueva.trim());
-                                      }
-                                    }}
-                                    className="px-2.5 py-1 rounded bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] text-[11px]"
-                                  >
-                                    Cambiar Clave
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => alternarEstadoCuentaAdmin(acc.id)}
-                                    className="px-2.5 py-1 rounded bg-[#121316] border border-[#2e323c] text-[#9ca3af] hover:text-white text-[11px]"
-                                  >
-                                    {acc.activo ? "Suspender" : "Activar"}
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                                    }
+                                  }}
+                                  className="px-2 py-1 rounded bg-[#252219] text-[#e5b54f] text-[11px]"
+                                >
+                                  Clave
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    alternarEstadoCuentaAdmin(acc.id)
+                                  }
+                                  className="px-2 py-1 rounded bg-[#0e1014] border border-[#2a2e38] text-[#9ca3af] text-[11px]"
+                                >
+                                  {acc.activo ? "Suspender" : "Activar"}
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
@@ -3713,75 +3855,42 @@ export default function IntiTechApp() {
         </>
       ) : (
         /* ==============================================================
-           VISTA PÚBLICA (MANTIENE SESIÓN DE STAFF Y CLIENTE)
+           VISTA PÚBLICA SOBRIA CON LOGIN INDEPENDIENTE Y F5 PERSISTENTE
            ============================================================== */
         <>
-          <header className="bg-[#0e1014]/95 backdrop-blur-md border-b border-[#23262f] sticky top-0 z-30">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <header className="bg-[#0e1014]/95 border-b border-[#22252e] sticky top-0 z-30">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={() => setVistaPublica("inicio")}
+                onClick={() => irVista("inicio")}
                 className="text-left"
               >
                 <EmblemaIntiTech />
               </button>
 
-              <nav className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-semibold text-[#a3aab8]">
-                <button
-                  type="button"
-                  onClick={() => setVistaPublica("inicio")}
-                  className={`transition ${
-                    vistaPublica === "inicio"
-                      ? "text-[#e5b54f] font-bold"
-                      : "hover:text-white"
-                  }`}
-                >
-                  Inicio
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVistaPublica("tienda")}
-                  className={`transition ${
-                    vistaPublica === "tienda"
-                      ? "text-[#e5b54f] font-bold"
-                      : "hover:text-white"
-                  }`}
-                >
-                  Catálogo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVistaPublica("torneos")}
-                  className={`transition ${
-                    vistaPublica === "torneos"
-                      ? "text-[#e5b54f] font-bold"
-                      : "hover:text-white"
-                  }`}
-                >
-                  Torneos &amp; Redes
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVistaPublica("sedes")}
-                  className={`transition ${
-                    vistaPublica === "sedes"
-                      ? "text-[#e5b54f] font-bold"
-                      : "hover:text-white"
-                  }`}
-                >
-                  Sedes
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVistaPublica("custodia_stock")}
-                  className={`transition ${
-                    vistaPublica === "custodia_stock"
-                      ? "text-[#e5b54f] font-bold"
-                      : "hover:text-white"
-                  }`}
-                >
-                  Deja tu Carta
-                </button>
+              <nav className="hidden md:flex items-center gap-5 text-xs sm:text-sm font-medium text-[#a3aab8]">
+                {(
+                  [
+                    { id: "inicio", label: "Inicio" },
+                    { id: "tienda", label: "Catálogo" },
+                    { id: "torneos", label: "Torneos" },
+                    { id: "sedes", label: "Sedes" },
+                    { id: "custodia_stock", label: "Deja tu Carta" },
+                  ] as { id: VistaPublica; label: string }[]
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => irVista(item.id)}
+                    className={`transition ${
+                      vistaPublica === item.id
+                        ? "text-[#e5b54f] font-bold"
+                        : "hover:text-white"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
                 {usuarioCliente && !cuentaActiva && (
                   <button
                     type="button"
@@ -3798,74 +3907,36 @@ export default function IntiTechApp() {
               </nav>
 
               <div className="flex items-center gap-2 flex-wrap">
-                {usuarioCliente && !cuentaActiva && (
-                  <div className="flex items-center gap-2 bg-[#162920] border border-[#4ade80]/40 rounded-lg px-2.5 py-1.5 text-[11px]">
-                    <span className="w-2 h-2 rounded-full bg-[#4ade80] shrink-0" />
-                    <button
-                      type="button"
-                      onClick={() => abrirMiCuenta("resumen")}
-                      className="text-white font-semibold max-w-[140px] truncate hover:text-[#4ade80]"
-                      title={usuarioCliente.email || "Mi Cuenta"}
-                    >
-                      {clienteNombrePerfil.trim() || usuarioCliente.email}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => abrirMiCuenta("custodias")}
-                      className="text-[#4ade80] font-bold hover:underline shrink-0"
-                    >
-                      ({historialCliente.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={cerrarSesionCliente}
-                      className="text-[#9ca3af] hover:text-white shrink-0"
-                    >
-                      Salir
-                    </button>
-                  </div>
-                )}
-
-                <a
-                  href={WHATSAPP_GENERAL_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#163826] border border-[#25d366]/50 hover:bg-[#1e4d34] text-xs font-extrabold text-[#4ade80] transition"
-                >
-                  WhatsApp
-                </a>
-
-                <a
-                  href={FACEBOOK_OFICIAL_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#171b26] border border-[#2c3852] hover:border-[#60a5fa] text-xs font-bold text-[#93c5fd] transition"
-                >
-                  Facebook
-                </a>
-
-                <a
-                  href={TIKTOK_OFICIAL_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#171920] border border-[#2f333f] hover:border-[#d4a23c]/60 text-xs font-bold text-[#e5b54f] transition"
-                >
-                  TikTok
-                </a>
-
                 {puedeVerStaff && cuentaActiva ? (
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setVistaPublica("panel")}
-                      className="px-3.5 py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
+                      onClick={() => irVista("panel")}
+                      className="px-3.5 py-1.5 rounded-md bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold text-xs transition"
                     >
                       Panel ({cuentaActiva.usuario})
                     </button>
                     <button
                       type="button"
                       onClick={cerrarSesionStaff}
-                      className="px-2.5 py-2 rounded-lg bg-[#181a1f] border border-[#2e323c] text-[#9ca3af] hover:text-white text-xs transition"
+                      className="px-2.5 py-1.5 rounded-md bg-[#14161b] border border-[#2a2e38] text-[#9ca3af] hover:text-white text-xs"
+                    >
+                      Salir
+                    </button>
+                  </div>
+                ) : usuarioCliente ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => abrirMiCuenta("resumen")}
+                      className="px-3 py-1.5 rounded-md bg-[#15251e] border border-[#2d5a43] text-[#4ade80] font-semibold text-xs max-w-[160px] truncate"
+                    >
+                      {clienteNombrePerfil.trim() || usuarioCliente.email}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cerrarSesionCliente}
+                      className="px-2.5 py-1.5 rounded-md bg-[#14161b] border border-[#2a2e38] text-[#9ca3af] hover:text-white text-xs"
                     >
                       Salir
                     </button>
@@ -3875,11 +3946,12 @@ export default function IntiTechApp() {
                     type="button"
                     onClick={() => {
                       setErrorLogin("");
+                      setPestañaModalLogin("cliente");
                       setModalLoginOpen(true);
                     }}
-                    className="px-3.5 py-2 rounded-lg bg-[#252219] border border-[#d4a23c]/50 hover:bg-[#332d1f] text-[#e5b54f] font-bold text-xs transition"
+                    className="px-3.5 py-1.5 rounded-md bg-[#1c1f26] border border-[#d4a23c]/50 hover:bg-[#252219] text-[#e5b54f] font-bold text-xs transition"
                   >
-                    Acceso Staff / Admin
+                    Iniciar sesión
                   </button>
                 )}
               </div>
@@ -3888,105 +3960,73 @@ export default function IntiTechApp() {
 
           {vistaPublica === "inicio" ? (
             <main className="flex-1">
-              <section className="relative overflow-hidden border-b border-[#22252e] bg-[radial-gradient(ellipse_at_top_left,_rgba(212,162,60,0.18),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(34,197,94,0.10),_transparent_55%)]">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                  <div className="lg:col-span-7 space-y-6">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1a1812] border border-[#d4a23c]/40 text-[11px] font-extrabold tracking-widest uppercase text-[#f0c75e]">
-                      <span className="w-2 h-2 rounded-full bg-[#4ade80] animate-ping" />
-                      Comunidad Activa • Miraflores &amp; Lince
+              <section className="border-b border-[#22252e] bg-[#101217]">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-7 space-y-5">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#181a20] border border-[#2b2f3a] text-[11px] font-semibold text-[#d4a23c]">
+                      Miraflores &amp; Lince • Cartas, Torneos y Custodia
                     </div>
 
-                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.05]">
-                      TU ARENA DE{" "}
-                      <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f5d061] via-[#d4a23c] to-[#f59e0b]">
-                        CARTAS, TORNEOS
-                      </span>{" "}
-                      Y COLECCIONABLES.
+                    <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.08]">
+                      INTI TECH COLECCIONABLES
                     </h1>
 
                     <p className="text-sm sm:text-base text-[#b4bcc8] max-w-2xl leading-relaxed">
-                      Vive los mejores torneos semanales de{" "}
-                      <strong className="text-white">Riftbound TCG</strong>,{" "}
-                      <strong className="text-white">Magic: The Gathering</strong> y{" "}
-                      <strong className="text-white">Pokémon TCG</strong>. Consulta
-                      singles, reserva directo por WhatsApp y sigue nuestras partidas
-                      en TikTok y Facebook.
+                      Singles, precons y torneos semanales de{" "}
+                      <strong className="text-white">Riftbound</strong>,{" "}
+                      <strong className="text-white">Magic</strong> y{" "}
+                      <strong className="text-white">Pokémon</strong>, con
+                      traslado y rastreo QR entre sedes.
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
                       <button
                         type="button"
-                        onClick={() => {
-                          const el = document.getElementById("seccion-catalogo-inicio");
-                          el?.scrollIntoView({ behavior: "smooth" });
-                        }}
-                        className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#e5b54f] to-[#c9932c] hover:brightness-110 text-[#121316] font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(212,162,60,0.35)] transition"
+                        onClick={() => irVista("tienda")}
+                        className="px-5 py-2.5 rounded-md bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold text-xs sm:text-sm transition"
                       >
-                        Explorar Cartas &amp; Stock
+                        Ver Catálogo
                       </button>
-
+                      <button
+                        type="button"
+                        onClick={() => irVista("custodia_stock")}
+                        className="px-4 py-2.5 rounded-md bg-[#181a20] hover:bg-[#20232b] border border-[#2e3340] text-white font-semibold text-xs sm:text-sm transition"
+                      >
+                        Deja tu Carta
+                      </button>
                       <a
                         href={WHATSAPP_GENERAL_URL}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-4 py-3.5 rounded-xl bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/50 text-[#4ade80] font-extrabold text-xs sm:text-sm flex items-center gap-2 transition"
+                        className="px-4 py-2.5 rounded-md bg-[#14291f] border border-[#25d366]/40 text-[#4ade80] font-semibold text-xs sm:text-sm"
                       >
-                        WhatsApp Directo
+                        WhatsApp
                       </a>
-
-                      <a
-                        href={TIKTOK_OFICIAL_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-4 py-3.5 rounded-xl bg-[#16181f] hover:bg-[#1f222c] border border-[#323746] text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition"
-                      >
-                        TikTok Oficial
-                      </a>
-
-                      <a
-                        href={FACEBOOK_OFICIAL_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-4 py-3.5 rounded-xl bg-[#161c29] hover:bg-[#1d2536] border border-[#2e3c59] text-[#93c5fd] font-bold text-xs sm:text-sm flex items-center gap-2 transition"
-                      >
-                        Facebook Oficial
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const el = document.getElementById("seccion-custodia-boveda");
-                          el?.scrollIntoView({ behavior: "smooth" });
-                        }}
-                        className="px-4 py-3.5 rounded-xl bg-transparent hover:bg-[#181a20] border border-[#2a2e39] text-[#9ca3af] hover:text-[#e5b54f] font-semibold text-xs transition"
-                      >
-                        Deja tu Carta
-                      </button>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3 pt-3 max-w-xl">
-                      <div className="bg-[#13151a]/90 border border-[#252934] rounded-xl p-3.5">
-                        <span className="text-xl sm:text-2xl font-black text-[#e5b54f] block">
+                    <div className="grid grid-cols-3 gap-3 pt-2 max-w-lg tabular-nums">
+                      <div className="bg-[#14161b] border border-[#23262f] rounded-md p-3">
+                        <span className="text-lg sm:text-xl font-extrabold text-[#e5b54f] block">
                           2 Sedes
                         </span>
                         <span className="text-[11px] text-[#9ca3af]">
-                          Miraflores &amp; Lince
+                          Miraflores y Lince
                         </span>
                       </div>
-                      <div className="bg-[#13151a]/90 border border-[#252934] rounded-xl p-3.5">
-                        <span className="text-xl sm:text-2xl font-black text-[#4ade80] block">
+                      <div className="bg-[#14161b] border border-[#23262f] rounded-md p-3">
+                        <span className="text-lg sm:text-xl font-extrabold text-white block">
                           {cartas.length}+
                         </span>
                         <span className="text-[11px] text-[#9ca3af]">
-                          Singles en Vitrina
+                          Singles
                         </span>
                       </div>
-                      <div className="bg-[#13151a]/90 border border-[#252934] rounded-xl p-3.5">
-                        <span className="text-xl sm:text-2xl font-black text-white block">
-                          4+ Días
+                      <div className="bg-[#14161b] border border-[#23262f] rounded-md p-3">
+                        <span className="text-lg sm:text-xl font-extrabold text-white block">
+                          QR Vivo
                         </span>
                         <span className="text-[11px] text-[#9ca3af]">
-                          Torneos por Semana
+                          Custodia
                         </span>
                       </div>
                     </div>
@@ -3994,20 +4034,18 @@ export default function IntiTechApp() {
 
                   <div className="lg:col-span-5">
                     {videoDestacadoHero && (
-                      <div className="bg-[#14161c] border border-[#d4a23c]/40 rounded-2xl p-4 sm:p-5 shadow-[0_20px_50px_rgba(0,0,0,0.65)] space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-1 rounded-md bg-[#282112] border border-[#d4a23c]/50 text-[10px] font-black uppercase tracking-wider text-[#f3d078]">
-                            Destacado en TikTok
+                      <div className="bg-[#14161b] border border-[#262932] rounded-lg p-4 space-y-2.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-bold text-[#e5b54f]">
+                            TikTok Destacado
                           </span>
-                          <span className="text-[11px] font-semibold text-[#9ca3af]">
+                          <span className="text-[#9ca3af]">
                             {videoDestacadoHero.fechaEvento}
                           </span>
                         </div>
-
-                        <h2 className="text-base sm:text-lg font-extrabold text-white">
+                        <h2 className="text-sm font-bold text-white">
                           {videoDestacadoHero.titulo}
                         </h2>
-
                         {videoDestacadoHero.tiktokUrl && (
                           <ReproductorTikTok url={videoDestacadoHero.tiktokUrl} />
                         )}
@@ -4017,463 +4055,153 @@ export default function IntiTechApp() {
                 </div>
               </section>
 
-              <div className="bg-[#14161c] border-b border-[#23262f] py-3 px-4 overflow-x-auto">
-                <div className="max-w-7xl mx-auto flex items-center justify-between gap-6 text-[11px] font-extrabold uppercase tracking-widest text-[#9ca3af] whitespace-nowrap">
-                  <span className="text-[#e5b54f]">RIFTBOUND SKIRMISH</span>
-                  <span>•</span>
-                  <span className="text-white">COMMANDER NIGHT MTG</span>
-                  <span>•</span>
-                  <span className="text-[#4ade80]">LIGA PLAY! POKÉMON TCG</span>
-                  <span>•</span>
-                  <span className="text-[#e5b54f]">MAZOS PRECONS LISTOS</span>
-                  <span>•</span>
-                  <span className="text-white">INTERCAMBIOS &amp; SINGLES</span>
-                </div>
-              </div>
-
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-14">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 py-9 space-y-10">
                 {errorDb && (
-                  <div className="p-3.5 rounded-xl bg-red-950/70 border border-red-500/40 text-red-200 text-xs">
+                  <div className="p-3 rounded-md bg-red-950/70 border border-red-500/40 text-red-200 text-xs">
                     {errorDb}
                   </div>
                 )}
 
-                <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start bg-[#13161e] border border-[#262e40] rounded-2xl p-6">
-                  <div className="lg:col-span-6 space-y-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#182236] border border-[#3b82f6]/40 text-[10px] font-extrabold uppercase tracking-widest text-[#93c5fd]">
-                      Cartelera Oficial • Facebook
-                    </div>
-
-                    <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">
-                      {publicacionFacebookActiva
-                        ? publicacionFacebookActiva.titulo
-                        : "COMUNICADOS, FLYERS Y EVENTOS EN FACEBOOK"}
-                    </h2>
-
-                    <p className="text-xs sm:text-sm text-[#b4bcc8] leading-relaxed">
-                      {publicacionFacebookActiva
-                        ? publicacionFacebookActiva.descripcion
-                        : "Revisa nuestros anuncios oficiales, cronogramas de torneos, mesas abiertas y novedades recién publicadas en nuestra página de Facebook."}
-                    </p>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                      <div className="bg-[#0e1015] border border-[#232836] rounded-xl p-3.5 space-y-1">
-                        <span className="text-[10px] font-bold uppercase text-[#e5b54f]">
-                          Sede Miraflores
-                        </span>
-                        <p className="text-xs font-bold text-white">
-                          {CONFIG_SEDES.Miraflores.direccion}
-                        </p>
-                        <p className="text-[11px] text-[#9ca3af]">
-                          {CONFIG_SEDES.Miraflores.horario}
-                        </p>
-                      </div>
-                      <div className="bg-[#0e1015] border border-[#232836] rounded-xl p-3.5 space-y-1">
-                        <span className="text-[10px] font-bold uppercase text-[#4ade80]">
-                          Sede Lince
-                        </span>
-                        <p className="text-xs font-bold text-white">
-                          {CONFIG_SEDES.Lince.direccion}
-                        </p>
-                        <p className="text-[11px] text-[#9ca3af]">
-                          {CONFIG_SEDES.Lince.horario}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <a
-                        href={FACEBOOK_OFICIAL_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#3b82f6] text-white font-extrabold text-xs transition"
-                      >
-                        Ir a la Página de Facebook
-                      </a>
-                      <a
-                        href={WHATSAPP_GENERAL_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-4 py-2.5 rounded-xl bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/50 text-[#4ade80] font-extrabold text-xs transition"
-                      >
-                        Escribir por WhatsApp
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => setVistaPublica("torneos")}
-                        className="px-4 py-2.5 rounded-xl bg-[#1a1d26] border border-[#2e3446] hover:border-[#d4a23c]/50 text-xs font-bold text-[#e5b54f] transition"
-                      >
-                        Ver Todos los Torneos
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-6">
-                    <ReproductorFacebook entrada={facebookEmbedParaInicio} />
-                  </div>
-                </section>
-
-                <section className="space-y-6">
-                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                    <div>
-                      <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#e5b54f]">
-                        @intitechcoleccionables
-                      </span>
-                      <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
-                        TORNEOS, CLIPS &amp; NOTICIAS DE LA COMUNIDAD
-                      </h2>
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {["todos", "Riftbound", "Magic", "Pokémon"].map((tag) => (
-                        <button
-                          key={tag}
-                          type="button"
-                          onClick={() => setFiltroJuegoArena(tag)}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold capitalize border transition ${
-                            filtroJuegoArena === tag
-                              ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
-                              : "bg-[#14161c] border-[#262932] text-[#9ca3af] hover:text-white"
-                          }`}
-                        >
-                          {tag === "todos" ? "Todos los Eventos" : tag}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-                    {torneosFiltradosArena.map((item) => (
-                      <article
-                        key={item.id}
-                        className="bg-[#14161c] border border-[#262a36] hover:border-[#d4a23c]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-lg transition"
-                      >
-                        <div className="space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#242015] border border-[#d4a23c]/40 text-[10px] font-extrabold uppercase tracking-wider text-[#e5b54f]">
-                              {item.juego}
-                            </span>
-                            <span className="text-[11px] font-bold text-[#4ade80]">
-                              Sede: {item.sede}
-                            </span>
-                          </div>
-
-                          <h3 className="text-lg font-extrabold text-white leading-snug">
-                            {item.titulo}
-                          </h3>
-
-                          <p className="text-xs font-semibold text-[#d4a23c]">
-                            {item.fechaEvento}
-                          </p>
-
-                          <p className="text-xs text-[#9ca3af] leading-relaxed">
-                            {item.descripcion}
-                          </p>
-                        </div>
-
-                        {item.tiktokUrl ? (
-                          <ReproductorTikTok url={item.tiktokUrl} />
-                        ) : item.facebookEmbed ? (
-                          <ReproductorFacebook entrada={item.facebookEmbed} />
-                        ) : (
-                          <div className="rounded-xl bg-[#0e1014] border border-[#23262f] p-4 flex items-center justify-between gap-3">
-                            <span className="text-[11px] text-[#9ca3af]">
-                              Inscripciones abiertas en mostrador
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setVistaPublica("sedes")}
-                              className="px-3 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] text-[11px] font-bold shrink-0"
-                            >
-                              Ver Sede
-                            </button>
-                          </div>
-                        )}
-                      </article>
-                    ))}
-                  </div>
-                </section>
-
-                <section
-                  id="seccion-catalogo-inicio"
-                  className="bg-[#14161c] border border-[#262a36] rounded-2xl p-6 space-y-5"
-                >
+                <section className="bg-[#14161b] border border-[#262932] rounded-lg p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#e5b54f]">
-                        Vitrina en Tiempo Real
-                      </span>
-                      <h2 className="text-xl sm:text-2xl font-black text-white mt-0.5">
-                        BUSCADOR DE CARTAS Y STOCK EN SEDES
+                      <h2 className="text-lg font-extrabold text-white">
+                        Buscador de Cartas
                       </h2>
+                      <p className="text-xs text-[#9ca3af]">
+                        Stock actual en Miraflores y Lince
+                      </p>
                     </div>
-
                     <button
                       type="button"
-                      onClick={() => setVistaPublica("tienda")}
-                      className="text-xs font-bold text-[#e5b54f] hover:underline self-start sm:self-auto"
+                      onClick={() => irVista("tienda")}
+                      className="text-xs font-bold text-[#e5b54f] hover:underline"
                     >
-                      Ver catálogo completo ({cartas.length})
+                      Catálogo completo ({cartas.length})
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
                     <input
                       type="text"
-                      placeholder="Buscar carta o expansión (ej. Sol Ring, Cyclonic Rift, Charizard)..."
+                      placeholder="Buscar carta o expansión..."
                       value={busqueda}
                       onChange={(e) => setBusqueda(e.target.value)}
-                      className="md:col-span-6 bg-[#0e1014] border border-[#2c303c] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#6b7280] focus:outline-none focus:border-[#d4a23c]"
+                      className="md:col-span-6 bg-[#0e1014] border border-[#2a2e38] rounded-md px-3.5 py-2 text-xs text-white"
                     />
                     <select
                       value={juegoFiltro}
                       onChange={(e) => setJuegoFiltro(e.target.value)}
-                      className="md:col-span-3 bg-[#0e1014] border border-[#2c303c] rounded-xl px-3.5 py-2.5 text-xs text-white"
+                      className="md:col-span-3 bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-xs text-white"
                     >
-                      <option value="todos">Juego: Todos</option>
-                      <option value="Magic">Magic: The Gathering</option>
+                      <option value="todos">Todos los juegos</option>
+                      <option value="Magic">Magic</option>
                       <option value="Pokémon">Pokémon</option>
                     </select>
                     <select
                       value={sedeFiltroPublico}
                       onChange={(e) => setSedeFiltroPublico(e.target.value)}
-                      className="md:col-span-3 bg-[#0e1014] border border-[#2c303c] rounded-xl px-3.5 py-2.5 text-xs text-white"
+                      className="md:col-span-3 bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-xs text-white"
                     >
-                      <option value="todas">Sede: Miraflores y Lince</option>
-                      <option value="Miraflores">Solo Miraflores</option>
-                      <option value="Lince">Solo Lince</option>
+                      <option value="todas">Ambas sedes</option>
+                      <option value="Miraflores">Miraflores</option>
+                      <option value="Lince">Lince</option>
                     </select>
                   </div>
 
-                  {cargandoDb ? (
-                    <div className="text-center py-8 text-xs text-[#9ca3af]">
-                      Cargando cartas disponibles...
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
-                      {cartasFiltradas.slice(0, 9).map((c) => (
-                        <div
-                          key={c.id}
-                          onClick={() => setCartaDetalleModal(c)}
-                          className="bg-[#0e1014] border border-[#242834] hover:border-[#d4a23c]/70 rounded-xl p-3.5 flex items-center gap-3.5 cursor-pointer transition group"
-                        >
-                          <ImagenCartaOficial carta={c} compacta />
-
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#e5b54f] block truncate">
-                              {c.juego} • {c.condicion}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    {cartasFiltradas.slice(0, 6).map((c) => (
+                      <div
+                        key={c.id}
+                        onClick={() => setCartaDetalleModal(c)}
+                        className="bg-[#0e1014] border border-[#23262f] hover:border-[#d4a23c]/60 rounded-md p-3 flex items-center gap-3 cursor-pointer transition"
+                      >
+                        <ImagenCartaOficial carta={c} compacta />
+                        <div className="min-w-0 flex-1 space-y-0.5 tabular-nums">
+                          <span className="text-[10px] font-bold uppercase text-[#d4a23c] block">
+                            {c.juego} • {c.condicion}
+                          </span>
+                          <h3 className="text-sm font-bold text-white truncate">
+                            {c.nombre}
+                          </h3>
+                          <p className="text-[11px] text-[#9ca3af] truncate">
+                            {c.expansion}
+                          </p>
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-sm font-extrabold text-[#e5b54f]">
+                              S/. {c.precio.toFixed(2)}
                             </span>
-                            <h3 className="text-sm font-bold text-white truncate group-hover:text-[#f3d078]">
-                              {c.nombre}
-                            </h3>
-                            <p className="text-[11px] text-[#9ca3af] truncate">
-                              {c.expansion}
-                            </p>
-                            <div className="flex items-center gap-1.5 pt-1 text-[10px] flex-wrap">
-                              <span
-                                className={`px-2 py-0.5 rounded font-semibold ${
-                                  c.miraflores > 0
-                                    ? "bg-[#163024] text-[#4ade80]"
-                                    : "bg-[#1a1c22] text-[#6b7280]"
-                                }`}
-                              >
-                                Mir: {c.miraflores}
-                              </span>
-                              <span
-                                className={`px-2 py-0.5 rounded font-semibold ${
-                                  c.lince > 0
-                                    ? "bg-[#163024] text-[#4ade80]"
-                                    : "bg-[#1a1c22] text-[#6b7280]"
-                                }`}
-                              >
-                                Lin: {c.lince}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between pt-1">
-                              <span className="text-sm font-black text-[#e5b54f]">
-                                S/. {c.precio.toFixed(2)}
-                              </span>
-                              <span className="text-[10px] text-[#4ade80] font-semibold">
-                                Reservar
-                              </span>
-                            </div>
+                            <span className="text-[10px] text-[#9ca3af]">
+                              M:{c.miraflores} / L:{c.lince}
+                            </span>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </div>
+                    ))}
+                  </div>
                 </section>
 
-                <section
-                  id="seccion-custodia-boveda"
-                  className="bg-gradient-to-r from-[#14161c] via-[#181713] to-[#14161c] border border-[#2e2b20] rounded-2xl p-6 space-y-4"
-                >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#d4a23c]">
-                        Servicio en Sede y Entre Sedes • Miraflores &amp; Lince
-                      </span>
-                      <h2 className="text-lg sm:text-xl font-extrabold text-white">
-                        Deja tu Carta &amp; Rastreo con Ticket QR
+                <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  <div className="lg:col-span-7 space-y-4">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <h2 className="text-lg font-extrabold text-white">
+                        Torneos y Clips
                       </h2>
-                      <p className="text-xs text-[#9ca3af]">
-                        Registra una entrega en la misma sede o traslado entre sedes y obtén tu
-                        código QR al instante.
-                      </p>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {["todos", "Riftbound", "Magic", "Pokémon"].map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => setFiltroJuegoArena(tag)}
+                            className={`px-3 py-1 rounded-md text-xs font-semibold border ${
+                              filtroJuegoArena === tag
+                                ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
+                                : "bg-[#14161b] border-[#262932] text-[#9ca3af]"
+                            }`}
+                          >
+                            {tag === "todos" ? "Todos" : tag}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => setTabModuloPublico("consultar")}
-                        className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
-                          tabModuloPublico === "consultar"
-                            ? "bg-[#d4a23c] text-[#121316]"
-                            : "bg-[#0e1014] text-[#9ca3af] border border-[#2a2e39]"
-                        }`}
-                      >
-                        Rastrear Ticket
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setErrorCustodia("");
-                          setCodigoGeneradoPaso1("");
-                          setIdCustodiaPaso1(null);
-                          setTabModuloPublico("preregistro");
-                        }}
-                        className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
-                          tabModuloPublico === "preregistro"
-                            ? "bg-[#d4a23c] text-[#121316]"
-                            : "bg-[#0e1014] text-[#9ca3af] border border-[#2a2e39]"
-                        }`}
-                      >
-                        Deja tu Carta
-                      </button>
-                      {usuarioCliente && (
-                        <button
-                          type="button"
-                          onClick={() => abrirMiCuenta("custodias")}
-                          className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#162920] border border-[#4ade80]/40 text-[#4ade80] transition hover:bg-[#1e3a2d]"
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                      {torneosFiltradosArena.slice(0, 4).map((item) => (
+                        <article
+                          key={item.id}
+                          className="bg-[#14161b] border border-[#262932] rounded-lg p-4 space-y-2.5"
                         >
-                          Mi Cuenta ({historialCliente.length})
-                        </button>
-                      )}
+                          <div className="flex items-center justify-between text-[10px] font-bold text-[#d4a23c]">
+                            <span>{item.juego}</span>
+                            <span>{item.sede}</span>
+                          </div>
+                          <h3 className="text-sm font-bold text-white">
+                            {item.titulo}
+                          </h3>
+                          <p className="text-[11px] text-[#9ca3af]">
+                            {item.fechaEvento}
+                          </p>
+                          {item.tiktokUrl && (
+                            <ReproductorTikTok url={item.tiktokUrl} />
+                          )}
+                        </article>
+                      ))}
                     </div>
                   </div>
 
-                  {tabModuloPublico === "consultar" ? (
-                    <div className="space-y-4 pt-2 border-t border-[#26251e]">
-                      <div className="flex flex-col sm:flex-row gap-2.5 max-w-lg">
-                        <input
-                          type="text"
-                          placeholder="Ej. CUST-2001"
-                          value={codigoConsulta}
-                          onChange={(e) => setCodigoConsulta(e.target.value)}
-                          className="flex-1 bg-[#0e1014] border border-[#2e323c] rounded-xl px-4 py-2 text-xs font-mono uppercase text-white focus:outline-none focus:border-[#d4a23c]"
-                        />
-                        <span className="px-4 py-2 rounded-xl bg-[#252219] border border-[#d4a23c]/40 text-xs font-bold text-[#e5b54f] text-center">
-                          Consulta en Vivo
-                        </span>
-                      </div>
-
-                      {custodiaMatch && infoPaqueteSeguimiento ? (
-                        <div className="bg-[#0e1014] border border-[#262932] rounded-xl p-5 space-y-4">
-                          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-5">
-                            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                              <div className="bg-white p-2 rounded-lg shrink-0">
-                                <QRCodeSVG
-                                  value={`${origenAppUrl}/?pedido=${encodeURIComponent(
-                                    custodiaMatch.codigo
-                                  )}`}
-                                  size={124}
-                                  bgColor="#ffffff"
-                                  fgColor="#000000"
-                                />
-                              </div>
-
-                              <div className="space-y-1 text-center sm:text-left">
-                                <span className="text-xs font-mono font-bold text-[#e5b54f]">
-                                  #{custodiaMatch.codigo}
-                                </span>
-                                <h3 className="text-base font-bold text-white">
-                                  {infoPaqueteSeguimiento.textoLimpio}
-                                </h3>
-                                <p className="text-xs text-[#9ca3af]">
-                                  Sede Origen:{" "}
-                                  <strong className="text-white">{custodiaMatch.origen}</strong> →
-                                  Sede Destino:{" "}
-                                  <strong className="text-white">{custodiaMatch.destino}</strong>
-                                </p>
-                                <p className="text-xs text-[#9ca3af]">
-                                  Recoge: {custodiaMatch.comprador}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const link = `${origenAppUrl}/?pedido=${encodeURIComponent(
-                                      custodiaMatch.codigo
-                                    )}`;
-                                    navigator.clipboard?.writeText(link);
-                                  }}
-                                  className="mt-1 inline-block px-3 py-1 rounded bg-[#252219] border border-[#d4a23c]/40 text-[11px] font-bold text-[#e5b54f]"
-                                >
-                                  Copiar enlace del Ticket QR
-                                </button>
-                              </div>
-                            </div>
-
-                            <span
-                              className={`px-3 py-1 rounded text-[11px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
-                                custodiaMatch.estado
-                              )}`}
-                            >
-                              {custodiaMatch.estado}
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
-                            {ESTADOS_CUSTODIA.map((paso, idx) => {
-                              const completado = idx <= indiceEstadoActual;
-                              return (
-                                <div
-                                  key={paso}
-                                  className={`p-2 rounded-lg border text-center text-[10px] font-semibold ${
-                                    completado
-                                      ? "bg-[#252219] border-[#d4a23c]/60 text-[#f3d078]"
-                                      : "bg-[#14161c] border-[#23262f] text-[#6b7280]"
-                                  }`}
-                                >
-                                  {paso}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-[#6b7280]">
-                          Ingresa un código CUST-XXXX válido para visualizar el ticket QR y el
-                          estado de entrega.
-                        </p>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      {renderFormularioCustodiaDosPasos("bg-[#0e1014]", false)}
-                      {ultimoCodigoCustodia && (
-                        <p className="text-[#4ade80] text-xs pt-1">
-                          Ticket registrado: <strong>{ultimoCodigoCustodia}</strong>
-                        </p>
-                      )}
-                    </div>
-                  )}
+                  <div className="lg:col-span-5 bg-[#14161b] border border-[#262932] rounded-lg p-4 space-y-3">
+                    <h2 className="text-sm font-extrabold text-white">
+                      Cartelera Facebook
+                    </h2>
+                    <ReproductorFacebook entrada={facebookEmbedParaInicio} />
+                  </div>
                 </section>
               </div>
             </main>
           ) : (
             <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 space-y-6">
               {errorDb && (
-                <div className="p-3.5 rounded-lg bg-red-950/70 border border-red-500/40 text-red-200 text-xs">
+                <div className="p-3 rounded-md bg-red-950/70 border border-red-500/40 text-red-200 text-xs">
                   {errorDb}
                 </div>
               )}
@@ -4481,97 +4209,86 @@ export default function IntiTechApp() {
               {vistaPublica === "mi_cuenta" && (
                 <section className="space-y-5">
                   {!usuarioCliente ? (
-                    <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 space-y-4">
-                      <div>
-                        <h1 className="text-xl font-extrabold text-white">
-                          Mi Cuenta — Inti Tech Coleccionables
-                        </h1>
-                        <p className="text-xs text-[#9ca3af]">
-                          Inicia sesión con Google o tu correo para ver tu resumen, custodias y
-                          preferencias.
-                        </p>
-                      </div>
-                      {renderAccesoClienteBox("bg-[#121316]")}
+                    <div className="bg-[#14161b] border border-[#262932] rounded-lg p-6 space-y-4">
+                      <h1 className="text-lg font-extrabold text-white">
+                        Mi Cuenta
+                      </h1>
+                      {renderAccesoClienteBox("bg-[#0e1014]")}
                     </div>
                   ) : (
                     <>
-                      {/* CABECERA MI CUENTA */}
-                      <div className="bg-gradient-to-r from-[#161920] via-[#1a1813] to-[#161920] border border-[#2f2c22] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-full bg-[#252219] border border-[#d4a23c]/60 flex items-center justify-center text-[#e5b54f] font-black text-base shrink-0">
-                            {(clienteNombrePerfil.trim() || usuarioCliente.email || "IT")
-                              .slice(0, 2)
-                              .toUpperCase()}
+                      <div className="bg-[#14161b] border border-[#262932] rounded-lg p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h1 className="text-lg font-extrabold text-white">
+                              {clienteNombrePerfil.trim() ||
+                                usuarioCliente.email}
+                            </h1>
+                            <span className="px-2 py-0.5 rounded bg-[#0e1014] border border-[#2a2e38] font-mono text-[10px] text-[#e5b54f]">
+                              {codigoIdCliente}
+                            </span>
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h1 className="text-lg sm:text-xl font-black text-white">
-                                {clienteNombrePerfil.trim() || usuarioCliente.email}
-                              </h1>
-                              <span className="px-2 py-0.5 rounded bg-[#121316] border border-[#d4a23c]/40 font-mono text-[10px] font-bold text-[#e5b54f]">
-                                {codigoIdCliente}
-                              </span>
-                            </div>
-                            <p className="text-xs text-[#9ca3af]">
-                              {usuarioCliente.email} • Acceso vía{" "}
-                              <strong className="text-[#d1d5db]">
-                                {modoAccesoCliente === "google" ? "Google" : "Correo"}
-                              </strong>{" "}
-                              • Sede preferida:{" "}
-                              <strong className="text-[#4ade80]">
-                                {clienteSedePreferida}
-                              </strong>
-                            </p>
-                          </div>
+                          <p className="text-xs text-[#9ca3af]">
+                            {usuarioCliente.email} • Sede:{" "}
+                            <strong className="text-[#4ade80]">
+                              {clienteSedePreferida}
+                            </strong>
+                          </p>
                         </div>
-
-                        <div className="flex items-center gap-2 flex-wrap">
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => {
-                              setErrorCustodia("");
                               setCodigoGeneradoPaso1("");
                               setIdCustodiaPaso1(null);
                               setOrigenCustodia(clienteSedePreferida);
                               setVistaPublica("custodia_stock");
                               setTabModuloPublico("preregistro");
+                              sincronizarUrl(
+                                "custodia_stock",
+                                tabMiCuenta,
+                                tabGestion,
+                                "preregistro"
+                              );
                             }}
-                            className="px-4 py-2 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
+                            className="px-4 py-2 rounded-md bg-[#d4a23c] text-[#121316] font-bold text-xs"
                           >
-                            + Dejar nueva carta
+                            + Dejar carta
                           </button>
                           <button
                             type="button"
                             onClick={cerrarSesionCliente}
-                            className="px-3.5 py-2 rounded-xl bg-[#121316] border border-[#2e323c] text-[#9ca3af] hover:text-white text-xs font-semibold transition"
+                            className="px-3 py-2 rounded-md bg-[#0e1014] border border-[#2a2e38] text-[#9ca3af] text-xs"
                           >
                             Cerrar sesión
                           </button>
                         </div>
                       </div>
 
-                      {/* PESTAÑAS MI CUENTA */}
-                      <div className="flex items-center gap-2 flex-wrap border-b border-[#262932] pb-3">
+                      <div className="flex items-center gap-1.5 flex-wrap border-b border-[#23262f] pb-3">
                         {(
                           [
                             { id: "resumen", label: "Resumen" },
                             {
                               id: "custodias",
-                              label: `Mis Custodias (${historialCliente.length})`,
+                              label: `Custodias (${historialCliente.length})`,
                             },
-                            { id: "compras", label: "Compras y Reservas" },
-                            { id: "perfil", label: "Datos de Perfil" },
+                            { id: "compras", label: "Reservas" },
+                            { id: "perfil", label: "Perfil" },
                             { id: "seguridad", label: "Seguridad" },
                           ] as { id: TabMiCuenta; label: string }[]
                         ).map((tab) => (
                           <button
                             key={tab.id}
                             type="button"
-                            onClick={() => setTabMiCuenta(tab.id)}
-                            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                            onClick={() => {
+                              setTabMiCuenta(tab.id);
+                              sincronizarUrl("mi_cuenta", tab.id);
+                            }}
+                            className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
                               tabMiCuenta === tab.id
                                 ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
-                                : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
+                                : "text-[#9ca3af] hover:text-white"
                             }`}
                           >
                             {tab.label}
@@ -4579,269 +4296,130 @@ export default function IntiTechApp() {
                         ))}
                       </div>
 
-                      {/* TAB 1: RESUMEN */}
                       {tabMiCuenta === "resumen" && (
-                        <div className="space-y-5">
-                          {custodiasListasCliente.length > 0 && (
-                            <div className="bg-[#162920] border border-[#4ade80]/50 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                              <div className="space-y-1">
-                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4ade80] block">
-                                  Listo para recoger en sede
-                                </span>
-                                <h2 className="text-sm sm:text-base font-bold text-white">
-                                  Tienes {custodiasListasCliente.length} envío(s) listo(s) para
-                                  recoger
-                                </h2>
-                                <p className="text-xs text-[#d1d5db]">
-                                  Último código:{" "}
-                                  <strong className="font-mono text-[#e5b54f]">
-                                    #{custodiasListasCliente[0].codigo}
-                                  </strong>{" "}
-                                  en sede{" "}
-                                  <strong>{custodiasListasCliente[0].destino}</strong> (
-                                  {CONFIG_SEDES[custodiasListasCliente[0].destino].direccion})
-                                </p>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => setQrCustodiaModal(custodiasListasCliente[0])}
-                                className="px-4 py-2.5 rounded-xl bg-[#4ade80] hover:brightness-110 text-[#0c1a12] font-extrabold text-xs shrink-0"
-                              >
-                                Ver Ticket QR
-                              </button>
-                            </div>
-                          )}
-
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-4">
-                              <span className="text-xs text-[#9ca3af] block">
-                                Custodias activas
-                              </span>
-                              <span className="text-3xl font-black text-[#e5b54f] mt-1 block">
-                                {custodiasActivasCliente.length}
-                              </span>
-                            </div>
-                            <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-4">
-                              <span className="text-xs text-[#9ca3af] block">
-                                Listas para recoger
-                              </span>
-                              <span className="text-3xl font-black text-[#4ade80] mt-1 block">
-                                {custodiasListasCliente.length}
-                              </span>
-                            </div>
-                            <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-4">
-                              <span className="text-xs text-[#9ca3af] block">
-                                Total histórico de envíos
-                              </span>
-                              <span className="text-3xl font-black text-white mt-1 block">
-                                {historialCliente.length}
-                              </span>
-                            </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
+                          <div className="bg-[#14161b] border border-[#262932] rounded-lg p-4">
+                            <span className="text-xs text-[#9ca3af]">
+                              Activas
+                            </span>
+                            <span className="text-2xl font-extrabold text-[#e5b54f] block mt-1">
+                              {custodiasActivasCliente.length}
+                            </span>
                           </div>
-
-                          <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-5 space-y-3">
-                            <h3 className="text-sm font-bold text-white">Accesos rápidos</h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setErrorCustodia("");
-                                  setCodigoGeneradoPaso1("");
-                                  setIdCustodiaPaso1(null);
-                                  setOrigenCustodia(clienteSedePreferida);
-                                  setVistaPublica("custodia_stock");
-                                  setTabModuloPublico("preregistro");
-                                }}
-                                className="p-4 rounded-xl bg-[#121316] border border-[#2e323c] hover:border-[#d4a23c]/60 text-left space-y-1 transition"
-                              >
-                                <span className="text-xs font-extrabold text-[#e5b54f] block">
-                                  Registrar nueva carta / paquete
-                                </span>
-                                <span className="text-[11px] text-[#9ca3af] block">
-                                  Genera tu código CUST-XXXX y QR en 2 pasos.
-                                </span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setVistaPublica("tienda")}
-                                className="p-4 rounded-xl bg-[#121316] border border-[#2e323c] hover:border-[#d4a23c]/60 text-left space-y-1 transition"
-                              >
-                                <span className="text-xs font-extrabold text-white block">
-                                  Ir al catálogo de singles
-                                </span>
-                                <span className="text-[11px] text-[#9ca3af] block">
-                                  Revisa stock en Miraflores y Lince.
-                                </span>
-                              </button>
-                              <a
-                                href={construirUrlWhatsapp(
-                                  CONFIG_SEDES[clienteSedePreferida].whatsapp,
-                                  `Hola Inti Tech ${clienteSedePreferida}, soy ${
-                                    clienteNombrePerfil.trim() || usuarioCliente.email
-                                  } (${codigoIdCliente}). Quisiera hacer una consulta.`
-                                )}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="p-4 rounded-xl bg-[#163826] border border-[#25d366]/40 hover:bg-[#1e4d34] text-left space-y-1 transition"
-                              >
-                                <span className="text-xs font-extrabold text-[#4ade80] block">
-                                  Consultar por WhatsApp
-                                </span>
-                                <span className="text-[11px] text-[#d1d5db] block">
-                                  Atención directa de sede {clienteSedePreferida}.
-                                </span>
-                              </a>
-                            </div>
+                          <div className="bg-[#14161b] border border-[#262932] rounded-lg p-4">
+                            <span className="text-xs text-[#9ca3af]">
+                              Listas para recoger
+                            </span>
+                            <span className="text-2xl font-extrabold text-[#4ade80] block mt-1">
+                              {custodiasListasCliente.length}
+                            </span>
+                          </div>
+                          <div className="bg-[#14161b] border border-[#262932] rounded-lg p-4">
+                            <span className="text-xs text-[#9ca3af]">
+                              Total envíos
+                            </span>
+                            <span className="text-2xl font-extrabold text-white block mt-1">
+                              {historialCliente.length}
+                            </span>
                           </div>
                         </div>
                       )}
 
-                      {/* TAB 2: MIS CUSTODIAS */}
                       {tabMiCuenta === "custodias" && (
-                        <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-5 space-y-4">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                              <h2 className="text-base font-bold text-white">
-                                Historial de Custodias
-                              </h2>
-                              <p className="text-xs text-[#9ca3af]">
-                                Todos los paquetes registrados con tu cuenta {usuarioCliente.email}.
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              {(
-                                [
-                                  { id: "todas", label: `Todas (${historialCliente.length})` },
-                                  {
-                                    id: "activas",
-                                    label: `Activas (${custodiasActivasCliente.length})`,
-                                  },
-                                  {
-                                    id: "listas",
-                                    label: `Listas (${custodiasListasCliente.length})`,
-                                  },
-                                  {
-                                    id: "entregadas",
-                                    label: `Entregadas (${custodiasEntregadasCliente.length})`,
-                                  },
-                                ] as const
-                              ).map((f) => (
-                                <button
-                                  key={f.id}
-                                  type="button"
-                                  onClick={() => setFiltroCustodiasCliente(f.id)}
-                                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${
-                                    filtroCustodiasCliente === f.id
-                                      ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
-                                      : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
-                                  }`}
-                                >
-                                  {f.label}
-                                </button>
-                              ))}
-                            </div>
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {(
+                              [
+                                {
+                                  id: "todas",
+                                  label: `Todas (${historialCliente.length})`,
+                                },
+                                {
+                                  id: "activas",
+                                  label: `Activas (${custodiasActivasCliente.length})`,
+                                },
+                                {
+                                  id: "listas",
+                                  label: `Listas (${custodiasListasCliente.length})`,
+                                },
+                                {
+                                  id: "entregadas",
+                                  label: `Entregadas (${custodiasEntregadasCliente.length})`,
+                                },
+                              ] as const
+                            ).map((f) => (
+                              <button
+                                key={f.id}
+                                type="button"
+                                onClick={() => setFiltroCustodiasCliente(f.id)}
+                                className={`px-3 py-1 rounded-md text-xs font-semibold border ${
+                                  filtroCustodiasCliente === f.id
+                                    ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
+                                    : "bg-[#14161b] border-[#262932] text-[#9ca3af]"
+                                }`}
+                              >
+                                {f.label}
+                              </button>
+                            ))}
                           </div>
 
                           {historialClienteFiltrado.length === 0 ? (
-                            <div className="bg-[#121316] border border-[#262932] rounded-xl p-8 text-center space-y-3">
-                              <p className="text-xs text-[#9ca3af]">
-                                No hay custodias en este filtro todavía.
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOrigenCustodia(clienteSedePreferida);
-                                  setVistaPublica("custodia_stock");
-                                  setTabModuloPublico("preregistro");
-                                }}
-                                className="px-4 py-2 rounded-lg bg-[#d4a23c] text-[#121316] font-extrabold text-xs"
-                              >
-                                Registrar mi primera custodia
-                              </button>
+                            <div className="bg-[#14161b] border border-[#262932] rounded-lg p-8 text-center text-xs text-[#9ca3af]">
+                              No hay custodias en este filtro.
                             </div>
                           ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               {historialClienteFiltrado.map((item) => {
-                                const det = analizarDetallePaquete(item.detalleCarta);
-                                const linkSeguimiento = `${origenAppUrl}/?pedido=${encodeURIComponent(
-                                  item.codigo
-                                )}`;
+                                const det = analizarDetallePaquete(
+                                  item.detalleCarta
+                                );
                                 return (
                                   <div
                                     key={item.id}
-                                    className="bg-[#121316] border border-[#262932] rounded-xl p-4 flex flex-col justify-between gap-3 text-xs"
+                                    className="bg-[#14161b] border border-[#262932] rounded-lg p-4 space-y-3 text-xs"
                                   >
-                                    <div className="flex items-start justify-between gap-3">
-                                      <div className="flex items-start gap-3 min-w-0">
-                                        {item.fotoUrl ? (
-                                          <img
-                                            src={item.fotoUrl}
-                                            alt={item.codigo}
-                                            onClick={() =>
-                                              setFotoModalUrl(item.fotoUrl || null)
-                                            }
-                                            className="w-12 h-14 object-cover rounded-lg border border-[#d4a23c]/50 cursor-pointer shrink-0"
-                                          />
-                                        ) : (
-                                          <div className="w-12 h-14 rounded-lg bg-[#181a1f] border border-[#2a2d35] flex items-center justify-center text-[9px] text-[#6b7280] shrink-0">
-                                            Sin foto
-                                          </div>
-                                        )}
-                                        <div className="space-y-1 min-w-0">
-                                          <span className="font-mono font-bold text-[#e5b54f] block">
-                                            #{item.codigo}
-                                          </span>
-                                          <p className="font-bold text-white truncate">
-                                            {det.textoLimpio}
-                                          </p>
-                                          <p className="text-[11px] text-[#9ca3af]">
-                                            {item.origen} → {item.destino}
-                                          </p>
-                                          <p className="text-[10px] text-[#6b7280]">
-                                            Recoge: {item.comprador} •{" "}
-                                            {new Date(item.fechaRegistro).toLocaleDateString(
-                                              "es-PE"
-                                            )}
-                                          </p>
-                                        </div>
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div>
+                                        <span className="font-mono font-bold text-[#e5b54f]">
+                                          #{item.codigo}
+                                        </span>
+                                        <h3 className="font-bold text-white">
+                                          {det.textoLimpio}
+                                        </h3>
+                                        <p className="text-[#9ca3af]">
+                                          {item.origen} → {item.destino}
+                                        </p>
                                       </div>
                                       <span
-                                        className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
+                                        className={`px-2 py-0.5 rounded text-[10px] font-bold border ${badgeEstadoTabla(
                                           item.estado
                                         )}`}
                                       >
                                         {item.estado}
                                       </span>
                                     </div>
-
-                                    <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#23262f]">
+                                    <div className="flex gap-2">
                                       <button
                                         type="button"
                                         onClick={() => setQrCustodiaModal(item)}
-                                        className="px-3 py-1.5 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-[11px]"
+                                        className="px-3 py-1.5 rounded-md bg-[#d4a23c] text-[#121316] font-bold text-[11px]"
                                       >
                                         Ver QR
                                       </button>
                                       <button
                                         type="button"
                                         onClick={() =>
-                                          navigator.clipboard?.writeText(linkSeguimiento)
+                                          copiarTexto(
+                                            `${origenAppUrl}/?pedido=${encodeURIComponent(
+                                              item.codigo
+                                            )}`,
+                                            "Enlace"
+                                          )
                                         }
-                                        className="px-3 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/40 text-[#e5b54f] font-bold text-[11px]"
+                                        className="px-3 py-1.5 rounded-md bg-[#0e1014] border border-[#2a2e38] text-[#e5b54f] text-[11px]"
                                       >
                                         Copiar enlace
                                       </button>
-                                      <a
-                                        href={construirUrlWhatsapp(
-                                          CONFIG_SEDES[item.destino].whatsapp,
-                                          `Hola Inti Tech ${item.destino}, consulto por mi custodia #${item.codigo} (${det.textoLimpio}) en estado "${item.estado}".`
-                                        )}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="px-3 py-1.5 rounded-lg bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-[11px]"
-                                      >
-                                        WhatsApp
-                                      </a>
                                     </div>
                                   </div>
                                 );
@@ -4851,205 +4429,124 @@ export default function IntiTechApp() {
                         </div>
                       )}
 
-                      {/* TAB 3: COMPRAS Y RESERVAS */}
                       {tabMiCuenta === "compras" && (
-                        <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 text-center space-y-3">
-                          <span className="inline-block px-3 py-1 rounded-full bg-[#252219] border border-[#d4a23c]/40 text-[10px] font-extrabold uppercase tracking-wider text-[#e5b54f]">
-                            Próximamente conectado a pedidos
-                          </span>
-                          <h2 className="text-base font-bold text-white">
-                            Aún no tienes compras o reservas registradas
+                        <div className="bg-[#14161b] border border-[#262932] rounded-lg p-6 text-center space-y-2 text-xs">
+                          <h2 className="font-bold text-white">
+                            Sin reservas registradas
                           </h2>
-                          <p className="text-xs text-[#9ca3af] max-w-md mx-auto">
-                            Por ahora las reservas de singles y productos se coordinan directo por
-                            WhatsApp desde el catálogo. Pronto aparecerán aquí con su estado.
+                          <p className="text-[#9ca3af]">
+                            Las reservas de cartas se coordinan por WhatsApp.
                           </p>
-                          <div className="flex justify-center gap-2.5 pt-2 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={() => setVistaPublica("tienda")}
-                              className="px-4 py-2 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs"
-                            >
-                              Explorar Catálogo
-                            </button>
-                            <a
-                              href={WHATSAPP_GENERAL_URL}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="px-4 py-2 rounded-xl bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-extrabold text-xs"
-                            >
-                              Consultar pedido por WhatsApp
-                            </a>
-                          </div>
                         </div>
                       )}
 
-                      {/* TAB 4: DATOS DE PERFIL */}
                       {tabMiCuenta === "perfil" && (
-                        <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 max-w-xl space-y-4">
-                          <div>
-                            <h2 className="text-base font-bold text-white">
-                              Datos de Perfil
-                            </h2>
-                            <p className="text-xs text-[#9ca3af]">
-                              Guarda tu sede preferida y WhatsApp para agilizar tus futuros envíos
-                              en Deja tu Carta.
+                        <form
+                          onSubmit={guardarPerfilCliente}
+                          className="bg-[#14161b] border border-[#262932] rounded-lg p-6 max-w-xl space-y-3 text-xs"
+                        >
+                          <input
+                            type="email"
+                            value={usuarioCliente.email || ""}
+                            disabled
+                            className="w-full bg-[#0e1014] border border-[#23262f] rounded-md px-3 py-2 text-[#9ca3af]"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Nombre completo"
+                            value={clienteNombrePerfil}
+                            onChange={(e) =>
+                              setClienteNombrePerfil(e.target.value)
+                            }
+                            className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="WhatsApp"
+                            value={clienteWhatsappPerfil}
+                            onChange={(e) =>
+                              setClienteWhatsappPerfil(e.target.value)
+                            }
+                            className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          />
+                          <select
+                            value={clienteSedePreferida}
+                            onChange={(e) =>
+                              setClienteSedePreferida(
+                                e.target.value as "Miraflores" | "Lince"
+                              )
+                            }
+                            className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                          >
+                            <option value="Miraflores">Miraflores</option>
+                            <option value="Lince">Lince</option>
+                          </select>
+                          {errorPerfilCliente && (
+                            <p className="text-red-400">{errorPerfilCliente}</p>
+                          )}
+                          {avisoPerfilCliente && (
+                            <p className="text-[#4ade80]">
+                              {avisoPerfilCliente}
                             </p>
-                          </div>
-
-                          <form onSubmit={guardarPerfilCliente} className="space-y-3 text-xs">
-                            <div>
-                              <label className="block text-[#9ca3af] mb-1">
-                                Correo electrónico (no editable)
-                              </label>
-                              <input
-                                type="email"
-                                value={usuarioCliente.email || ""}
-                                disabled
-                                className="w-full bg-[#121316]/60 border border-[#262932] rounded-xl px-3.5 py-2.5 text-[#9ca3af] cursor-not-allowed"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-[#9ca3af] mb-1">
-                                Nombre completo
-                              </label>
-                              <input
-                                type="text"
-                                placeholder="Tu nombre y apellido"
-                                value={clienteNombrePerfil}
-                                onChange={(e) => setClienteNombrePerfil(e.target.value)}
-                                className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-[#9ca3af] mb-1">
-                                Número de WhatsApp
-                              </label>
-                              <input
-                                type="text"
-                                placeholder="Ej. 989826899"
-                                value={clienteWhatsappPerfil}
-                                onChange={(e) => setClienteWhatsappPerfil(e.target.value)}
-                                className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-[#9ca3af] mb-1">
-                                Sede preferida
-                              </label>
-                              <select
-                                value={clienteSedePreferida}
-                                onChange={(e) =>
-                                  setClienteSedePreferida(
-                                    e.target.value as "Miraflores" | "Lince"
-                                  )
-                                }
-                                className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
-                              >
-                                <option value="Miraflores">
-                                  Sede Miraflores ({CONFIG_SEDES.Miraflores.direccion})
-                                </option>
-                                <option value="Lince">
-                                  Sede Lince ({CONFIG_SEDES.Lince.direccion})
-                                </option>
-                              </select>
-                            </div>
-
-                            {errorPerfilCliente && (
-                              <p className="text-red-400 text-xs">{errorPerfilCliente}</p>
-                            )}
-                            {avisoPerfilCliente && (
-                              <p className="text-[#4ade80] text-xs">{avisoPerfilCliente}</p>
-                            )}
-
-                            <button
-                              type="submit"
-                              disabled={guardandoPerfilCliente}
-                              className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold transition"
-                            >
-                              {guardandoPerfilCliente ? "Guardando..." : "Guardar Perfil"}
-                            </button>
-                          </form>
-                        </div>
+                          )}
+                          <button
+                            type="submit"
+                            disabled={guardandoPerfilCliente}
+                            className="px-4 py-2 rounded-md bg-[#d4a23c] text-[#121316] font-bold"
+                          >
+                            {guardandoPerfilCliente ? "Guardando..." : "Guardar"}
+                          </button>
+                        </form>
                       )}
 
-                      {/* TAB 5: SEGURIDAD */}
                       {tabMiCuenta === "seguridad" && (
-                        <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 max-w-xl space-y-4">
-                          <div>
-                            <h2 className="text-base font-bold text-white">Seguridad</h2>
-                            <p className="text-xs text-[#9ca3af]">
-                              Método de acceso actual:{" "}
-                              <strong className="text-white">
-                                {modoAccesoCliente === "google"
-                                  ? "Cuenta de Google"
-                                  : "Correo y contraseña"}
-                              </strong>
-                            </p>
-                          </div>
-
+                        <div className="bg-[#14161b] border border-[#262932] rounded-lg p-6 max-w-xl space-y-3 text-xs">
                           {modoAccesoCliente === "google" ? (
-                            <div className="bg-[#121316] border border-[#2c3852] rounded-xl p-4 text-xs text-[#d1d5db] leading-relaxed">
-                              Iniciaste sesión con <strong>Google</strong>; tu contraseña y
-                              verificación en 2 pasos se gestionan directamente desde tu cuenta de
-                              Google.
-                            </div>
+                            <p className="text-[#d1d5db]">
+                              Cuenta vinculada a Google.
+                            </p>
                           ) : (
-                            <form onSubmit={cambiarClaveCliente} className="space-y-3 text-xs">
-                              <div>
-                                <label className="block text-[#9ca3af] mb-1">
-                                  Nueva contraseña (mínimo 6 caracteres)
-                                </label>
-                                <input
-                                  type="password"
-                                  value={clienteNuevaClave}
-                                  onChange={(e) => setClienteNuevaClave(e.target.value)}
-                                  className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[#9ca3af] mb-1">
-                                  Confirmar nueva contraseña
-                                </label>
-                                <input
-                                  type="password"
-                                  value={clienteConfirmarClave}
-                                  onChange={(e) => setClienteConfirmarClave(e.target.value)}
-                                  className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
-                                />
-                              </div>
-
+                            <form
+                              onSubmit={cambiarClaveCliente}
+                              className="space-y-3"
+                            >
+                              <input
+                                type="password"
+                                placeholder="Nueva contraseña (mín. 6)"
+                                value={clienteNuevaClave}
+                                onChange={(e) =>
+                                  setClienteNuevaClave(e.target.value)
+                                }
+                                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                              />
+                              <input
+                                type="password"
+                                placeholder="Confirmar contraseña"
+                                value={clienteConfirmarClave}
+                                onChange={(e) =>
+                                  setClienteConfirmarClave(e.target.value)
+                                }
+                                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                              />
                               {errorClaveCliente && (
-                                <p className="text-red-400 text-xs">{errorClaveCliente}</p>
+                                <p className="text-red-400">
+                                  {errorClaveCliente}
+                                </p>
                               )}
                               {avisoClaveCliente && (
-                                <p className="text-[#4ade80] text-xs">{avisoClaveCliente}</p>
+                                <p className="text-[#4ade80]">
+                                  {avisoClaveCliente}
+                                </p>
                               )}
-
                               <button
                                 type="submit"
                                 disabled={guardandoClaveCliente}
-                                className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold transition"
+                                className="px-4 py-2 rounded-md bg-[#d4a23c] text-[#121316] font-bold"
                               >
-                                {guardandoClaveCliente
-                                  ? "Actualizando..."
-                                  : "Cambiar contraseña"}
+                                Actualizar clave
                               </button>
                             </form>
                           )}
-
-                          <div className="pt-3 border-t border-[#262932]">
-                            <button
-                              type="button"
-                              onClick={cerrarSesionCliente}
-                              className="px-4 py-2 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 hover:text-white text-xs font-bold transition"
-                            >
-                              Cerrar sesión en este dispositivo
-                            </button>
-                          </div>
                         </div>
                       )}
                     </>
@@ -5058,89 +4555,62 @@ export default function IntiTechApp() {
               )}
 
               {vistaPublica === "tienda" && (
-                <section className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-6 space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <h1 className="text-xl font-extrabold text-white">
-                        Catálogo de Cartas Singles ({cartasFiltradas.length})
-                      </h1>
-                      <p className="text-xs text-[#9ca3af]">
-                        Haz clic en cualquier carta para ampliarla y reservarla directo por WhatsApp
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <section className="bg-[#14161b] border border-[#262932] rounded-lg p-5 space-y-4">
+                  <h1 className="text-lg font-extrabold text-white">
+                    Catálogo ({cartasFiltradas.length})
+                  </h1>
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
                     <input
                       type="text"
-                      placeholder="Buscar carta o expansión..."
+                      placeholder="Buscar carta..."
                       value={busqueda}
                       onChange={(e) => setBusqueda(e.target.value)}
-                      className="md:col-span-6 bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2 text-xs text-white placeholder-[#6b7280]"
+                      className="md:col-span-6 bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-xs text-white"
                     />
                     <select
                       value={juegoFiltro}
                       onChange={(e) => setJuegoFiltro(e.target.value)}
-                      className="md:col-span-3 bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
+                      className="md:col-span-3 bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-xs text-white"
                     >
-                      <option value="todos">Juego: Todos</option>
-                      <option value="Magic">Magic: The Gathering</option>
+                      <option value="todos">Todos</option>
+                      <option value="Magic">Magic</option>
                       <option value="Pokémon">Pokémon</option>
                     </select>
                     <select
                       value={sedeFiltroPublico}
                       onChange={(e) => setSedeFiltroPublico(e.target.value)}
-                      className="md:col-span-3 bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-xs text-white"
+                      className="md:col-span-3 bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-xs text-white"
                     >
-                      <option value="todas">Sede: Ambas (Miraflores y Lince)</option>
-                      <option value="Miraflores">Solo Miraflores</option>
-                      <option value="Lince">Solo Lince</option>
+                      <option value="todas">Ambas sedes</option>
+                      <option value="Miraflores">Miraflores</option>
+                      <option value="Lince">Lince</option>
                     </select>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                     {cartasFiltradas.map((c) => (
                       <div
                         key={c.id}
                         onClick={() => setCartaDetalleModal(c)}
-                        className="bg-[#121316] border border-[#262932] hover:border-[#d4a23c]/60 rounded-xl p-3.5 flex items-center gap-3.5 cursor-pointer transition group"
+                        className="bg-[#0e1014] border border-[#23262f] hover:border-[#d4a23c]/60 rounded-md p-3 flex items-center gap-3 cursor-pointer"
                       >
                         <ImagenCartaOficial carta={c} compacta />
-
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <span className="text-[10px] font-bold uppercase text-[#e5b54f] block truncate">
+                        <div className="min-w-0 flex-1 space-y-0.5 tabular-nums">
+                          <span className="text-[10px] font-bold uppercase text-[#d4a23c]">
                             {c.juego} • {c.condicion}
                           </span>
-                          <h3 className="text-sm font-bold text-white truncate group-hover:text-[#f3d078]">
+                          <h3 className="text-sm font-bold text-white truncate">
                             {c.nombre}
                           </h3>
-                          <p className="text-[11px] text-[#9ca3af] truncate">{c.expansion}</p>
-                          <div className="flex items-center gap-1.5 pt-1 text-[10px] flex-wrap">
-                            <span
-                              className={`px-2 py-0.5 rounded font-semibold ${
-                                c.miraflores > 0
-                                  ? "bg-[#1a3a2a] text-[#4ade80]"
-                                  : "bg-[#1c1f26] text-[#6b7280]"
-                              }`}
-                            >
-                              Mir: {c.miraflores}
-                            </span>
-                            <span
-                              className={`px-2 py-0.5 rounded font-semibold ${
-                                c.lince > 0
-                                  ? "bg-[#1a3a2a] text-[#4ade80]"
-                                  : "bg-[#1c1f26] text-[#6b7280]"
-                              }`}
-                            >
-                              Lin: {c.lince}
-                            </span>
-                          </div>
+                          <p className="text-[11px] text-[#9ca3af] truncate">
+                            {c.expansion}
+                          </p>
                           <div className="flex items-center justify-between pt-1">
                             <span className="text-sm font-extrabold text-[#e5b54f]">
                               S/. {c.precio.toFixed(2)}
                             </span>
-                            <span className="text-[10px] text-[#4ade80] font-semibold">
-                              Ver y Reservar
+                            <span className="text-[10px] text-[#9ca3af]">
+                              M:{c.miraflores} / L:{c.lince}
                             </span>
                           </div>
                         </div>
@@ -5151,59 +4621,28 @@ export default function IntiTechApp() {
               )}
 
               {vistaPublica === "torneos" && (
-                <section className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-6 space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <h1 className="text-xl font-extrabold text-white">
-                        Torneos, Noticias &amp; Redes Oficiales
-                      </h1>
-                      <p className="text-xs text-[#9ca3af]">
-                        Eventos semanales, clips de TikTok y anuncios de Facebook
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <a
-                        href={WHATSAPP_GENERAL_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-3.5 py-2 rounded-lg bg-[#163826] border border-[#25d366]/50 text-xs font-extrabold text-[#4ade80]"
-                      >
-                        WhatsApp
-                      </a>
-                      <a
-                        href={FACEBOOK_OFICIAL_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-3.5 py-2 rounded-lg bg-[#162238] border border-[#3b82f6]/40 text-xs font-bold text-[#93c5fd]"
-                      >
-                        Facebook Oficial
-                      </a>
-                      <a
-                        href={TIKTOK_OFICIAL_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-3.5 py-2 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-xs font-bold text-[#e5b54f]"
-                      >
-                        TikTok Oficial
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+                <section className="space-y-4">
+                  <h1 className="text-lg font-extrabold text-white">
+                    Torneos y Redes
+                  </h1>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                     {torneosNoticias.map((item) => (
                       <div
                         key={item.id}
-                        className="bg-[#121316] border border-[#262932] rounded-xl p-4 space-y-3"
+                        className="bg-[#14161b] border border-[#262932] rounded-lg p-4 space-y-2.5"
                       >
-                        <div className="space-y-1">
-                          <span className="text-[11px] font-bold text-[#e5b54f] uppercase">
-                            {item.fechaEvento} • {item.sede}
-                          </span>
-                          <h3 className="text-base font-bold text-white">{item.titulo}</h3>
-                          <p className="text-xs text-[#9ca3af]">{item.descripcion}</p>
-                        </div>
-
-                        {item.tiktokUrl && <ReproductorTikTok url={item.tiktokUrl} />}
+                        <span className="text-[11px] font-bold text-[#e5b54f]">
+                          {item.fechaEvento} • {item.sede}
+                        </span>
+                        <h3 className="text-sm font-bold text-white">
+                          {item.titulo}
+                        </h3>
+                        <p className="text-xs text-[#9ca3af]">
+                          {item.descripcion}
+                        </p>
+                        {item.tiktokUrl && (
+                          <ReproductorTikTok url={item.tiktokUrl} />
+                        )}
                         {item.facebookEmbed && (
                           <ReproductorFacebook entrada={item.facebookEmbed} />
                         )}
@@ -5214,59 +4653,38 @@ export default function IntiTechApp() {
               )}
 
               {vistaPublica === "sedes" && (
-                <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {(["Miraflores", "Lince"] as const).map((sedeKey) => {
                     const info = CONFIG_SEDES[sedeKey];
                     return (
                       <div
                         key={sedeKey}
-                        className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 space-y-4 flex flex-col justify-between"
+                        className="bg-[#14161b] border border-[#262932] rounded-lg p-5 space-y-3 text-xs"
                       >
-                        <div className="space-y-2.5">
-                          <span className="inline-block px-2.5 py-0.5 rounded bg-[#252219] border border-[#d4a23c]/40 text-[10px] font-extrabold uppercase tracking-wider text-[#e5b54f]">
-                            Sede Oficial • Lima
-                          </span>
-                          <h2 className="text-xl font-black text-white">
-                            Inti Tech {sedeKey}
-                          </h2>
-                          <div className="space-y-1.5 text-xs text-[#d1d5db] pt-1">
-                            <p>
-                              <strong className="text-white">Dirección:</strong>{" "}
-                              {info.direccion}
-                            </p>
-                            <p className="text-[#9ca3af] text-[11px]">
-                              Ref.: {info.referencia}
-                            </p>
-                            <p>
-                              <strong className="text-white">Horario:</strong>{" "}
-                              {info.horario}
-                            </p>
-                            <p>
-                              <strong className="text-white">WhatsApp:</strong>{" "}
-                              {info.whatsappVisible}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2.5 pt-2">
+                        <h2 className="text-base font-extrabold text-white">
+                          Inti Tech {sedeKey}
+                        </h2>
+                        <p className="text-[#d1d5db]">{info.direccion}</p>
+                        <p className="text-[#9ca3af]">{info.horario}</p>
+                        <div className="flex gap-2 pt-1">
                           <a
                             href={construirUrlWhatsapp(
                               info.whatsapp,
-                              `Hola Inti Tech ${sedeKey}, quisiera consultar por torneos y cartas disponibles en su sede de ${info.direccion}.`
+                              `Hola Inti Tech ${sedeKey}, quisiera consultar.`
                             )}
                             target="_blank"
                             rel="noreferrer"
-                            className="py-2.5 px-3 rounded-xl bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-extrabold text-xs text-center transition"
+                            className="px-3.5 py-2 rounded-md bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold"
                           >
-                            WhatsApp Sede
+                            WhatsApp
                           </a>
                           <a
                             href={info.mapsUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="py-2.5 px-3 rounded-xl bg-[#252219] hover:bg-[#332d1f] border border-[#d4a23c]/50 text-[#e5b54f] font-extrabold text-xs text-center transition"
+                            className="px-3.5 py-2 rounded-md bg-[#252219] border border-[#d4a23c]/40 text-[#e5b54f] font-bold"
                           >
-                            Google Maps
+                            Maps
                           </a>
                         </div>
                       </div>
@@ -5276,28 +4694,35 @@ export default function IntiTechApp() {
               )}
 
               {vistaPublica === "custodia_stock" && (
-                <section className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-6 space-y-5">
+                <section className="bg-[#14161b] border border-[#262932] rounded-lg p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <h2 className="text-base sm:text-lg font-extrabold text-white">
+                      <h1 className="text-lg font-extrabold text-white">
                         Deja tu Carta
-                      </h2>
+                      </h1>
                       <p className="text-xs text-[#9ca3af]">
-                        Entrega segura de cartas en sede o entre Miraflores y Lince con seguimiento
-                        en vivo por código QR.
+                        Pre-registro en dos pasos y rastreo con código QR.
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => setTabModuloPublico("consultar")}
-                        className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                        onClick={() => {
+                          setTabModuloPublico("consultar");
+                          sincronizarUrl(
+                            "custodia_stock",
+                            tabMiCuenta,
+                            tabGestion,
+                            "consultar"
+                          );
+                        }}
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold ${
                           tabModuloPublico === "consultar"
                             ? "bg-[#d4a23c] text-[#121316]"
-                            : "bg-[#121316] text-[#9ca3af] border border-[#2e323c]"
+                            : "bg-[#0e1014] text-[#9ca3af] border border-[#2a2e38]"
                         }`}
                       >
-                        Consultar Ticket QR
+                        Rastrear QR
                       </button>
                       <button
                         type="button"
@@ -5306,90 +4731,63 @@ export default function IntiTechApp() {
                           setCodigoGeneradoPaso1("");
                           setIdCustodiaPaso1(null);
                           setTabModuloPublico("preregistro");
+                          sincronizarUrl(
+                            "custodia_stock",
+                            tabMiCuenta,
+                            tabGestion,
+                            "preregistro"
+                          );
                         }}
-                        className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold ${
                           tabModuloPublico === "preregistro"
                             ? "bg-[#d4a23c] text-[#121316]"
-                            : "bg-[#121316] text-[#9ca3af] border border-[#2e323c]"
+                            : "bg-[#0e1014] text-[#9ca3af] border border-[#2a2e38]"
                         }`}
                       >
-                        Deja tu Carta
+                        Registrar
                       </button>
-                      {usuarioCliente && (
-                        <button
-                          type="button"
-                          onClick={() => abrirMiCuenta("custodias")}
-                          className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#162920] border border-[#4ade80]/40 text-[#4ade80] transition hover:bg-[#1e3a2d]"
-                        >
-                          Mi Cuenta ({historialCliente.length})
-                        </button>
-                      )}
                     </div>
                   </div>
 
                   {tabModuloPublico === "consultar" ? (
                     <div className="space-y-4">
-                      <div className="flex flex-col sm:flex-row gap-2.5 max-w-lg">
-                        <input
-                          type="text"
-                          placeholder="Ingresa código (ej. CUST-2001)"
-                          value={codigoConsulta}
-                          onChange={(e) => setCodigoConsulta(e.target.value)}
-                          className="flex-1 bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2 text-xs font-mono uppercase text-white focus:outline-none focus:border-[#d4a23c]"
-                        />
-                        <span className="px-4 py-2 rounded-lg bg-[#252219] border border-[#d4a23c]/40 text-xs font-bold text-[#e5b54f] text-center">
-                          Seguimiento Activo
-                        </span>
-                      </div>
+                      <input
+                        type="text"
+                        placeholder="Ej. CUST-2001"
+                        value={codigoConsulta}
+                        onChange={(e) => setCodigoConsulta(e.target.value)}
+                        className="max-w-sm w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3.5 py-2 text-xs font-mono uppercase text-white"
+                      />
 
                       {custodiaMatch && infoPaqueteSeguimiento ? (
-                        <div className="bg-[#121316] border border-[#262932] rounded-xl p-5 space-y-4">
-                          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-5">
-                            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                              <div className="bg-white p-2 rounded-lg shrink-0">
+                        <div className="bg-[#0e1014] border border-[#23262f] rounded-lg p-5 space-y-4">
+                          <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                            <div className="flex items-start gap-4">
+                              <div className="bg-white p-2 rounded shrink-0">
                                 <QRCodeSVG
                                   value={`${origenAppUrl}/?pedido=${encodeURIComponent(
                                     custodiaMatch.codigo
                                   )}`}
-                                  size={124}
+                                  size={120}
                                   bgColor="#ffffff"
                                   fgColor="#000000"
                                 />
                               </div>
-
-                              <div className="space-y-1 text-center sm:text-left">
-                                <span className="text-xs font-mono font-bold text-[#e5b54f]">
+                              <div className="space-y-1 text-xs">
+                                <span className="font-mono font-bold text-[#e5b54f]">
                                   #{custodiaMatch.codigo}
                                 </span>
-                                <h3 className="text-base font-bold text-white">
+                                <h3 className="text-sm font-bold text-white">
                                   {infoPaqueteSeguimiento.textoLimpio}
                                 </h3>
-                                <p className="text-xs text-[#9ca3af]">
-                                  Sede Origen:{" "}
-                                  <strong className="text-white">{custodiaMatch.origen}</strong> →
-                                  Sede Destino:{" "}
-                                  <strong className="text-white">{custodiaMatch.destino}</strong>
-                                </p>
-                                <p className="text-xs text-[#9ca3af]">
+                                <p className="text-[#9ca3af]">
+                                  {custodiaMatch.origen} → {custodiaMatch.destino} •
                                   Recoge: {custodiaMatch.comprador}
                                 </p>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const link = `${origenAppUrl}/?pedido=${encodeURIComponent(
-                                      custodiaMatch.codigo
-                                    )}`;
-                                    navigator.clipboard?.writeText(link);
-                                  }}
-                                  className="mt-1 inline-block px-3 py-1 rounded bg-[#252219] border border-[#d4a23c]/40 text-[11px] font-bold text-[#e5b54f]"
-                                >
-                                  Copiar enlace del Ticket QR
-                                </button>
                               </div>
                             </div>
-
                             <span
-                              className={`px-3 py-1 rounded text-[11px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
+                              className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border ${badgeEstadoTabla(
                                 custodiaMatch.estado
                               )}`}
                             >
@@ -5397,36 +4795,34 @@ export default function IntiTechApp() {
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
-                            {ESTADOS_CUSTODIA.map((paso, idx) => {
-                              const completado = idx <= indiceEstadoActual;
-                              return (
-                                <div
-                                  key={paso}
-                                  className={`p-2 rounded-lg border text-center text-[10px] font-semibold ${
-                                    completado
-                                      ? "bg-[#252219] border-[#d4a23c]/60 text-[#f3d078]"
-                                      : "bg-[#181a1f] border-[#262932] text-[#6b7280]"
-                                  }`}
-                                >
-                                  {paso}
-                                </div>
-                              );
-                            })}
+                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            {ESTADOS_CUSTODIA.map((paso, idx) => (
+                              <div
+                                key={paso}
+                                className={`p-2 rounded border text-center text-[10px] font-semibold ${
+                                  idx <= indiceEstadoActual
+                                    ? "bg-[#252219] border-[#d4a23c]/60 text-[#f3d078]"
+                                    : "bg-[#14161b] border-[#23262f] text-[#6b7280]"
+                                }`}
+                              >
+                                {paso}
+                              </div>
+                            ))}
                           </div>
                         </div>
                       ) : (
                         <p className="text-xs text-[#6b7280]">
-                          Ingresa un código CUST-XXXX válido para ver su QR y estado.
+                          Ingresa un código CUST-XXXX válido.
                         </p>
                       )}
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      {renderFormularioCustodiaDosPasos("bg-[#121316]", false)}
+                      {renderFormularioCustodiaDosPasos("bg-[#0e1014]", false)}
                       {ultimoCodigoCustodia && (
                         <p className="text-[#4ade80] text-xs pt-1">
-                          Ticket registrado: <strong>{ultimoCodigoCustodia}</strong>
+                          Ticket registrado:{" "}
+                          <strong>{ultimoCodigoCustodia}</strong>
                         </p>
                       )}
                     </div>
@@ -5438,140 +4834,113 @@ export default function IntiTechApp() {
         </>
       )}
 
-      {/* ==============================================================
-         FOOTER
-         ============================================================== */}
-      <footer className="bg-[#0e1014] border-t border-[#23262f] py-5 px-4 sm:px-6 mt-auto">
+      {/* Barra inferior fija en móvil para navegación fluida */}
+      {!enPanelInterno && (
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0e1014]/95 border-t border-[#23262f] grid grid-cols-4 text-[10px] font-semibold">
+          <button
+            type="button"
+            onClick={() => irVista("inicio")}
+            className={`py-2.5 ${
+              vistaPublica === "inicio" ? "text-[#e5b54f]" : "text-[#9ca3af]"
+            }`}
+          >
+            Inicio
+          </button>
+          <button
+            type="button"
+            onClick={() => irVista("tienda")}
+            className={`py-2.5 ${
+              vistaPublica === "tienda" ? "text-[#e5b54f]" : "text-[#9ca3af]"
+            }`}
+          >
+            Catálogo
+          </button>
+          <button
+            type="button"
+            onClick={() => irVista("custodia_stock")}
+            className={`py-2.5 ${
+              vistaPublica === "custodia_stock"
+                ? "text-[#e5b54f]"
+                : "text-[#9ca3af]"
+            }`}
+          >
+            Custodia
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (usuarioCliente) {
+                abrirMiCuenta("resumen");
+              } else {
+                setPestañaModalLogin("cliente");
+                setModalLoginOpen(true);
+              }
+            }}
+            className={`py-2.5 ${
+              vistaPublica === "mi_cuenta" ? "text-[#4ade80]" : "text-[#9ca3af]"
+            }`}
+          >
+            {usuarioCliente ? "Cuenta" : "Entrar"}
+          </button>
+        </nav>
+      )}
+
+      {/* Toast discreto */}
+      {toastMsg && (
+        <div className="fixed bottom-20 md:bottom-5 right-5 z-50 bg-[#181a20] border border-[#d4a23c]/60 text-white text-xs font-semibold px-3.5 py-2 rounded-md">
+          {toastMsg}
+        </div>
+      )}
+
+      {/* Footer */}
+      <footer className="bg-[#0e1014] border-t border-[#22252e] py-4 px-4 sm:px-6 mt-auto">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#9ca3af]">
           <span>
-            © 2026 INTI TECH COLECCIONABLES — Calle Sor Tita 136 Of. 307 (Miraflores) • Jr. Emilio Althaus 138 Sótano (Lince).
+            © 2026 INTI TECH COLECCIONABLES — Miraflores &amp; Lince
           </span>
           <div className="flex items-center gap-4 flex-wrap">
             <a
               href={WHATSAPP_GENERAL_URL}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[#4ade80] transition"
+              className="hover:text-[#4ade80]"
             >
-              WhatsApp +51 989 826 899
+              WhatsApp
             </a>
-            <span>•</span>
             <a
               href={FACEBOOK_OFICIAL_URL}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[#93c5fd] transition"
+              className="hover:text-[#93c5fd]"
             >
-              Facebook Oficial
+              Facebook
             </a>
-            <span>•</span>
             <a
               href={TIKTOK_OFICIAL_URL}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[#e5b54f] transition"
+              className="hover:text-[#e5b54f]"
             >
-              TikTok @intitechcoleccionables
+              TikTok
             </a>
           </div>
         </div>
       </footer>
 
-      {/* ==============================================================
-         MODALES COMPARTIDOS
-         ============================================================== */}
-      {qrCustodiaModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
-          onClick={() => setQrCustodiaModal(null)}
-        >
-          <div
-            className="bg-[#181a1f] border border-[#d4a23c]/50 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex justify-between items-center">
-              <span className="text-xs font-mono font-bold text-[#e5b54f]">
-                TICKET #{qrCustodiaModal.codigo}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQrCustodiaModal(null)}
-                className="text-xs text-[#9ca3af] hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="bg-white p-3 rounded-xl inline-block mx-auto">
-              <QRCodeSVG
-                value={`${origenAppUrl}/?pedido=${encodeURIComponent(
-                  qrCustodiaModal.codigo
-                )}`}
-                size={180}
-                bgColor="#ffffff"
-                fgColor="#000000"
-              />
-            </div>
-
-            <div className="space-y-1 text-xs">
-              <p className="font-bold text-white">
-                {analizarDetallePaquete(qrCustodiaModal.detalleCarta).textoLimpio}
-              </p>
-              <p className="text-[#9ca3af]">
-                {qrCustodiaModal.origen} → {qrCustodiaModal.destino}
-              </p>
-              <span
-                className={`inline-block mt-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border ${badgeEstadoTabla(
-                  qrCustodiaModal.estado
-                )}`}
-              >
-                {qrCustodiaModal.estado}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  const link = `${origenAppUrl}/?pedido=${encodeURIComponent(
-                    qrCustodiaModal.codigo
-                  )}`;
-                  navigator.clipboard?.writeText(link);
-                }}
-                className="py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs"
-              >
-                Copiar enlace
-              </button>
-              <button
-                type="button"
-                onClick={() => setQrCustodiaModal(null)}
-                className="py-2 rounded-lg bg-[#121316] border border-[#2e323c] text-[#9ca3af] hover:text-white text-xs font-bold"
-              >
-                Cerrar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
+      {/* Modal Login unificado (Cliente / Staff) */}
       {modalLoginOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
           onClick={() => setModalLoginOpen(false)}
         >
           <div
-            className="bg-[#181a1f] border border-[#d4a23c]/50 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-sm w-full p-5 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="text-base font-extrabold text-white">
-                  Iniciar Sesión Staff / Admin
-                </h3>
-                <p className="text-[11px] text-[#9ca3af]">
-                  Ingresa con tu usuario asignado (sin correo).
-                </p>
-              </div>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-white">
+                Iniciar sesión
+              </h3>
               <button
                 type="button"
                 onClick={() => setModalLoginOpen(false)}
@@ -5581,38 +4950,112 @@ export default function IntiTechApp() {
               </button>
             </div>
 
-            <form onSubmit={iniciarSesionStaff} className="space-y-3 text-xs">
-              <div>
-                <label className="block text-[#9ca3af] mb-1">Usuario</label>
-                <input
-                  type="text"
-                  placeholder="Ej. IntiNato, Cesartech, Gibrantech"
-                  value={usuarioLogin}
-                  onChange={(e) => setUsuarioLogin(e.target.value)}
-                  className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[#9ca3af] mb-1">Contraseña</label>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={passwordLogin}
-                  onChange={(e) => setPasswordLogin(e.target.value)}
-                  className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
-                />
-              </div>
-
-              {errorLogin && <p className="text-red-400 text-xs">{errorLogin}</p>}
-
+            <div className="grid grid-cols-2 gap-1.5 bg-[#0e1014] p-1 rounded-md border border-[#23262f] text-xs font-bold">
               <button
-                type="submit"
-                className="w-full py-2.5 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold transition"
+                type="button"
+                onClick={() => setPestañaModalLogin("cliente")}
+                className={`py-1.5 rounded ${
+                  pestañaModalLogin === "cliente"
+                    ? "bg-[#252219] text-[#e5b54f]"
+                    : "text-[#9ca3af]"
+                }`}
               >
-                Entrar al Panel
+                Cliente
               </button>
-            </form>
+              <button
+                type="button"
+                onClick={() => setPestañaModalLogin("staff")}
+                className={`py-1.5 rounded ${
+                  pestañaModalLogin === "staff"
+                    ? "bg-[#252219] text-[#e5b54f]"
+                    : "text-[#9ca3af]"
+                }`}
+              >
+                Staff / Admin
+              </button>
+            </div>
+
+            {pestañaModalLogin === "cliente" ? (
+              renderAccesoClienteBox("bg-[#0e1014]")
+            ) : (
+              <form
+                onSubmit={iniciarSesionStaff}
+                className="space-y-3 text-xs"
+              >
+                <div>
+                  <label className="block text-[#9ca3af] mb-1">Usuario</label>
+                  <input
+                    type="text"
+                    value={usuarioLogin}
+                    onChange={(e) => setUsuarioLogin(e.target.value)}
+                    className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#9ca3af] mb-1">
+                    Contraseña
+                  </label>
+                  <input
+                    type="password"
+                    value={passwordLogin}
+                    onChange={(e) => setPasswordLogin(e.target.value)}
+                    className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                  />
+                </div>
+                {errorLogin && (
+                  <p className="text-red-400 text-xs">{errorLogin}</p>
+                )}
+                <button
+                  type="submit"
+                  className="w-full py-2 rounded-md bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold"
+                >
+                  Entrar al Panel
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {qrCustodiaModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+          onClick={() => setQrCustodiaModal(null)}
+        >
+          <div
+            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-sm w-full p-5 space-y-4 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-mono font-bold text-[#e5b54f]">
+                #{qrCustodiaModal.codigo}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQrCustodiaModal(null)}
+                className="text-xs text-[#9ca3af]"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="bg-white p-3 rounded inline-block mx-auto">
+              <QRCodeSVG
+                value={`${origenAppUrl}/?pedido=${encodeURIComponent(
+                  qrCustodiaModal.codigo
+                )}`}
+                size={176}
+              />
+            </div>
+            <p className="text-xs font-bold text-white">
+              {analizarDetallePaquete(qrCustodiaModal.detalleCarta).textoLimpio}
+            </p>
+            <button
+              type="button"
+              onClick={() => setQrCustodiaModal(null)}
+              className="w-full py-2 rounded-md bg-[#252219] text-[#e5b54f] font-bold text-xs"
+            >
+              Cerrar
+            </button>
           </div>
         </div>
       )}
@@ -5623,108 +5066,56 @@ export default function IntiTechApp() {
           onClick={() => setModalPerfilOpen(false)}
         >
           <div
-            className="bg-[#181a1f] border border-[#d4a23c]/50 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-md w-full p-5 space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="text-base font-extrabold text-white">
-                  Mi Perfil ({cuentaActiva.usuario})
-                </h3>
-                <p className="text-[11px] text-[#9ca3af]">
-                  Actualiza tu foto de perfil, sede o contraseña.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setModalPerfilOpen(false)}
-                className="text-xs text-[#9ca3af] hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-
+            <h3 className="text-sm font-extrabold text-white">
+              Mi Perfil ({cuentaActiva.usuario})
+            </h3>
             <form onSubmit={guardarCambiosPerfil} className="space-y-3 text-xs">
-              <div className="flex items-center gap-4 bg-[#121316] border border-[#262932] rounded-xl p-3">
-                {perfilAvatarDraft ? (
-                  <img
-                    src={perfilAvatarDraft}
-                    alt="Avatar"
-                    className="w-14 h-14 rounded-full object-cover border border-[#d4a23c]"
-                  />
-                ) : (
-                  <div className="w-14 h-14 rounded-full bg-[#252219] border border-[#d4a23c]/50 flex items-center justify-center text-[#e5b54f] font-extrabold text-base">
-                    {cuentaActiva.usuario.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-                <div className="space-y-1">
-                  <label className="block font-semibold text-white">
-                    Cambiar Foto de Perfil
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={manejarFotoPerfil}
-                    className="text-[11px] text-[#e5b54f]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[#9ca3af] mb-1">Nombre visible</label>
-                  <input
-                    type="text"
-                    value={perfilNombreDraft}
-                    onChange={(e) => setPerfilNombreDraft(e.target.value)}
-                    className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[#9ca3af] mb-1">Sede habitual</label>
-                  <select
-                    value={perfilSedeDraft}
-                    onChange={(e) =>
-                      setPerfilSedeDraft(e.target.value as "Miraflores" | "Lince")
-                    }
-                    className="w-full bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-                  >
-                    <option value="Miraflores">Miraflores</option>
-                    <option value="Lince">Lince</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="border-t border-[#262932] pt-3 space-y-2">
-                <p className="text-[11px] font-bold text-[#e5b54f]">
-                  Cambiar Contraseña (opcional)
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="password"
-                    placeholder="Nueva contraseña"
-                    value={nuevaClavePerfil}
-                    onChange={(e) => setNuevaClavePerfil(e.target.value)}
-                    className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-                  />
-                  <input
-                    type="password"
-                    placeholder="Repetir nueva contraseña"
-                    value={confirmarClavePerfil}
-                    onChange={(e) => setConfirmarClavePerfil(e.target.value)}
-                    className="bg-[#121316] border border-[#2e323c] rounded-lg px-3 py-2 text-white"
-                  />
-                </div>
-              </div>
-
-              {errorPerfil && <p className="text-red-400 text-xs">{errorPerfil}</p>}
-              {avisoPerfil && <p className="text-[#4ade80] text-xs">{avisoPerfil}</p>}
-
+              <input
+                type="file"
+                accept="image/*"
+                onChange={manejarFotoPerfil}
+                className="text-[11px] text-[#e5b54f]"
+              />
+              <input
+                type="text"
+                value={perfilNombreDraft}
+                onChange={(e) => setPerfilNombreDraft(e.target.value)}
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+              />
+              <select
+                value={perfilSedeDraft}
+                onChange={(e) =>
+                  setPerfilSedeDraft(e.target.value as "Miraflores" | "Lince")
+                }
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+              >
+                <option value="Miraflores">Miraflores</option>
+                <option value="Lince">Lince</option>
+              </select>
+              <input
+                type="password"
+                placeholder="Nueva contraseña (opcional)"
+                value={nuevaClavePerfil}
+                onChange={(e) => setNuevaClavePerfil(e.target.value)}
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+              />
+              <input
+                type="password"
+                placeholder="Confirmar contraseña"
+                value={confirmarClavePerfil}
+                onChange={(e) => setConfirmarClavePerfil(e.target.value)}
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+              />
+              {errorPerfil && <p className="text-red-400">{errorPerfil}</p>}
+              {avisoPerfil && <p className="text-[#4ade80]">{avisoPerfil}</p>}
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold transition"
+                className="w-full py-2 rounded-md bg-[#d4a23c] text-[#121316] font-bold"
               >
-                Guardar Cambios de Perfil
+                Guardar
               </button>
             </form>
           </div>
@@ -5737,23 +5128,22 @@ export default function IntiTechApp() {
           onClick={() => setModalNuevaCustodiaStaff(false)}
         >
           <div
-            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-lg w-full p-5 space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center">
-              <h3 className="text-base font-extrabold text-white">
-                Registrar Nueva Custodia (Generar QR)
+              <h3 className="text-sm font-extrabold text-white">
+                Nueva Custodia
               </h3>
               <button
                 type="button"
                 onClick={() => setModalNuevaCustodiaStaff(false)}
-                className="text-xs text-[#9ca3af] hover:text-white"
+                className="text-xs text-[#9ca3af]"
               >
-                ✕ Cerrar
+                ✕
               </button>
             </div>
-
-            {renderFormularioCustodiaDosPasos("bg-[#121316]", true)}
+            {renderFormularioCustodiaDosPasos("bg-[#0e1014]", true)}
           </div>
         </div>
       )}
@@ -5764,84 +5154,49 @@ export default function IntiTechApp() {
           onClick={() => setCartaDetalleModal(null)}
         >
           <div
-            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl max-w-3xl w-full p-6 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-start gap-3">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 w-full">
-                <ImagenCartaOficial carta={cartaDetalleModal} />
-                <div className="space-y-2.5 flex-1 text-center sm:text-left">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#e5b54f] block">
-                    {cartaDetalleModal.juego} • {cartaDetalleModal.rareza}
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-black text-white leading-tight">
-                    {cartaDetalleModal.nombre}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#9ca3af]">
-                    {cartaDetalleModal.expansion} • {cartaDetalleModal.idioma}
-                  </p>
-                  <div>
-                    <span className="inline-block px-3 py-1 rounded-lg bg-[#121316] border border-[#2a2e39] text-xs text-[#d1d5db]">
-                      Estado: {cartaDetalleModal.condicion}
-                    </span>
-                  </div>
+            <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+              <ImagenCartaOficial carta={cartaDetalleModal} />
+              <div className="space-y-2 flex-1 text-xs">
+                <span className="text-[10px] font-bold uppercase text-[#d4a23c]">
+                  {cartaDetalleModal.juego} • {cartaDetalleModal.rareza}
+                </span>
+                <h3 className="text-xl font-black text-white">
+                  {cartaDetalleModal.nombre}
+                </h3>
+                <p className="text-[#9ca3af]">
+                  {cartaDetalleModal.expansion} • {cartaDetalleModal.idioma} •{" "}
+                  {cartaDetalleModal.condicion}
+                </p>
+                <p className="text-xl font-black text-[#e5b54f] tabular-nums">
+                  S/. {cartaDetalleModal.precio.toFixed(2)}
+                </p>
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <a
+                    href={construirUrlWhatsapp(
+                      CONFIG_SEDES.Miraflores.whatsapp,
+                      `Hola Inti Tech Miraflores, me interesa reservar "${cartaDetalleModal.nombre}".`
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="py-2 px-3 rounded bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-center"
+                  >
+                    Reservar Miraflores ({cartaDetalleModal.miraflores})
+                  </a>
+                  <a
+                    href={construirUrlWhatsapp(
+                      CONFIG_SEDES.Lince.whatsapp,
+                      `Hola Inti Tech Lince, me interesa reservar "${cartaDetalleModal.nombre}".`
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="py-2 px-3 rounded bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-center"
+                  >
+                    Reservar Lince ({cartaDetalleModal.lince})
+                  </a>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCartaDetalleModal(null)}
-                className="text-sm text-[#9ca3af] hover:text-white px-2 py-1"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="bg-[#121316] border border-[#262932] rounded-xl p-4 flex items-center justify-between">
-              <span className="text-xs sm:text-sm text-[#9ca3af]">Precio en tienda</span>
-              <span className="text-xl sm:text-2xl font-black text-[#e5b54f]">
-                S/. {cartaDetalleModal.precio.toFixed(2)}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="bg-[#121316] border border-[#262932] rounded-xl p-3.5 space-y-2.5">
-                <div>
-                  <span className="text-[#9ca3af] block">Sede Miraflores</span>
-                  <span className="font-bold text-white text-sm mt-0.5 block">
-                    {cartaDetalleModal.miraflores} unidad(es)
-                  </span>
-                </div>
-                <a
-                  href={construirUrlWhatsapp(
-                    CONFIG_SEDES.Miraflores.whatsapp,
-                    `Hola Inti Tech Miraflores (${CONFIG_SEDES.Miraflores.direccion}), me interesa reservar la carta "${cartaDetalleModal.nombre}" (${cartaDetalleModal.expansion}) publicada a S/. ${cartaDetalleModal.precio.toFixed(2)}.`
-                  )}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block w-full py-2 px-3 rounded-lg bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs text-center transition"
-                >
-                  Reservar Miraflores
-                </a>
-              </div>
-
-              <div className="bg-[#121316] border border-[#262932] rounded-xl p-3.5 space-y-2.5">
-                <div>
-                  <span className="text-[#9ca3af] block">Sede Lince</span>
-                  <span className="font-bold text-white text-sm mt-0.5 block">
-                    {cartaDetalleModal.lince} unidad(es)
-                  </span>
-                </div>
-                <a
-                  href={construirUrlWhatsapp(
-                    CONFIG_SEDES.Lince.whatsapp,
-                    `Hola Inti Tech Lince (${CONFIG_SEDES.Lince.direccion}), me interesa reservar la carta "${cartaDetalleModal.nombre}" (${cartaDetalleModal.expansion}) publicada a S/. ${cartaDetalleModal.precio.toFixed(2)}.`
-                  )}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block w-full py-2 px-3 rounded-lg bg-[#163826] hover:bg-[#1e4d34] border border-[#25d366]/40 text-[#4ade80] font-bold text-xs text-center transition"
-                >
-                  Reservar Lince
-                </a>
               </div>
             </div>
           </div>
@@ -5850,15 +5205,17 @@ export default function IntiTechApp() {
 
       {confirmacion && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="bg-[#181a1f] border border-[#d4a23c]/50 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-base font-extrabold text-white">Confirmar operación</h3>
-            <p className="text-xs text-[#d1d5db] leading-relaxed">{confirmacion.detalle}</p>
-            <div className="flex justify-end gap-2.5 pt-2">
+          <div className="bg-[#14161b] border border-[#d4a23c]/50 rounded-lg max-w-md w-full p-5 space-y-4">
+            <h3 className="text-sm font-extrabold text-white">
+              Confirmar operación
+            </h3>
+            <p className="text-xs text-[#d1d5db]">{confirmacion.detalle}</p>
+            <div className="flex justify-end gap-2">
               <button
                 type="button"
                 disabled={ejecutandoConfirmacion}
                 onClick={() => setConfirmacion(null)}
-                className="px-4 py-2 rounded-lg bg-[#121316] border border-[#2e323c] text-xs font-semibold text-[#9ca3af] hover:text-white"
+                className="px-3.5 py-1.5 rounded bg-[#0e1014] border border-[#2a2e38] text-xs text-[#9ca3af]"
               >
                 Cancelar
               </button>
@@ -5866,7 +5223,7 @@ export default function IntiTechApp() {
                 type="button"
                 disabled={ejecutandoConfirmacion}
                 onClick={ejecutarConfirmacion}
-                className="px-4 py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs"
+                className="px-3.5 py-1.5 rounded bg-[#d4a23c] text-[#121316] font-bold text-xs"
               >
                 {ejecutandoConfirmacion ? "Guardando..." : "Confirmar"}
               </button>
@@ -5881,23 +5238,23 @@ export default function IntiTechApp() {
           onClick={() => setFotoModalUrl(null)}
         >
           <div
-            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl p-4 max-w-2xl w-full space-y-3"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-lg p-4 max-w-2xl w-full space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center">
-              <span className="text-xs font-bold text-[#e5b54f]">Evidencia Fotográfica</span>
+            <div className="flex justify-between items-center text-xs">
+              <span className="font-bold text-[#e5b54f]">Evidencia</span>
               <button
                 type="button"
                 onClick={() => setFotoModalUrl(null)}
-                className="text-xs text-[#9ca3af] hover:text-white"
+                className="text-[#9ca3af]"
               >
                 Cerrar ✕
               </button>
             </div>
             <img
               src={fotoModalUrl}
-              alt="Evidencia ampliada"
-              className="w-full max-h-[75vh] object-contain rounded-lg bg-[#0c0d10]"
+              alt="Evidencia"
+              className="w-full max-h-[75vh] object-contain rounded bg-[#0c0d10]"
             />
           </div>
         </div>
