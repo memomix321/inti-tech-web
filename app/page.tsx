@@ -198,7 +198,14 @@ type VistaPublica =
   | "torneos"
   | "sedes"
   | "custodia_stock"
+  | "mi_cuenta"
   | "panel";
+type TabMiCuenta =
+  | "resumen"
+  | "custodias"
+  | "compras"
+  | "perfil"
+  | "seguridad";
 type TabGestion =
   | "inventario"
   | "custodias"
@@ -760,9 +767,7 @@ function mapearCustodiaDesdeDb(row: Record<string, unknown>): EncomiendaCliente 
 function analizarDetallePaquete(detalle: string) {
   const esPaqueteCerrado = detalle.startsWith("[PAQUETE");
   const textoLimpio =
-    detalle
-      .replace(/^\[[^\]]*\]\s*/i, "")
-      .trim() ||
+    detalle.replace(/^\[[^\]]*\]\s*/i, "").trim() ||
     detalle.match(/^\[([^\]]+)\]/)?.[1] ||
     detalle;
   const etiqueta = detalle.match(/^\[([^\]]+)\]/)?.[1] || null;
@@ -848,7 +853,27 @@ export default function IntiTechApp() {
   const [avisoAuthCliente, setAvisoAuthCliente] = useState<string>("");
   const [errorAuthCliente, setErrorAuthCliente] = useState<string>("");
 
-  // Modal Mi Perfil
+  // Mi Cuenta (Cliente logueado)
+  const [tabMiCuenta, setTabMiCuenta] = useState<TabMiCuenta>("resumen");
+  const [filtroCustodiasCliente, setFiltroCustodiasCliente] = useState<
+    "todas" | "activas" | "listas" | "entregadas"
+  >("todas");
+  const [clienteNombrePerfil, setClienteNombrePerfil] = useState<string>("");
+  const [clienteWhatsappPerfil, setClienteWhatsappPerfil] = useState<string>("");
+  const [clienteSedePreferida, setClienteSedePreferida] = useState<
+    "Miraflores" | "Lince"
+  >("Miraflores");
+  const [guardandoPerfilCliente, setGuardandoPerfilCliente] = useState<boolean>(false);
+  const [avisoPerfilCliente, setAvisoPerfilCliente] = useState<string>("");
+  const [errorPerfilCliente, setErrorPerfilCliente] = useState<string>("");
+  const [clienteNuevaClave, setClienteNuevaClave] = useState<string>("");
+  const [clienteConfirmarClave, setClienteConfirmarClave] = useState<string>("");
+  const [guardandoClaveCliente, setGuardandoClaveCliente] = useState<boolean>(false);
+  const [avisoClaveCliente, setAvisoClaveCliente] = useState<string>("");
+  const [errorClaveCliente, setErrorClaveCliente] = useState<string>("");
+  const [qrCustodiaModal, setQrCustodiaModal] = useState<EncomiendaCliente | null>(null);
+
+  // Modal Mi Perfil (Staff)
   const [modalPerfilOpen, setModalPerfilOpen] = useState<boolean>(false);
   const [perfilNombreDraft, setPerfilNombreDraft] = useState<string>("");
   const [perfilSedeDraft, setPerfilSedeDraft] = useState<"Miraflores" | "Lince">("Miraflores");
@@ -901,7 +926,7 @@ export default function IntiTechApp() {
   const [confirmacion, setConfirmacion] = useState<ConfirmacionPendiente | null>(null);
   const [ejecutandoConfirmacion, setEjecutandoConfirmacion] = useState<boolean>(false);
 
-  // Formulario Deja tu Carta / Nueva Custodia (Flujo en 2 pasos: 1. Código -> 2. Foto con código)
+  // Formulario Deja tu Carta / Nueva Custodia
   const [compradorInput, setCompradorInput] = useState<string>("");
   const [contactoCompradorInput, setContactoCompradorInput] = useState<string>("");
   const [tipoPaqueteInput, setTipoPaqueteInput] = useState<TipoPaqueteCustodia>(
@@ -950,6 +975,23 @@ export default function IntiTechApp() {
   const puedeVerStaff = rol === "trabajador" || rol === "admin";
   const puedeVerAdmin = rol === "admin";
 
+  const sincronizarMetadataCliente = (user: User | null) => {
+    if (!user) return;
+    const meta = (user.user_metadata || {}) as Record<string, unknown>;
+    const nombreMeta = String(meta.nombre_completo || meta.full_name || meta.name || "");
+    const whatsappMeta = String(meta.whatsapp || "");
+    const sedeMeta = meta.sede_preferida === "Lince" ? "Lince" : "Miraflores";
+    setClienteNombrePerfil(nombreMeta);
+    setClienteWhatsappPerfil(whatsappMeta);
+    setClienteSedePreferida(sedeMeta);
+    setOrigenCustodia(sedeMeta);
+  };
+
+  const abrirMiCuenta = (tab: TabMiCuenta = "resumen") => {
+    setTabMiCuenta(tab);
+    setVistaPublica("mi_cuenta");
+  };
+
   const guardarSesionLocal = (cuenta: CuentaStaff | null) => {
     if (typeof window === "undefined") return;
     if (!cuenta) {
@@ -974,14 +1016,14 @@ export default function IntiTechApp() {
     }
   };
 
-  // Auth Cliente: Google OAuth (redirige directo a Deja tu Carta -> Mi Historial)
+  // Auth Cliente: Google OAuth
   const iniciarSesionGoogleCliente = async () => {
     setErrorAuthCliente("");
     setAvisoAuthCliente("");
     setCargandoAuthCliente(true);
     const redirectTo =
       typeof window !== "undefined"
-        ? `${window.location.origin}/?seccion=historial`
+        ? `${window.location.origin}/?seccion=cuenta`
         : undefined;
 
     const { error } = await supabase.auth.signInWithOAuth({
@@ -1023,6 +1065,7 @@ export default function IntiTechApp() {
       if (data.user) {
         setUsuarioCliente(data.user);
         setModoAccesoCliente("correo");
+        sincronizarMetadataCliente(data.user);
       }
       setAvisoAuthCliente(
         "Cuenta creada. Si tu proyecto pide confirmación por correo, revisa tu bandeja."
@@ -1040,9 +1083,70 @@ export default function IntiTechApp() {
       if (data.user) {
         setUsuarioCliente(data.user);
         setModoAccesoCliente("correo");
+        sincronizarMetadataCliente(data.user);
         setAvisoAuthCliente(`Sesión iniciada como ${data.user.email}.`);
       }
     }
+  };
+
+  const guardarPerfilCliente = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!usuarioCliente) return;
+    setErrorPerfilCliente("");
+    setAvisoPerfilCliente("");
+    setGuardandoPerfilCliente(true);
+
+    const { data, error } = await supabase.auth.updateUser({
+      data: {
+        nombre_completo: clienteNombrePerfil.trim(),
+        whatsapp: clienteWhatsappPerfil.trim(),
+        sede_preferida: clienteSedePreferida,
+      },
+    });
+
+    setGuardandoPerfilCliente(false);
+    if (error) {
+      setErrorPerfilCliente(`No se pudo guardar tu perfil: ${error.message}`);
+      return;
+    }
+
+    if (data.user) {
+      setUsuarioCliente(data.user);
+    }
+    setOrigenCustodia(clienteSedePreferida);
+    setAvisoPerfilCliente(
+      "Perfil guardado. Tu sede preferida se usará automáticamente en Deja tu Carta."
+    );
+  };
+
+  const cambiarClaveCliente = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorClaveCliente("");
+    setAvisoClaveCliente("");
+
+    if (clienteNuevaClave.trim().length < 6) {
+      setErrorClaveCliente("La nueva contraseña debe tener al menos 6 caracteres.");
+      return;
+    }
+    if (clienteNuevaClave.trim() !== clienteConfirmarClave.trim()) {
+      setErrorClaveCliente("La nueva contraseña y su confirmación no coinciden.");
+      return;
+    }
+
+    setGuardandoClaveCliente(true);
+    const { error } = await supabase.auth.updateUser({
+      password: clienteNuevaClave.trim(),
+    });
+    setGuardandoClaveCliente(false);
+
+    if (error) {
+      setErrorClaveCliente(`Error al cambiar contraseña: ${error.message}`);
+      return;
+    }
+
+    setClienteNuevaClave("");
+    setClienteConfirmarClave("");
+    setAvisoClaveCliente("Contraseña actualizada correctamente.");
   };
 
   const cerrarSesionCliente = async () => {
@@ -1051,6 +1155,9 @@ export default function IntiTechApp() {
     setModoAccesoCliente("invitado");
     setAvisoAuthCliente("");
     setErrorAuthCliente("");
+    if (vistaPublica === "mi_cuenta") {
+      setVistaPublica("inicio");
+    }
     if (tabModuloPublico === "historial") {
       setTabModuloPublico("preregistro");
     }
@@ -1381,9 +1488,12 @@ export default function IntiTechApp() {
         setCodigoConsulta(pedidoParam.toUpperCase());
         setVistaPublica("custodia_stock");
         setTabModuloPublico("consultar");
+      } else if (seccionParam === "cuenta") {
+        setVistaPublica("mi_cuenta");
+        setTabMiCuenta("resumen");
       } else if (seccionParam === "historial") {
-        setVistaPublica("custodia_stock");
-        setTabModuloPublico("historial");
+        setVistaPublica("mi_cuenta");
+        setTabMiCuenta("custodias");
       }
     }
 
@@ -1393,6 +1503,7 @@ export default function IntiTechApp() {
         setUsuarioCliente(data.user);
         const provider = data.user.app_metadata?.provider;
         setModoAccesoCliente(provider === "google" ? "google" : "correo");
+        sincronizarMetadataCliente(data.user);
       }
     };
     cargarSesionClienteInicial();
@@ -1403,9 +1514,10 @@ export default function IntiTechApp() {
       if (u) {
         const provider = u.app_metadata?.provider;
         setModoAccesoCliente(provider === "google" ? "google" : "correo");
+        sincronizarMetadataCliente(u);
         if (event === "SIGNED_IN") {
-          setVistaPublica("custodia_stock");
-          setTabModuloPublico("historial");
+          setVistaPublica("mi_cuenta");
+          setTabMiCuenta("resumen");
         }
       }
     });
@@ -1549,7 +1661,7 @@ export default function IntiTechApp() {
     }
   };
 
-  // PASO 1: Registra los datos y entrega el código CUST-XXXX para rotular el paquete o producto
+  // PASO 1: Registra los datos y entrega el código CUST-XXXX
   const generarCodigoPreRegistro = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorCustodia("");
@@ -1590,15 +1702,15 @@ export default function IntiTechApp() {
 
     const nombreQuienDeja = cuentaActiva
       ? cuentaActiva.nombre
-      : usuarioCliente?.email
-      ? usuarioCliente.email
-      : "Entrega en tienda";
+      : clienteNombrePerfil.trim() ||
+        usuarioCliente?.email ||
+        "Entrega en tienda";
 
     const payload = {
       codigo: codigoCustodia,
       fecha_registro: new Date(marcaTiempo).toISOString(),
       vendedor: nombreQuienDeja,
-      contacto_vendedor: "No requerido",
+      contacto_vendedor: clienteWhatsappPerfil.trim() || "No requerido",
       comprador: compradorInput.trim(),
       contacto_comprador: contactoCompradorInput.trim() || "No indicado",
       detalle_carta: detalleFormateado,
@@ -1929,6 +2041,27 @@ export default function IntiTechApp() {
       )
     : [];
 
+  const custodiasActivasCliente = historialCliente.filter(
+    (e) => e.estado !== "Entregado"
+  );
+  const custodiasListasCliente = historialCliente.filter(
+    (e) => e.estado === "Listo para recoger"
+  );
+  const custodiasEntregadasCliente = historialCliente.filter(
+    (e) => e.estado === "Entregado"
+  );
+
+  const historialClienteFiltrado = historialCliente.filter((e) => {
+    if (filtroCustodiasCliente === "activas") return e.estado !== "Entregado";
+    if (filtroCustodiasCliente === "listas") return e.estado === "Listo para recoger";
+    if (filtroCustodiasCliente === "entregadas") return e.estado === "Entregado";
+    return true;
+  });
+
+  const codigoIdCliente = usuarioCliente
+    ? `ITC-${usuarioCliente.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`
+    : "";
+
   const encomiendasFiltradas = encomiendas.filter((enc) => {
     const texto = busquedaCustodia.trim().toLowerCase();
     const coincideTexto =
@@ -2056,18 +2189,27 @@ export default function IntiTechApp() {
               {usuarioCliente
                 ? `Sesión activa: ${usuarioCliente.email} (${
                     modoAccesoCliente === "google" ? "Google" : "Correo"
-                  }). Tus envíos se guardan en Mi Historial.`
+                  }). Tus envíos se guardan en Mi Cuenta.`
                 : "Inicia sesión con Google o correo para ver tu historial, o continúa como invitado."}
             </p>
           </div>
           {usuarioCliente && (
-            <button
-              type="button"
-              onClick={cerrarSesionCliente}
-              className="px-3 py-1.5 rounded-lg bg-[#1a1c22] border border-[#2e323c] text-[#9ca3af] hover:text-white font-semibold shrink-0"
-            >
-              Cerrar sesión cliente
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => abrirMiCuenta("resumen")}
+                className="px-3 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold"
+              >
+                Ir a Mi Cuenta
+              </button>
+              <button
+                type="button"
+                onClick={cerrarSesionCliente}
+                className="px-3 py-1.5 rounded-lg bg-[#1a1c22] border border-[#2e323c] text-[#9ca3af] hover:text-white font-semibold"
+              >
+                Cerrar sesión
+              </button>
+            </div>
           )}
         </div>
 
@@ -2232,7 +2374,9 @@ export default function IntiTechApp() {
             </select>
 
             <div>
-              <label className="block text-[11px] text-[#9ca3af] mb-1">Sede donde la dejas (Origen)</label>
+              <label className="block text-[11px] text-[#9ca3af] mb-1">
+                Sede donde la dejas (Origen)
+              </label>
               <select
                 value={origenCustodia}
                 onChange={(e) => setOrigenCustodia(e.target.value as "Miraflores" | "Lince")}
@@ -2244,7 +2388,9 @@ export default function IntiTechApp() {
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#9ca3af] mb-1">Sede donde la recogen (Destino)</label>
+              <label className="block text-[11px] text-[#9ca3af] mb-1">
+                Sede donde la recogen (Destino)
+              </label>
               <select
                 value={destinoCustodia}
                 onChange={(e) => setDestinoCustodia(e.target.value as "Miraflores" | "Lince")}
@@ -3636,24 +3782,39 @@ export default function IntiTechApp() {
                 >
                   Deja tu Carta
                 </button>
+                {usuarioCliente && !cuentaActiva && (
+                  <button
+                    type="button"
+                    onClick={() => abrirMiCuenta("resumen")}
+                    className={`transition ${
+                      vistaPublica === "mi_cuenta"
+                        ? "text-[#4ade80] font-bold"
+                        : "text-[#4ade80]/90 hover:text-[#4ade80]"
+                    }`}
+                  >
+                    Mi Cuenta
+                  </button>
+                )}
               </nav>
 
               <div className="flex items-center gap-2 flex-wrap">
                 {usuarioCliente && !cuentaActiva && (
                   <div className="flex items-center gap-2 bg-[#162920] border border-[#4ade80]/40 rounded-lg px-2.5 py-1.5 text-[11px]">
                     <span className="w-2 h-2 rounded-full bg-[#4ade80] shrink-0" />
-                    <span className="text-white font-semibold max-w-[140px] truncate">
-                      {usuarioCliente.email}
-                    </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setVistaPublica("custodia_stock");
-                        setTabModuloPublico("historial");
-                      }}
+                      onClick={() => abrirMiCuenta("resumen")}
+                      className="text-white font-semibold max-w-[140px] truncate hover:text-[#4ade80]"
+                      title={usuarioCliente.email || "Mi Cuenta"}
+                    >
+                      {clienteNombrePerfil.trim() || usuarioCliente.email}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => abrirMiCuenta("custodias")}
                       className="text-[#4ade80] font-bold hover:underline shrink-0"
                     >
-                      Mi Historial ({historialCliente.length})
+                      ({historialCliente.length})
                     </button>
                     <button
                       type="button"
@@ -4192,14 +4353,10 @@ export default function IntiTechApp() {
                       {usuarioCliente && (
                         <button
                           type="button"
-                          onClick={() => setTabModuloPublico("historial")}
-                          className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
-                            tabModuloPublico === "historial"
-                              ? "bg-[#d4a23c] text-[#121316]"
-                              : "bg-[#0e1014] text-[#9ca3af] border border-[#2a2e39]"
-                          }`}
+                          onClick={() => abrirMiCuenta("custodias")}
+                          className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#162920] border border-[#4ade80]/40 text-[#4ade80] transition hover:bg-[#1e3a2d]"
                         >
-                          Mi Historial ({historialCliente.length})
+                          Mi Cuenta ({historialCliente.length})
                         </button>
                       )}
                     </div>
@@ -4300,58 +4457,6 @@ export default function IntiTechApp() {
                         </p>
                       )}
                     </div>
-                  ) : tabModuloPublico === "historial" ? (
-                    <div className="space-y-3 pt-2 border-t border-[#26251e]">
-                      {!usuarioCliente ? (
-                        renderAccesoClienteBox("bg-[#0e1014]")
-                      ) : historialCliente.length === 0 ? (
-                        <p className="text-xs text-[#9ca3af]">
-                          Aún no tienes custodias vinculadas a {usuarioCliente.email}.
-                        </p>
-                      ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {historialCliente.map((item) => {
-                            const det = analizarDetallePaquete(item.detalleCarta);
-                            return (
-                              <div
-                                key={item.id}
-                                className="bg-[#0e1014] border border-[#262932] rounded-xl p-4 flex items-start justify-between gap-3 text-xs"
-                              >
-                                <div className="space-y-1 min-w-0">
-                                  <span className="font-mono font-bold text-[#e5b54f]">
-                                    #{item.codigo}
-                                  </span>
-                                  <p className="font-bold text-white truncate">
-                                    {det.textoLimpio}
-                                  </p>
-                                  <p className="text-[11px] text-[#9ca3af]">
-                                    {item.origen} → {item.destino} •{" "}
-                                    {new Date(item.fechaRegistro).toLocaleDateString("es-PE")}
-                                  </p>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setCodigoConsulta(item.codigo);
-                                      setTabModuloPublico("consultar");
-                                    }}
-                                    className="text-[11px] text-[#e5b54f] underline"
-                                  >
-                                    Ver QR y seguimiento
-                                  </button>
-                                </div>
-                                <span
-                                  className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
-                                    item.estado
-                                  )}`}
-                                >
-                                  {item.estado}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
                   ) : (
                     <div className="space-y-2">
                       {renderFormularioCustodiaDosPasos("bg-[#0e1014]", false)}
@@ -4371,6 +4476,585 @@ export default function IntiTechApp() {
                 <div className="p-3.5 rounded-lg bg-red-950/70 border border-red-500/40 text-red-200 text-xs">
                   {errorDb}
                 </div>
+              )}
+
+              {vistaPublica === "mi_cuenta" && (
+                <section className="space-y-5">
+                  {!usuarioCliente ? (
+                    <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 space-y-4">
+                      <div>
+                        <h1 className="text-xl font-extrabold text-white">
+                          Mi Cuenta — Inti Tech Coleccionables
+                        </h1>
+                        <p className="text-xs text-[#9ca3af]">
+                          Inicia sesión con Google o tu correo para ver tu resumen, custodias y
+                          preferencias.
+                        </p>
+                      </div>
+                      {renderAccesoClienteBox("bg-[#121316]")}
+                    </div>
+                  ) : (
+                    <>
+                      {/* CABECERA MI CUENTA */}
+                      <div className="bg-gradient-to-r from-[#161920] via-[#1a1813] to-[#161920] border border-[#2f2c22] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-full bg-[#252219] border border-[#d4a23c]/60 flex items-center justify-center text-[#e5b54f] font-black text-base shrink-0">
+                            {(clienteNombrePerfil.trim() || usuarioCliente.email || "IT")
+                              .slice(0, 2)
+                              .toUpperCase()}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h1 className="text-lg sm:text-xl font-black text-white">
+                                {clienteNombrePerfil.trim() || usuarioCliente.email}
+                              </h1>
+                              <span className="px-2 py-0.5 rounded bg-[#121316] border border-[#d4a23c]/40 font-mono text-[10px] font-bold text-[#e5b54f]">
+                                {codigoIdCliente}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#9ca3af]">
+                              {usuarioCliente.email} • Acceso vía{" "}
+                              <strong className="text-[#d1d5db]">
+                                {modoAccesoCliente === "google" ? "Google" : "Correo"}
+                              </strong>{" "}
+                              • Sede preferida:{" "}
+                              <strong className="text-[#4ade80]">
+                                {clienteSedePreferida}
+                              </strong>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setErrorCustodia("");
+                              setCodigoGeneradoPaso1("");
+                              setIdCustodiaPaso1(null);
+                              setOrigenCustodia(clienteSedePreferida);
+                              setVistaPublica("custodia_stock");
+                              setTabModuloPublico("preregistro");
+                            }}
+                            className="px-4 py-2 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs transition"
+                          >
+                            + Dejar nueva carta
+                          </button>
+                          <button
+                            type="button"
+                            onClick={cerrarSesionCliente}
+                            className="px-3.5 py-2 rounded-xl bg-[#121316] border border-[#2e323c] text-[#9ca3af] hover:text-white text-xs font-semibold transition"
+                          >
+                            Cerrar sesión
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* PESTAÑAS MI CUENTA */}
+                      <div className="flex items-center gap-2 flex-wrap border-b border-[#262932] pb-3">
+                        {(
+                          [
+                            { id: "resumen", label: "Resumen" },
+                            {
+                              id: "custodias",
+                              label: `Mis Custodias (${historialCliente.length})`,
+                            },
+                            { id: "compras", label: "Compras y Reservas" },
+                            { id: "perfil", label: "Datos de Perfil" },
+                            { id: "seguridad", label: "Seguridad" },
+                          ] as { id: TabMiCuenta; label: string }[]
+                        ).map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setTabMiCuenta(tab.id)}
+                            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                              tabMiCuenta === tab.id
+                                ? "bg-[#252219] text-[#e5b54f] border border-[#d4a23c]/50"
+                                : "text-[#9ca3af] hover:text-white hover:bg-[#1a1c22]"
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* TAB 1: RESUMEN */}
+                      {tabMiCuenta === "resumen" && (
+                        <div className="space-y-5">
+                          {custodiasListasCliente.length > 0 && (
+                            <div className="bg-[#162920] border border-[#4ade80]/50 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                              <div className="space-y-1">
+                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4ade80] block">
+                                  Listo para recoger en sede
+                                </span>
+                                <h2 className="text-sm sm:text-base font-bold text-white">
+                                  Tienes {custodiasListasCliente.length} envío(s) listo(s) para
+                                  recoger
+                                </h2>
+                                <p className="text-xs text-[#d1d5db]">
+                                  Último código:{" "}
+                                  <strong className="font-mono text-[#e5b54f]">
+                                    #{custodiasListasCliente[0].codigo}
+                                  </strong>{" "}
+                                  en sede{" "}
+                                  <strong>{custodiasListasCliente[0].destino}</strong> (
+                                  {CONFIG_SEDES[custodiasListasCliente[0].destino].direccion})
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setQrCustodiaModal(custodiasListasCliente[0])}
+                                className="px-4 py-2.5 rounded-xl bg-[#4ade80] hover:brightness-110 text-[#0c1a12] font-extrabold text-xs shrink-0"
+                              >
+                                Ver Ticket QR
+                              </button>
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-4">
+                              <span className="text-xs text-[#9ca3af] block">
+                                Custodias activas
+                              </span>
+                              <span className="text-3xl font-black text-[#e5b54f] mt-1 block">
+                                {custodiasActivasCliente.length}
+                              </span>
+                            </div>
+                            <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-4">
+                              <span className="text-xs text-[#9ca3af] block">
+                                Listas para recoger
+                              </span>
+                              <span className="text-3xl font-black text-[#4ade80] mt-1 block">
+                                {custodiasListasCliente.length}
+                              </span>
+                            </div>
+                            <div className="bg-[#181a1f] border border-[#2a2d35] rounded-xl p-4">
+                              <span className="text-xs text-[#9ca3af] block">
+                                Total histórico de envíos
+                              </span>
+                              <span className="text-3xl font-black text-white mt-1 block">
+                                {historialCliente.length}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-5 space-y-3">
+                            <h3 className="text-sm font-bold text-white">Accesos rápidos</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setErrorCustodia("");
+                                  setCodigoGeneradoPaso1("");
+                                  setIdCustodiaPaso1(null);
+                                  setOrigenCustodia(clienteSedePreferida);
+                                  setVistaPublica("custodia_stock");
+                                  setTabModuloPublico("preregistro");
+                                }}
+                                className="p-4 rounded-xl bg-[#121316] border border-[#2e323c] hover:border-[#d4a23c]/60 text-left space-y-1 transition"
+                              >
+                                <span className="text-xs font-extrabold text-[#e5b54f] block">
+                                  Registrar nueva carta / paquete
+                                </span>
+                                <span className="text-[11px] text-[#9ca3af] block">
+                                  Genera tu código CUST-XXXX y QR en 2 pasos.
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setVistaPublica("tienda")}
+                                className="p-4 rounded-xl bg-[#121316] border border-[#2e323c] hover:border-[#d4a23c]/60 text-left space-y-1 transition"
+                              >
+                                <span className="text-xs font-extrabold text-white block">
+                                  Ir al catálogo de singles
+                                </span>
+                                <span className="text-[11px] text-[#9ca3af] block">
+                                  Revisa stock en Miraflores y Lince.
+                                </span>
+                              </button>
+                              <a
+                                href={construirUrlWhatsapp(
+                                  CONFIG_SEDES[clienteSedePreferida].whatsapp,
+                                  `Hola Inti Tech ${clienteSedePreferida}, soy ${
+                                    clienteNombrePerfil.trim() || usuarioCliente.email
+                                  } (${codigoIdCliente}). Quisiera hacer una consulta.`
+                                )}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="p-4 rounded-xl bg-[#163826] border border-[#25d366]/40 hover:bg-[#1e4d34] text-left space-y-1 transition"
+                              >
+                                <span className="text-xs font-extrabold text-[#4ade80] block">
+                                  Consultar por WhatsApp
+                                </span>
+                                <span className="text-[11px] text-[#d1d5db] block">
+                                  Atención directa de sede {clienteSedePreferida}.
+                                </span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* TAB 2: MIS CUSTODIAS */}
+                      {tabMiCuenta === "custodias" && (
+                        <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-5 space-y-4">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                              <h2 className="text-base font-bold text-white">
+                                Historial de Custodias
+                              </h2>
+                              <p className="text-xs text-[#9ca3af]">
+                                Todos los paquetes registrados con tu cuenta {usuarioCliente.email}.
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {(
+                                [
+                                  { id: "todas", label: `Todas (${historialCliente.length})` },
+                                  {
+                                    id: "activas",
+                                    label: `Activas (${custodiasActivasCliente.length})`,
+                                  },
+                                  {
+                                    id: "listas",
+                                    label: `Listas (${custodiasListasCliente.length})`,
+                                  },
+                                  {
+                                    id: "entregadas",
+                                    label: `Entregadas (${custodiasEntregadasCliente.length})`,
+                                  },
+                                ] as const
+                              ).map((f) => (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  onClick={() => setFiltroCustodiasCliente(f.id)}
+                                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                                    filtroCustodiasCliente === f.id
+                                      ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
+                                      : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
+                                  }`}
+                                >
+                                  {f.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {historialClienteFiltrado.length === 0 ? (
+                            <div className="bg-[#121316] border border-[#262932] rounded-xl p-8 text-center space-y-3">
+                              <p className="text-xs text-[#9ca3af]">
+                                No hay custodias en este filtro todavía.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOrigenCustodia(clienteSedePreferida);
+                                  setVistaPublica("custodia_stock");
+                                  setTabModuloPublico("preregistro");
+                                }}
+                                className="px-4 py-2 rounded-lg bg-[#d4a23c] text-[#121316] font-extrabold text-xs"
+                              >
+                                Registrar mi primera custodia
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {historialClienteFiltrado.map((item) => {
+                                const det = analizarDetallePaquete(item.detalleCarta);
+                                const linkSeguimiento = `${origenAppUrl}/?pedido=${encodeURIComponent(
+                                  item.codigo
+                                )}`;
+                                return (
+                                  <div
+                                    key={item.id}
+                                    className="bg-[#121316] border border-[#262932] rounded-xl p-4 flex flex-col justify-between gap-3 text-xs"
+                                  >
+                                    <div className="flex items-start justify-between gap-3">
+                                      <div className="flex items-start gap-3 min-w-0">
+                                        {item.fotoUrl ? (
+                                          <img
+                                            src={item.fotoUrl}
+                                            alt={item.codigo}
+                                            onClick={() =>
+                                              setFotoModalUrl(item.fotoUrl || null)
+                                            }
+                                            className="w-12 h-14 object-cover rounded-lg border border-[#d4a23c]/50 cursor-pointer shrink-0"
+                                          />
+                                        ) : (
+                                          <div className="w-12 h-14 rounded-lg bg-[#181a1f] border border-[#2a2d35] flex items-center justify-center text-[9px] text-[#6b7280] shrink-0">
+                                            Sin foto
+                                          </div>
+                                        )}
+                                        <div className="space-y-1 min-w-0">
+                                          <span className="font-mono font-bold text-[#e5b54f] block">
+                                            #{item.codigo}
+                                          </span>
+                                          <p className="font-bold text-white truncate">
+                                            {det.textoLimpio}
+                                          </p>
+                                          <p className="text-[11px] text-[#9ca3af]">
+                                            {item.origen} → {item.destino}
+                                          </p>
+                                          <p className="text-[10px] text-[#6b7280]">
+                                            Recoge: {item.comprador} •{" "}
+                                            {new Date(item.fechaRegistro).toLocaleDateString(
+                                              "es-PE"
+                                            )}
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <span
+                                        className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
+                                          item.estado
+                                        )}`}
+                                      >
+                                        {item.estado}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#23262f]">
+                                      <button
+                                        type="button"
+                                        onClick={() => setQrCustodiaModal(item)}
+                                        className="px-3 py-1.5 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-[11px]"
+                                      >
+                                        Ver QR
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          navigator.clipboard?.writeText(linkSeguimiento)
+                                        }
+                                        className="px-3 py-1.5 rounded-lg bg-[#252219] border border-[#d4a23c]/40 text-[#e5b54f] font-bold text-[11px]"
+                                      >
+                                        Copiar enlace
+                                      </button>
+                                      <a
+                                        href={construirUrlWhatsapp(
+                                          CONFIG_SEDES[item.destino].whatsapp,
+                                          `Hola Inti Tech ${item.destino}, consulto por mi custodia #${item.codigo} (${det.textoLimpio}) en estado "${item.estado}".`
+                                        )}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="px-3 py-1.5 rounded-lg bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-[11px]"
+                                      >
+                                        WhatsApp
+                                      </a>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* TAB 3: COMPRAS Y RESERVAS */}
+                      {tabMiCuenta === "compras" && (
+                        <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 text-center space-y-3">
+                          <span className="inline-block px-3 py-1 rounded-full bg-[#252219] border border-[#d4a23c]/40 text-[10px] font-extrabold uppercase tracking-wider text-[#e5b54f]">
+                            Próximamente conectado a pedidos
+                          </span>
+                          <h2 className="text-base font-bold text-white">
+                            Aún no tienes compras o reservas registradas
+                          </h2>
+                          <p className="text-xs text-[#9ca3af] max-w-md mx-auto">
+                            Por ahora las reservas de singles y productos se coordinan directo por
+                            WhatsApp desde el catálogo. Pronto aparecerán aquí con su estado.
+                          </p>
+                          <div className="flex justify-center gap-2.5 pt-2 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => setVistaPublica("tienda")}
+                              className="px-4 py-2 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs"
+                            >
+                              Explorar Catálogo
+                            </button>
+                            <a
+                              href={WHATSAPP_GENERAL_URL}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-4 py-2 rounded-xl bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-extrabold text-xs"
+                            >
+                              Consultar pedido por WhatsApp
+                            </a>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* TAB 4: DATOS DE PERFIL */}
+                      {tabMiCuenta === "perfil" && (
+                        <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 max-w-xl space-y-4">
+                          <div>
+                            <h2 className="text-base font-bold text-white">
+                              Datos de Perfil
+                            </h2>
+                            <p className="text-xs text-[#9ca3af]">
+                              Guarda tu sede preferida y WhatsApp para agilizar tus futuros envíos
+                              en Deja tu Carta.
+                            </p>
+                          </div>
+
+                          <form onSubmit={guardarPerfilCliente} className="space-y-3 text-xs">
+                            <div>
+                              <label className="block text-[#9ca3af] mb-1">
+                                Correo electrónico (no editable)
+                              </label>
+                              <input
+                                type="email"
+                                value={usuarioCliente.email || ""}
+                                disabled
+                                className="w-full bg-[#121316]/60 border border-[#262932] rounded-xl px-3.5 py-2.5 text-[#9ca3af] cursor-not-allowed"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[#9ca3af] mb-1">
+                                Nombre completo
+                              </label>
+                              <input
+                                type="text"
+                                placeholder="Tu nombre y apellido"
+                                value={clienteNombrePerfil}
+                                onChange={(e) => setClienteNombrePerfil(e.target.value)}
+                                className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[#9ca3af] mb-1">
+                                Número de WhatsApp
+                              </label>
+                              <input
+                                type="text"
+                                placeholder="Ej. 989826899"
+                                value={clienteWhatsappPerfil}
+                                onChange={(e) => setClienteWhatsappPerfil(e.target.value)}
+                                className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[#9ca3af] mb-1">
+                                Sede preferida
+                              </label>
+                              <select
+                                value={clienteSedePreferida}
+                                onChange={(e) =>
+                                  setClienteSedePreferida(
+                                    e.target.value as "Miraflores" | "Lince"
+                                  )
+                                }
+                                className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
+                              >
+                                <option value="Miraflores">
+                                  Sede Miraflores ({CONFIG_SEDES.Miraflores.direccion})
+                                </option>
+                                <option value="Lince">
+                                  Sede Lince ({CONFIG_SEDES.Lince.direccion})
+                                </option>
+                              </select>
+                            </div>
+
+                            {errorPerfilCliente && (
+                              <p className="text-red-400 text-xs">{errorPerfilCliente}</p>
+                            )}
+                            {avisoPerfilCliente && (
+                              <p className="text-[#4ade80] text-xs">{avisoPerfilCliente}</p>
+                            )}
+
+                            <button
+                              type="submit"
+                              disabled={guardandoPerfilCliente}
+                              className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold transition"
+                            >
+                              {guardandoPerfilCliente ? "Guardando..." : "Guardar Perfil"}
+                            </button>
+                          </form>
+                        </div>
+                      )}
+
+                      {/* TAB 5: SEGURIDAD */}
+                      {tabMiCuenta === "seguridad" && (
+                        <div className="bg-[#181a1f] border border-[#2a2d35] rounded-2xl p-6 max-w-xl space-y-4">
+                          <div>
+                            <h2 className="text-base font-bold text-white">Seguridad</h2>
+                            <p className="text-xs text-[#9ca3af]">
+                              Método de acceso actual:{" "}
+                              <strong className="text-white">
+                                {modoAccesoCliente === "google"
+                                  ? "Cuenta de Google"
+                                  : "Correo y contraseña"}
+                              </strong>
+                            </p>
+                          </div>
+
+                          {modoAccesoCliente === "google" ? (
+                            <div className="bg-[#121316] border border-[#2c3852] rounded-xl p-4 text-xs text-[#d1d5db] leading-relaxed">
+                              Iniciaste sesión con <strong>Google</strong>; tu contraseña y
+                              verificación en 2 pasos se gestionan directamente desde tu cuenta de
+                              Google.
+                            </div>
+                          ) : (
+                            <form onSubmit={cambiarClaveCliente} className="space-y-3 text-xs">
+                              <div>
+                                <label className="block text-[#9ca3af] mb-1">
+                                  Nueva contraseña (mínimo 6 caracteres)
+                                </label>
+                                <input
+                                  type="password"
+                                  value={clienteNuevaClave}
+                                  onChange={(e) => setClienteNuevaClave(e.target.value)}
+                                  className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[#9ca3af] mb-1">
+                                  Confirmar nueva contraseña
+                                </label>
+                                <input
+                                  type="password"
+                                  value={clienteConfirmarClave}
+                                  onChange={(e) => setClienteConfirmarClave(e.target.value)}
+                                  className="w-full bg-[#121316] border border-[#2e323c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#d4a23c]"
+                                />
+                              </div>
+
+                              {errorClaveCliente && (
+                                <p className="text-red-400 text-xs">{errorClaveCliente}</p>
+                              )}
+                              {avisoClaveCliente && (
+                                <p className="text-[#4ade80] text-xs">{avisoClaveCliente}</p>
+                              )}
+
+                              <button
+                                type="submit"
+                                disabled={guardandoClaveCliente}
+                                className="px-5 py-2.5 rounded-xl bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold transition"
+                              >
+                                {guardandoClaveCliente
+                                  ? "Actualizando..."
+                                  : "Cambiar contraseña"}
+                              </button>
+                            </form>
+                          )}
+
+                          <div className="pt-3 border-t border-[#262932]">
+                            <button
+                              type="button"
+                              onClick={cerrarSesionCliente}
+                              className="px-4 py-2 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 hover:text-white text-xs font-bold transition"
+                            >
+                              Cerrar sesión en este dispositivo
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </section>
               )}
 
               {vistaPublica === "tienda" && (
@@ -4634,14 +5318,10 @@ export default function IntiTechApp() {
                       {usuarioCliente && (
                         <button
                           type="button"
-                          onClick={() => setTabModuloPublico("historial")}
-                          className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
-                            tabModuloPublico === "historial"
-                              ? "bg-[#d4a23c] text-[#121316]"
-                              : "bg-[#121316] text-[#9ca3af] border border-[#2e323c]"
-                          }`}
+                          onClick={() => abrirMiCuenta("custodias")}
+                          className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#162920] border border-[#4ade80]/40 text-[#4ade80] transition hover:bg-[#1e3a2d]"
                         >
-                          Mi Historial ({historialCliente.length})
+                          Mi Cuenta ({historialCliente.length})
                         </button>
                       )}
                     </div>
@@ -4741,58 +5421,6 @@ export default function IntiTechApp() {
                         </p>
                       )}
                     </div>
-                  ) : tabModuloPublico === "historial" ? (
-                    <div className="space-y-3">
-                      {!usuarioCliente ? (
-                        renderAccesoClienteBox("bg-[#121316]")
-                      ) : historialCliente.length === 0 ? (
-                        <p className="text-xs text-[#9ca3af]">
-                          Aún no tienes custodias vinculadas a {usuarioCliente.email}.
-                        </p>
-                      ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {historialCliente.map((item) => {
-                            const det = analizarDetallePaquete(item.detalleCarta);
-                            return (
-                              <div
-                                key={item.id}
-                                className="bg-[#121316] border border-[#262932] rounded-xl p-4 flex items-start justify-between gap-3 text-xs"
-                              >
-                                <div className="space-y-1 min-w-0">
-                                  <span className="font-mono font-bold text-[#e5b54f]">
-                                    #{item.codigo}
-                                  </span>
-                                  <p className="font-bold text-white truncate">
-                                    {det.textoLimpio}
-                                  </p>
-                                  <p className="text-[11px] text-[#9ca3af]">
-                                    {item.origen} → {item.destino} •{" "}
-                                    {new Date(item.fechaRegistro).toLocaleDateString("es-PE")}
-                                  </p>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setCodigoConsulta(item.codigo);
-                                      setTabModuloPublico("consultar");
-                                    }}
-                                    className="text-[11px] text-[#e5b54f] underline"
-                                  >
-                                    Ver QR y seguimiento
-                                  </button>
-                                </div>
-                                <span
-                                  className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border shrink-0 ${badgeEstadoTabla(
-                                    item.estado
-                                  )}`}
-                                >
-                                  {item.estado}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
                   ) : (
                     <div className="space-y-2">
                       {renderFormularioCustodiaDosPasos("bg-[#121316]", false)}
@@ -4852,6 +5480,80 @@ export default function IntiTechApp() {
       {/* ==============================================================
          MODALES COMPARTIDOS
          ============================================================== */}
+      {qrCustodiaModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+          onClick={() => setQrCustodiaModal(null)}
+        >
+          <div
+            className="bg-[#181a1f] border border-[#d4a23c]/50 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-mono font-bold text-[#e5b54f]">
+                TICKET #{qrCustodiaModal.codigo}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQrCustodiaModal(null)}
+                className="text-xs text-[#9ca3af] hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="bg-white p-3 rounded-xl inline-block mx-auto">
+              <QRCodeSVG
+                value={`${origenAppUrl}/?pedido=${encodeURIComponent(
+                  qrCustodiaModal.codigo
+                )}`}
+                size={180}
+                bgColor="#ffffff"
+                fgColor="#000000"
+              />
+            </div>
+
+            <div className="space-y-1 text-xs">
+              <p className="font-bold text-white">
+                {analizarDetallePaquete(qrCustodiaModal.detalleCarta).textoLimpio}
+              </p>
+              <p className="text-[#9ca3af]">
+                {qrCustodiaModal.origen} → {qrCustodiaModal.destino}
+              </p>
+              <span
+                className={`inline-block mt-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border ${badgeEstadoTabla(
+                  qrCustodiaModal.estado
+                )}`}
+              >
+                {qrCustodiaModal.estado}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const link = `${origenAppUrl}/?pedido=${encodeURIComponent(
+                    qrCustodiaModal.codigo
+                  )}`;
+                  navigator.clipboard?.writeText(link);
+                }}
+                className="py-2 rounded-lg bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-extrabold text-xs"
+              >
+                Copiar enlace
+              </button>
+              <button
+                type="button"
+                onClick={() => setQrCustodiaModal(null)}
+                className="py-2 rounded-lg bg-[#121316] border border-[#2e323c] text-[#9ca3af] hover:text-white text-xs font-bold"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {modalLoginOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
@@ -5179,25 +5881,23 @@ export default function IntiTechApp() {
           onClick={() => setFotoModalUrl(null)}
         >
           <div
-            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl max-w-lg w-full p-4 space-y-3"
+            className="bg-[#181a1f] border border-[#2e323c] rounded-2xl p-4 max-w-2xl w-full space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center">
-              <span className="text-xs font-bold text-[#e5b54f]">
-                Evidencia fotográfica de custodia
-              </span>
+              <span className="text-xs font-bold text-[#e5b54f]">Evidencia Fotográfica</span>
               <button
                 type="button"
                 onClick={() => setFotoModalUrl(null)}
                 className="text-xs text-[#9ca3af] hover:text-white"
               >
-                ✕ Cerrar
+                Cerrar ✕
               </button>
             </div>
             <img
               src={fotoModalUrl}
               alt="Evidencia ampliada"
-              className="w-full max-h-[75vh] object-contain rounded-lg bg-black"
+              className="w-full max-h-[75vh] object-contain rounded-lg bg-[#0c0d10]"
             />
           </div>
         </div>
