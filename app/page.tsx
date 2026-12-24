@@ -473,6 +473,21 @@ const TORNEOS_INICIALES: NoticiaTorneo[] = [
   },
 ];
 
+function leerSesionStaffStorage(): CuentaStaff | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as CuentaStaff;
+    if (parsed?.usuario && parsed?.activo !== false) {
+      return parsed;
+    }
+  } catch {
+    window.localStorage.removeItem(SESSION_STORAGE_KEY);
+  }
+  return null;
+}
+
 function limpiarTelefonoPeru(telefono: string): string {
   const soloDigitos = telefono.replace(/\D/g, "");
   if (!soloDigitos) return CONFIG_SEDES.Miraflores.whatsapp;
@@ -521,20 +536,17 @@ function ReproductorFacebook({ entrada }: { entrada: string }) {
   if (!src) return null;
 
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-[#2c3344] bg-white">
-      <div className="min-w-[300px] max-w-[500px] mx-auto">
-        <iframe
-          src={src}
-          title="Publicación de Facebook Inti Tech Coleccionables"
-          width="500"
-          height="601"
-          style={{ border: "none", overflow: "hidden", width: "100%" }}
-          scrolling="no"
-          frameBorder={0}
-          allowFullScreen
-          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-        />
-      </div>
+    <div className="w-full overflow-hidden rounded-lg border border-[#2c3344] bg-white">
+      <iframe
+        src={src}
+        title="Publicación de Facebook Inti Tech Coleccionables"
+        className="w-full h-[540px] sm:h-[600px] block"
+        style={{ border: "none", overflow: "hidden" }}
+        scrolling="no"
+        frameBorder={0}
+        allowFullScreen
+        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+      />
     </div>
   );
 }
@@ -545,14 +557,17 @@ function ReproductorTikTok({ url }: { url: string }) {
   const videoId = extraerIdTikTok(url);
 
   useEffect(() => {
+    const controller = new AbortController();
     let activo = true;
+
     const cargarEmbed = async () => {
       setCargandoEmbed(true);
       setEmbedHtml("");
 
       try {
         const res = await fetch(
-          `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`
+          `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`,
+          { signal: controller.signal }
         );
         if (!res.ok) throw new Error("oEmbed no disponible");
         const data = await res.json();
@@ -581,6 +596,7 @@ function ReproductorTikTok({ url }: { url: string }) {
     cargarEmbed();
     return () => {
       activo = false;
+      controller.abort();
     };
   }, [url]);
 
@@ -663,7 +679,9 @@ function ImagenCartaOficial({
   const [buscando, setBuscando] = useState<boolean>(true);
 
   useEffect(() => {
+    const controller = new AbortController();
     let activo = true;
+
     const buscarImagen = async () => {
       setBuscando(true);
       setUrlImagen(null);
@@ -677,7 +695,8 @@ function ImagenCartaOficial({
           const res = await fetch(
             `https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(
               carta.nombre
-            )}`
+            )}`,
+            { signal: controller.signal }
           );
           if (res.ok) {
             const data = await res.json();
@@ -696,7 +715,8 @@ function ImagenCartaOficial({
           const res = await fetch(
             `https://api.tcgdex.net/v2/en/cards?name=${encodeURIComponent(
               nombreLimpio || carta.nombre
-            )}`
+            )}`,
+            { signal: controller.signal }
           );
           if (res.ok) {
             const data = await res.json();
@@ -708,7 +728,7 @@ function ImagenCartaOficial({
           }
         }
       } catch {
-        // Mantiene respaldo visual
+        // Mantiene respaldo visual o abortado por cambio rápido
       } finally {
         if (activo) {
           setUrlImagen(encontrada);
@@ -720,6 +740,7 @@ function ImagenCartaOficial({
     buscarImagen();
     return () => {
       activo = false;
+      controller.abort();
     };
   }, [carta.juego, carta.nombre, compacta]);
 
@@ -1192,9 +1213,9 @@ export default function IntiTechApp() {
     setAvisoAuthCliente("");
 
     const emailLimpio = correoClienteInput.trim();
-    const passLimpio = claveClienteInput.trim();
+    const passLimpia = claveClienteInput.trim();
 
-    if (!emailLimpio || passLimpio.length < 6) {
+    if (!emailLimpio || passLimpia.length < 6) {
       setErrorAuthCliente(
         "Ingresa un correo válido y una contraseña de al menos 6 caracteres."
       );
@@ -1205,7 +1226,7 @@ export default function IntiTechApp() {
     if (modoAuthCorreo === "registro") {
       const { data, error } = await supabase.auth.signUp({
         email: emailLimpio,
-        password: passLimpio,
+        password: passLimpia,
       });
       setCargandoAuthCliente(false);
       if (error) {
@@ -1223,7 +1244,7 @@ export default function IntiTechApp() {
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: emailLimpio,
-        password: passLimpio,
+        password: passLimpia,
       });
       setCargandoAuthCliente(false);
       if (error) {
@@ -1322,8 +1343,8 @@ export default function IntiTechApp() {
     mostrarToast("Sesión de cliente cerrada");
   };
 
-  const sincronizarCuentaEnDb = async (cuenta: CuentaStaff) => {
-    await supabase.from("cuentas_staff").upsert(
+  const sincronizarCuentaEnDb = async (cuenta: CuentaStaff): Promise<boolean> => {
+    const { error } = await supabase.from("cuentas_staff").upsert(
       [
         {
           id: cuenta.id,
@@ -1339,6 +1360,12 @@ export default function IntiTechApp() {
       ],
       { onConflict: "usuario" }
     );
+
+    if (error) {
+      mostrarToast(`No se pudo sincronizar en DB: ${error.message}`);
+      return false;
+    }
+    return true;
   };
 
   const iniciarSesionStaff = async (e: React.FormEvent) => {
@@ -1472,8 +1499,12 @@ export default function IntiTechApp() {
     guardarSesionLocal(actualizada);
     setNuevaClavePerfil("");
     setConfirmarClavePerfil("");
-    setAvisoPerfil("Perfil y contraseña actualizados.");
-    await sincronizarCuentaEnDb(actualizada);
+    const ok = await sincronizarCuentaEnDb(actualizada);
+    setAvisoPerfil(
+      ok
+        ? "Perfil y contraseña actualizados."
+        : "Actualizado en sesión local; revisa permisos de DB."
+    );
   };
 
   const crearCuentaDesdeAdmin = async (e: React.FormEvent) => {
@@ -1512,8 +1543,12 @@ export default function IntiTechApp() {
     setNuevoUsuarioStaff("");
     setNuevoNombreStaff("");
     setNuevoPasswordStaff("inti123");
-    setAvisoCuentaAdmin(`Cuenta "${nuevaCuenta.usuario}" creada.`);
-    await sincronizarCuentaEnDb(nuevaCuenta);
+    const ok = await sincronizarCuentaEnDb(nuevaCuenta);
+    setAvisoCuentaAdmin(
+      ok
+        ? `Cuenta "${nuevaCuenta.usuario}" creada.`
+        : `Cuenta "${nuevaCuenta.usuario}" creada en memoria (error al guardar en DB).`
+    );
   };
 
   const cambiarClaveCuentaAdmin = async (id: string, nuevaClave: string) => {
@@ -1528,8 +1563,12 @@ export default function IntiTechApp() {
       setCuentaActiva(actualizada);
       guardarSesionLocal(actualizada);
     }
-    setAvisoCuentaAdmin(`Contraseña de ${objetivo.usuario} actualizada.`);
-    await sincronizarCuentaEnDb(actualizada);
+    const ok = await sincronizarCuentaEnDb(actualizada);
+    setAvisoCuentaAdmin(
+      ok
+        ? `Contraseña de ${objetivo.usuario} actualizada.`
+        : `Clave cambiada en memoria para ${objetivo.usuario} (error en DB).`
+    );
   };
 
   const alternarEstadoCuentaAdmin = async (id: string) => {
@@ -1540,12 +1579,14 @@ export default function IntiTechApp() {
     setCuentasStaff((prev) =>
       prev.map((c) => (c.id === id ? actualizada : c))
     );
+    const ok = await sincronizarCuentaEnDb(actualizada);
     setAvisoCuentaAdmin(
-      `Cuenta ${objetivo.usuario} marcada como ${
-        actualizada.activo ? "ACTIVA" : "SUSPENDIDA"
-      }.`
+      ok
+        ? `Cuenta ${objetivo.usuario} marcada como ${
+            actualizada.activo ? "ACTIVA" : "SUSPENDIDA"
+          }.`
+        : `Estado actualizado en memoria para ${objetivo.usuario} (error en DB).`
     );
-    await sincronizarCuentaEnDb(actualizada);
   };
 
   const publicarTorneoRedes = async (e: React.FormEvent) => {
@@ -1648,11 +1689,15 @@ export default function IntiTechApp() {
 
   useEffect(() => {
     setAhoraMs(Date.now());
-    let sesionStaffActiva: CuentaStaff | null = null;
 
     const aplicarParametrosUrl = () => {
       if (typeof window === "undefined") return;
       setOrigenAppUrl(window.location.origin);
+
+      const sesionStaffActiva = leerSesionStaffStorage();
+      if (sesionStaffActiva) {
+        setCuentaActiva(sesionStaffActiva);
+      }
 
       const params = new URLSearchParams(window.location.search);
       const pedidoParam = params.get("pedido");
@@ -1699,18 +1744,6 @@ export default function IntiTechApp() {
     };
 
     if (typeof window !== "undefined") {
-      const sesionGuardada = window.localStorage.getItem(SESSION_STORAGE_KEY);
-      if (sesionGuardada) {
-        try {
-          const parsed = JSON.parse(sesionGuardada) as CuentaStaff;
-          if (parsed?.usuario && parsed?.activo !== false) {
-            sesionStaffActiva = parsed;
-            setCuentaActiva(parsed);
-          }
-        } catch {
-          window.localStorage.removeItem(SESSION_STORAGE_KEY);
-        }
-      }
       aplicarParametrosUrl();
       window.addEventListener("popstate", aplicarParametrosUrl);
     }
@@ -1735,9 +1768,17 @@ export default function IntiTechApp() {
           setModoAccesoCliente(provider === "google" ? "google" : "correo");
           sincronizarMetadataCliente(u);
           if (event === "SIGNED_IN") {
-            setVistaPublica("mi_cuenta");
-            setTabMiCuenta("resumen");
-            sincronizarUrl("mi_cuenta", "resumen");
+            const params =
+              typeof window !== "undefined"
+                ? new URLSearchParams(window.location.search)
+                : null;
+            const vinoDeOAuth = params?.get("vista") === "mi_cuenta";
+            if (vinoDeOAuth || modalLoginOpen) {
+              setModalLoginOpen(false);
+              setVistaPublica("mi_cuenta");
+              setTabMiCuenta("resumen");
+              sincronizarUrl("mi_cuenta", "resumen");
+            }
           }
         }
       }
@@ -1864,7 +1905,7 @@ export default function IntiTechApp() {
       authListener?.subscription.unsubscribe();
       window.removeEventListener("popstate", aplicarParametrosUrl);
     };
-  }, []);
+  }, [modalLoginOpen]);
 
   const cartasFiltradas = cartas.filter((c) => {
     const coincideJuego = juegoFiltro === "todos" || c.juego === juegoFiltro;
@@ -1905,9 +1946,7 @@ export default function IntiTechApp() {
     setErrorCustodia("");
 
     if (!compradorInput.trim()) {
-      setErrorCustodia(
-        "Completa el nombre de quien recoge la carta o paquete."
-      );
+      setErrorCustodia("Completa el nombre de quien recoge la carta o paquete.");
       return;
     }
 
@@ -2214,6 +2253,13 @@ export default function IntiTechApp() {
     const borrador = borradoresCartas[id];
     if (!original || !borrador) return;
 
+    if (id < 0) {
+      setErrorAdminCarta(
+        "Las cartas demo son de solo lectura y no se guardan en Supabase."
+      );
+      return;
+    }
+
     pedirConfirmacion(
       `Guardar cambios en "${original.nombre}": Precio S/. ${borrador.precio.toFixed(
         2
@@ -2221,23 +2267,21 @@ export default function IntiTechApp() {
         borrador.condicion
       }`,
       async () => {
-        if (id > 0) {
-          const { error } = await supabase
-            .from("cartas")
-            .update({
-              precio: borrador.precio,
-              miraflores: borrador.miraflores,
-              lince: borrador.lince,
-              condicion: borrador.condicion,
-            })
-            .eq("id", id);
+        const { error } = await supabase
+          .from("cartas")
+          .update({
+            precio: borrador.precio,
+            miraflores: borrador.miraflores,
+            lince: borrador.lince,
+            condicion: borrador.condicion,
+          })
+          .eq("id", id);
 
-          if (error) {
-            setErrorAdminCarta(
-              `Error guardando cambio en catálogo: ${error.message}`
-            );
-            return;
-          }
+        if (error) {
+          setErrorAdminCarta(
+            `Error guardando cambio en catálogo: ${error.message}`
+          );
+          return;
         }
 
         setCartas((prev) =>
@@ -2493,23 +2537,23 @@ export default function IntiTechApp() {
   const renderAccesoClienteBox = (bgInputClass: string) => {
     return (
       <div
-        className={`${bgInputClass} border border-[#2a2e38] rounded-lg p-4 space-y-3 text-xs`}
+        className={`${bgInputClass} border border-[#2a2e38] rounded-lg p-5 space-y-4 text-xs`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex flex-col gap-2">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4a23c] block">
-              Acceso de Cliente (Opcional para guardar tu historial)
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#d4a23c] block mb-1">
+              Acceso de Cliente
             </span>
-            <p className="text-[#d1d5db]">
+            <p className="text-[#d1d5db] leading-relaxed">
               {usuarioCliente
                 ? `Sesión activa: ${usuarioCliente.email} (${
                     modoAccesoCliente === "google" ? "Google" : "Correo"
                   }).`
-                : "Inicia sesión con Google o correo para ver tu historial, o continúa como invitado."}
+                : "Inicia sesión con Google o correo para guardar tu historial, o continúa como invitado."}
             </p>
           </div>
           {usuarioCliente && (
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => abrirMiCuenta("resumen")}
@@ -2528,51 +2572,51 @@ export default function IntiTechApp() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="space-y-2.5">
           <button
             type="button"
             disabled={cargandoAuthCliente}
             onClick={iniciarSesionGoogleCliente}
-            className="px-3.5 py-2 rounded-md bg-white text-[#121316] hover:bg-[#e5e7eb] font-bold transition"
+            className="w-full py-2.5 px-4 rounded-md bg-white text-[#121316] hover:bg-[#e5e7eb] font-bold transition"
           >
-            {cargandoAuthCliente
-              ? "Conectando..."
-              : "Continuar con Google"}
+            {cargandoAuthCliente ? "Conectando..." : "Continuar con Google"}
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setModoAccesoCliente("correo");
-              setErrorAuthCliente("");
-              setAvisoAuthCliente("");
-            }}
-            className={`px-3.5 py-2 rounded-md border font-bold transition ${
-              modoAccesoCliente === "correo"
-                ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
-                : "bg-[#121316] border-[#2e323c] text-[#d1d5db] hover:text-white"
-            }`}
-          >
-            Correo y contraseña
-          </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setModoAccesoCliente("correo");
+                setErrorAuthCliente("");
+                setAvisoAuthCliente("");
+              }}
+              className={`py-2.5 px-3.5 rounded-md border font-bold transition ${
+                modoAccesoCliente === "correo"
+                  ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
+                  : "bg-[#121316] border-[#2e323c] text-[#d1d5db] hover:text-white"
+              }`}
+            >
+              Correo y contraseña
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setModoAccesoCliente("invitado");
-              setErrorAuthCliente("");
-              setAvisoAuthCliente(
-                "Modo invitado activo: se generará tu código QR sin cuenta."
-              );
-            }}
-            className={`px-3.5 py-2 rounded-md border font-bold transition ${
-              modoAccesoCliente === "invitado" && !usuarioCliente
-                ? "bg-[#1a1e28] border-[#4b5563] text-[#e5e7eb]"
-                : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
-            }`}
-          >
-            Invitado
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModoAccesoCliente("invitado");
+                setErrorAuthCliente("");
+                setAvisoAuthCliente(
+                  "Modo invitado activo: se generará tu código QR sin cuenta."
+                );
+              }}
+              className={`py-2.5 px-3.5 rounded-md border font-bold transition ${
+                modoAccesoCliente === "invitado" && !usuarioCliente
+                  ? "bg-[#1a1e28] border-[#4b5563] text-[#e5e7eb]"
+                  : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
+              }`}
+            >
+              Invitado
+            </button>
+          </div>
         </div>
 
         {modoAccesoCliente === "correo" && !usuarioCliente && (
@@ -2608,32 +2652,27 @@ export default function IntiTechApp() {
               </button>
             </div>
 
-            <form
-              onSubmit={enviarAuthCorreoCliente}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-2"
-            >
+            <form onSubmit={enviarAuthCorreoCliente} className="space-y-2.5">
               <input
                 type="email"
                 placeholder="Tu correo electrónico"
                 value={correoClienteInput}
                 onChange={(e) => setCorreoClienteInput(e.target.value)}
-                className="bg-[#0e1014] border border-[#2e323c] rounded-md px-3 py-2 text-white"
+                className="w-full bg-[#0e1014] border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white"
               />
               <input
                 type="password"
                 placeholder="Contraseña (mín. 6)"
                 value={claveClienteInput}
                 onChange={(e) => setClaveClienteInput(e.target.value)}
-                className="bg-[#0e1014] border border-[#2e323c] rounded-md px-3 py-2 text-white"
+                className="w-full bg-[#0e1014] border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white"
               />
               <button
                 type="submit"
                 disabled={cargandoAuthCliente}
-                className="bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold rounded-md px-3 py-2 transition"
+                className="w-full bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold rounded-md px-4 py-2.5 transition"
               >
-                {modoAuthCorreo === "login"
-                  ? "Entrar"
-                  : "Registrar"}
+                {modoAuthCorreo === "login" ? "Entrar" : "Registrar"}
               </button>
             </form>
           </div>
@@ -2671,7 +2710,8 @@ export default function IntiTechApp() {
               className={`${spanFull} bg-[#181611] border border-[#3a3220] rounded-md px-3.5 py-2.5 text-[11px] text-[#e5d3a3]`}
             >
               <strong>Paso 1 de 2:</strong> Indica quién recoge el paquete para
-              obtener tu código <span className="font-mono font-bold">CUST-XXXX</span>.
+              obtener tu código{" "}
+              <span className="font-mono font-bold">CUST-XXXX</span>.
             </div>
 
             <input
@@ -2694,13 +2734,27 @@ export default function IntiTechApp() {
               onChange={(e) =>
                 setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)
               }
-              className={`${spanFull} ${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
+              className={`${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
             >
               <option value="Paquete de cartas">Paquete de cartas</option>
               <option value="Producto (Deckbox, binders,etc)">
                 Producto (Deckbox, binders,etc)
               </option>
             </select>
+
+            <div className="flex items-center gap-2">
+              <label className="text-[11px] text-[#9ca3af] whitespace-nowrap">
+                Comisión (S/.)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step="0.5"
+                value={comisionInput}
+                onChange={(e) => setComisionInput(Number(e.target.value))}
+                className={`w-full ${bgInputClass} border border-[#2e323c] rounded-md px-3 py-2.5 text-white`}
+              />
+            </div>
 
             <div>
               <label className="block text-[11px] text-[#9ca3af] mb-1">
@@ -2761,7 +2815,7 @@ export default function IntiTechApp() {
         onSubmit={completarFotoPreRegistro}
         className="space-y-4 pt-3 border-t border-[#26251e] text-xs"
       >
-        <div className="bg-[#161410] border border-[#d4a23c]/70 rounded-lg p-4 sm:p-5 text-center space-y-2">
+        <div className="bg-[#161410] border border-[#d4a23c]/70 rounded-lg p-5 text-center space-y-2.5">
           <span className="text-[11px] font-bold uppercase tracking-widest text-[#e5b54f] block">
             Paso 2 de 2 • Código Asignado
           </span>
@@ -2787,9 +2841,9 @@ export default function IntiTechApp() {
         </div>
 
         <div
-          className={`${bgInputClass} border border-[#2e323c] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
+          className={`${bgInputClass} border border-[#2e323c] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
         >
-          <label className="text-xs text-[#e5b54f] font-semibold cursor-pointer space-y-1">
+          <label className="text-xs text-[#e5b54f] font-semibold cursor-pointer space-y-1.5">
             <span className="block">
               Foto con{" "}
               <span className="font-mono underline">
@@ -3068,14 +3122,30 @@ export default function IntiTechApp() {
                         <table className="w-full text-left text-xs tabular-nums">
                           <thead className="bg-[#0e1014] text-[#9ca3af] border-b border-[#23262f]">
                             <tr>
-                              <th className="px-3 py-2.5 font-semibold">Ticket</th>
-                              <th className="px-3 py-2.5 font-semibold">Cliente</th>
-                              <th className="px-3 py-2.5 font-semibold">Detalle</th>
-                              <th className="px-3 py-2.5 font-semibold">Fecha</th>
-                              <th className="px-3 py-2.5 font-semibold">Ruta</th>
-                              <th className="px-3 py-2.5 font-semibold">Foto</th>
-                              <th className="px-3 py-2.5 font-semibold">Estado</th>
-                              <th className="px-3 py-2.5 font-semibold">Acciones</th>
+                              <th className="px-3 py-2.5 font-semibold">
+                                Ticket
+                              </th>
+                              <th className="px-3 py-2.5 font-semibold">
+                                Cliente
+                              </th>
+                              <th className="px-3 py-2.5 font-semibold">
+                                Detalle
+                              </th>
+                              <th className="px-3 py-2.5 font-semibold">
+                                Fecha
+                              </th>
+                              <th className="px-3 py-2.5 font-semibold">
+                                Ruta
+                              </th>
+                              <th className="px-3 py-2.5 font-semibold">
+                                Foto
+                              </th>
+                              <th className="px-3 py-2.5 font-semibold">
+                                Estado
+                              </th>
+                              <th className="px-3 py-2.5 font-semibold">
+                                Acciones
+                              </th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#1f222a]">
@@ -3126,7 +3196,9 @@ export default function IntiTechApp() {
                                       </div>
                                     </td>
                                     <td className="px-3 py-3 max-w-[170px] text-[#d1d5db]">
-                                      <p className="line-clamp-2">{textoLimpio}</p>
+                                      <p className="line-clamp-2">
+                                        {textoLimpio}
+                                      </p>
                                       {enc.gestionadoPor && (
                                         <span className="block text-[10px] text-[#d4a23c] mt-0.5">
                                           {enc.gestionadoPor}
@@ -3495,28 +3567,106 @@ export default function IntiTechApp() {
                           <tbody className="divide-y divide-[#1f222a]">
                             {cartas.map((c) => {
                               const borrador = borradoresCartas[c.id] || c;
+                              const esDemo = c.id < 0;
                               const hayCambios =
-                                borrador.precio !== c.precio ||
-                                borrador.miraflores !== c.miraflores ||
-                                borrador.lince !== c.lince ||
-                                borrador.condicion !== c.condicion;
+                                !esDemo &&
+                                (borrador.precio !== c.precio ||
+                                  borrador.miraflores !== c.miraflores ||
+                                  borrador.lince !== c.lince ||
+                                  borrador.condicion !== c.condicion);
                               return (
                                 <tr key={c.id}>
                                   <td className="p-3 font-semibold text-white">
                                     {c.nombre}
+                                    {esDemo && (
+                                      <span className="ml-2 text-[10px] text-[#9ca3af]">
+                                        (Demo)
+                                      </span>
+                                    )}
                                   </td>
                                   <td className="p-3 text-[#d1d5db]">
                                     {c.juego}
                                   </td>
-                                  <td className="p-3">{borrador.condicion}</td>
+                                  <td className="p-3">
+                                    {puedeVerAdmin && !esDemo ? (
+                                      <select
+                                        value={borrador.condicion}
+                                        onChange={(e) =>
+                                          editarBorradorCarta(
+                                            c.id,
+                                            "condicion",
+                                            e.target.value as CondicionCarta
+                                          )
+                                        }
+                                        className="bg-[#0e1014] border border-[#2a2e38] rounded px-2 py-1 text-white"
+                                      >
+                                        {CONDICIONES_ES.map((cond) => (
+                                          <option key={cond} value={cond}>
+                                            {cond}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    ) : (
+                                      borrador.condicion
+                                    )}
+                                  </td>
                                   <td className="p-3 font-bold text-[#e5b54f]">
-                                    S/. {borrador.precio.toFixed(2)}
+                                    {puedeVerAdmin && !esDemo ? (
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        step="0.5"
+                                        value={borrador.precio}
+                                        onChange={(e) =>
+                                          editarBorradorCarta(
+                                            c.id,
+                                            "precio",
+                                            Number(e.target.value)
+                                          )
+                                        }
+                                        className="w-24 bg-[#0e1014] border border-[#2a2e38] rounded px-2 py-1 text-[#e5b54f]"
+                                      />
+                                    ) : (
+                                      `S/. ${borrador.precio.toFixed(2)}`
+                                    )}
                                   </td>
                                   <td className="p-3 text-center">
-                                    {borrador.miraflores}
+                                    {puedeVerAdmin && !esDemo ? (
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        value={borrador.miraflores}
+                                        onChange={(e) =>
+                                          editarBorradorCarta(
+                                            c.id,
+                                            "miraflores",
+                                            Number(e.target.value)
+                                          )
+                                        }
+                                        className="w-16 bg-[#0e1014] border border-[#2a2e38] rounded px-2 py-1 text-center text-white"
+                                      />
+                                    ) : (
+                                      borrador.miraflores
+                                    )}
                                   </td>
                                   <td className="p-3 text-center">
-                                    {borrador.lince}
+                                    {puedeVerAdmin && !esDemo ? (
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        value={borrador.lince}
+                                        onChange={(e) =>
+                                          editarBorradorCarta(
+                                            c.id,
+                                            "lince",
+                                            Number(e.target.value)
+                                          )
+                                        }
+                                        className="w-16 bg-[#0e1014] border border-[#2a2e38] rounded px-2 py-1 text-center text-white"
+                                      />
+                                    ) : (
+                                      borrador.lince
+                                    )}
                                   </td>
                                   <td className="p-3 text-center font-bold text-[#e5b54f]">
                                     {borrador.miraflores + borrador.lince}
@@ -3535,7 +3685,7 @@ export default function IntiTechApp() {
                                             : "bg-[#0e1014] text-[#4b5563] cursor-not-allowed"
                                         }`}
                                       >
-                                        Guardar
+                                        {esDemo ? "Solo demo" : "Guardar"}
                                       </button>
                                     </td>
                                   )}
@@ -4148,20 +4298,22 @@ export default function IntiTechApp() {
                         Torneos y Clips
                       </h2>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {["todos", "Riftbound", "Magic", "Pokémon"].map((tag) => (
-                          <button
-                            key={tag}
-                            type="button"
-                            onClick={() => setFiltroJuegoArena(tag)}
-                            className={`px-3 py-1 rounded-md text-xs font-semibold border ${
-                              filtroJuegoArena === tag
-                                ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
-                                : "bg-[#14161b] border-[#262932] text-[#9ca3af]"
-                            }`}
-                          >
-                            {tag === "todos" ? "Todos" : tag}
-                          </button>
-                        ))}
+                        {["todos", "Riftbound", "Magic", "Pokémon"].map(
+                          (tag) => (
+                            <button
+                              key={tag}
+                              type="button"
+                              onClick={() => setFiltroJuegoArena(tag)}
+                              className={`px-3 py-1 rounded-md text-xs font-semibold border ${
+                                filtroJuegoArena === tag
+                                  ? "bg-[#252219] border-[#d4a23c] text-[#e5b54f]"
+                                  : "bg-[#14161b] border-[#262932] text-[#9ca3af]"
+                              }`}
+                            >
+                              {tag === "todos" ? "Todos" : tag}
+                            </button>
+                          )
+                        )}
                       </div>
                     </div>
 
@@ -4209,7 +4361,7 @@ export default function IntiTechApp() {
               {vistaPublica === "mi_cuenta" && (
                 <section className="space-y-5">
                   {!usuarioCliente ? (
-                    <div className="bg-[#14161b] border border-[#262932] rounded-lg p-6 space-y-4">
+                    <div className="bg-[#14161b] border border-[#262932] rounded-lg p-6 max-w-xl mx-auto space-y-4">
                       <h1 className="text-lg font-extrabold text-white">
                         Mi Cuenta
                       </h1>
@@ -4781,8 +4933,9 @@ export default function IntiTechApp() {
                                   {infoPaqueteSeguimiento.textoLimpio}
                                 </h3>
                                 <p className="text-[#9ca3af]">
-                                  {custodiaMatch.origen} → {custodiaMatch.destino} •
-                                  Recoge: {custodiaMatch.comprador}
+                                  {custodiaMatch.origen} →{" "}
+                                  {custodiaMatch.destino} • Recoge:{" "}
+                                  {custodiaMatch.comprador}
                                 </p>
                               </div>
                             </div>
@@ -4895,9 +5048,7 @@ export default function IntiTechApp() {
       {/* Footer */}
       <footer className="bg-[#0e1014] border-t border-[#22252e] py-4 px-4 sm:px-6 mt-auto">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#9ca3af]">
-          <span>
-            © 2026 INTI TECH COLECCIONABLES — Miraflores &amp; Lince
-          </span>
+          <span>© 2026 INTI TECH COLECCIONABLES — Miraflores &amp; Lince</span>
           <div className="flex items-center gap-4 flex-wrap">
             <a
               href={WHATSAPP_GENERAL_URL}
@@ -4934,17 +5085,17 @@ export default function IntiTechApp() {
           onClick={() => setModalLoginOpen(false)}
         >
           <div
-            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-sm w-full p-5 space-y-4"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-white">
+              <h3 className="text-base font-extrabold text-white">
                 Iniciar sesión
               </h3>
               <button
                 type="button"
                 onClick={() => setModalLoginOpen(false)}
-                className="text-xs text-[#9ca3af] hover:text-white"
+                className="text-sm text-[#9ca3af] hover:text-white px-2 py-1"
               >
                 ✕
               </button>
@@ -4954,7 +5105,7 @@ export default function IntiTechApp() {
               <button
                 type="button"
                 onClick={() => setPestañaModalLogin("cliente")}
-                className={`py-1.5 rounded ${
+                className={`py-2 rounded ${
                   pestañaModalLogin === "cliente"
                     ? "bg-[#252219] text-[#e5b54f]"
                     : "text-[#9ca3af]"
@@ -4965,7 +5116,7 @@ export default function IntiTechApp() {
               <button
                 type="button"
                 onClick={() => setPestañaModalLogin("staff")}
-                className={`py-1.5 rounded ${
+                className={`py-2 rounded ${
                   pestañaModalLogin === "staff"
                     ? "bg-[#252219] text-[#e5b54f]"
                     : "text-[#9ca3af]"
@@ -4980,7 +5131,7 @@ export default function IntiTechApp() {
             ) : (
               <form
                 onSubmit={iniciarSesionStaff}
-                className="space-y-3 text-xs"
+                className="space-y-3.5 text-xs bg-[#0e1014] border border-[#2a2e38] rounded-lg p-5"
               >
                 <div>
                   <label className="block text-[#9ca3af] mb-1">Usuario</label>
@@ -4988,7 +5139,7 @@ export default function IntiTechApp() {
                     type="text"
                     value={usuarioLogin}
                     onChange={(e) => setUsuarioLogin(e.target.value)}
-                    className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                    className="w-full bg-[#14161b] border border-[#2a2e38] rounded-md px-3.5 py-2.5 text-white"
                   />
                 </div>
                 <div>
@@ -4999,7 +5150,7 @@ export default function IntiTechApp() {
                     type="password"
                     value={passwordLogin}
                     onChange={(e) => setPasswordLogin(e.target.value)}
-                    className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                    className="w-full bg-[#14161b] border border-[#2a2e38] rounded-md px-3.5 py-2.5 text-white"
                   />
                 </div>
                 {errorLogin && (
@@ -5007,7 +5158,7 @@ export default function IntiTechApp() {
                 )}
                 <button
                   type="submit"
-                  className="w-full py-2 rounded-md bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold"
+                  className="w-full py-2.5 rounded-md bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold"
                 >
                   Entrar al Panel
                 </button>
@@ -5023,7 +5174,7 @@ export default function IntiTechApp() {
           onClick={() => setQrCustodiaModal(null)}
         >
           <div
-            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-sm w-full p-5 space-y-4 text-center"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-xl max-w-md w-full p-6 space-y-4 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center">
@@ -5033,26 +5184,26 @@ export default function IntiTechApp() {
               <button
                 type="button"
                 onClick={() => setQrCustodiaModal(null)}
-                className="text-xs text-[#9ca3af]"
+                className="text-sm text-[#9ca3af] hover:text-white px-2 py-1"
               >
                 ✕
               </button>
             </div>
-            <div className="bg-white p-3 rounded inline-block mx-auto">
+            <div className="bg-white p-3.5 rounded-lg inline-block mx-auto">
               <QRCodeSVG
                 value={`${origenAppUrl}/?pedido=${encodeURIComponent(
                   qrCustodiaModal.codigo
                 )}`}
-                size={176}
+                size={196}
               />
             </div>
-            <p className="text-xs font-bold text-white">
+            <p className="text-sm font-bold text-white">
               {analizarDetallePaquete(qrCustodiaModal.detalleCarta).textoLimpio}
             </p>
             <button
               type="button"
               onClick={() => setQrCustodiaModal(null)}
-              className="w-full py-2 rounded-md bg-[#252219] text-[#e5b54f] font-bold text-xs"
+              className="w-full py-2.5 rounded-md bg-[#252219] border border-[#d4a23c]/40 text-[#e5b54f] font-bold text-xs"
             >
               Cerrar
             </button>
@@ -5066,12 +5217,21 @@ export default function IntiTechApp() {
           onClick={() => setModalPerfilOpen(false)}
         >
           <div
-            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-md w-full p-5 space-y-3"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-sm font-extrabold text-white">
-              Mi Perfil ({cuentaActiva.usuario})
-            </h3>
+            <div className="flex justify-between items-center">
+              <h3 className="text-base font-extrabold text-white">
+                Mi Perfil ({cuentaActiva.usuario})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalPerfilOpen(false)}
+                className="text-sm text-[#9ca3af] hover:text-white px-2 py-1"
+              >
+                ✕
+              </button>
+            </div>
             <form onSubmit={guardarCambiosPerfil} className="space-y-3 text-xs">
               <input
                 type="file"
@@ -5083,14 +5243,14 @@ export default function IntiTechApp() {
                 type="text"
                 value={perfilNombreDraft}
                 onChange={(e) => setPerfilNombreDraft(e.target.value)}
-                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3.5 py-2.5 text-white"
               />
               <select
                 value={perfilSedeDraft}
                 onChange={(e) =>
                   setPerfilSedeDraft(e.target.value as "Miraflores" | "Lince")
                 }
-                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3.5 py-2.5 text-white"
               >
                 <option value="Miraflores">Miraflores</option>
                 <option value="Lince">Lince</option>
@@ -5100,20 +5260,20 @@ export default function IntiTechApp() {
                 placeholder="Nueva contraseña (opcional)"
                 value={nuevaClavePerfil}
                 onChange={(e) => setNuevaClavePerfil(e.target.value)}
-                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3.5 py-2.5 text-white"
               />
               <input
                 type="password"
                 placeholder="Confirmar contraseña"
                 value={confirmarClavePerfil}
                 onChange={(e) => setConfirmarClavePerfil(e.target.value)}
-                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3.5 py-2.5 text-white"
               />
               {errorPerfil && <p className="text-red-400">{errorPerfil}</p>}
               {avisoPerfil && <p className="text-[#4ade80]">{avisoPerfil}</p>}
               <button
                 type="submit"
-                className="w-full py-2 rounded-md bg-[#d4a23c] text-[#121316] font-bold"
+                className="w-full py-2.5 rounded-md bg-[#d4a23c] text-[#121316] font-bold"
               >
                 Guardar
               </button>
@@ -5128,17 +5288,17 @@ export default function IntiTechApp() {
           onClick={() => setModalNuevaCustodiaStaff(false)}
         >
           <div
-            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-lg w-full p-5 space-y-3"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-extrabold text-white">
+              <h3 className="text-base font-extrabold text-white">
                 Nueva Custodia
               </h3>
               <button
                 type="button"
                 onClick={() => setModalNuevaCustodiaStaff(false)}
-                className="text-xs text-[#9ca3af]"
+                className="text-sm text-[#9ca3af] hover:text-white px-2 py-1"
               >
                 ✕
               </button>
@@ -5154,12 +5314,21 @@ export default function IntiTechApp() {
           onClick={() => setCartaDetalleModal(null)}
         >
           <div
-            className="bg-[#14161b] border border-[#2a2e38] rounded-lg max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-xl max-w-3xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setCartaDetalleModal(null)}
+                className="text-sm text-[#9ca3af] hover:text-white px-2 py-1"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
               <ImagenCartaOficial carta={cartaDetalleModal} />
-              <div className="space-y-2 flex-1 text-xs">
+              <div className="space-y-2.5 flex-1 text-xs w-full">
                 <span className="text-[10px] font-bold uppercase text-[#d4a23c]">
                   {cartaDetalleModal.juego} • {cartaDetalleModal.rareza}
                 </span>
@@ -5173,7 +5342,7 @@ export default function IntiTechApp() {
                 <p className="text-xl font-black text-[#e5b54f] tabular-nums">
                   S/. {cartaDetalleModal.precio.toFixed(2)}
                 </p>
-                <div className="grid grid-cols-2 gap-2 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                   <a
                     href={construirUrlWhatsapp(
                       CONFIG_SEDES.Miraflores.whatsapp,
@@ -5181,7 +5350,7 @@ export default function IntiTechApp() {
                     )}
                     target="_blank"
                     rel="noreferrer"
-                    className="py-2 px-3 rounded bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-center"
+                    className="py-2.5 px-3 rounded-md bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-center"
                   >
                     Reservar Miraflores ({cartaDetalleModal.miraflores})
                   </a>
@@ -5192,7 +5361,7 @@ export default function IntiTechApp() {
                     )}
                     target="_blank"
                     rel="noreferrer"
-                    className="py-2 px-3 rounded bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-center"
+                    className="py-2.5 px-3 rounded-md bg-[#163826] border border-[#25d366]/40 text-[#4ade80] font-bold text-center"
                   >
                     Reservar Lince ({cartaDetalleModal.lince})
                   </a>
@@ -5205,17 +5374,19 @@ export default function IntiTechApp() {
 
       {confirmacion && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="bg-[#14161b] border border-[#d4a23c]/50 rounded-lg max-w-md w-full p-5 space-y-4">
-            <h3 className="text-sm font-extrabold text-white">
+          <div className="bg-[#14161b] border border-[#d4a23c]/50 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <h3 className="text-base font-extrabold text-white">
               Confirmar operación
             </h3>
-            <p className="text-xs text-[#d1d5db]">{confirmacion.detalle}</p>
-            <div className="flex justify-end gap-2">
+            <p className="text-xs text-[#d1d5db] leading-relaxed">
+              {confirmacion.detalle}
+            </p>
+            <div className="flex justify-end gap-2.5 pt-1">
               <button
                 type="button"
                 disabled={ejecutandoConfirmacion}
                 onClick={() => setConfirmacion(null)}
-                className="px-3.5 py-1.5 rounded bg-[#0e1014] border border-[#2a2e38] text-xs text-[#9ca3af]"
+                className="px-4 py-2 rounded-md bg-[#0e1014] border border-[#2a2e38] text-xs text-[#9ca3af]"
               >
                 Cancelar
               </button>
@@ -5223,7 +5394,7 @@ export default function IntiTechApp() {
                 type="button"
                 disabled={ejecutandoConfirmacion}
                 onClick={ejecutarConfirmacion}
-                className="px-3.5 py-1.5 rounded bg-[#d4a23c] text-[#121316] font-bold text-xs"
+                className="px-4 py-2 rounded-md bg-[#d4a23c] text-[#121316] font-bold text-xs"
               >
                 {ejecutandoConfirmacion ? "Guardando..." : "Confirmar"}
               </button>
@@ -5238,7 +5409,7 @@ export default function IntiTechApp() {
           onClick={() => setFotoModalUrl(null)}
         >
           <div
-            className="bg-[#14161b] border border-[#2a2e38] rounded-lg p-4 max-w-2xl w-full space-y-3"
+            className="bg-[#14161b] border border-[#2a2e38] rounded-xl p-5 max-w-2xl w-full space-y-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center text-xs">
@@ -5246,7 +5417,7 @@ export default function IntiTechApp() {
               <button
                 type="button"
                 onClick={() => setFotoModalUrl(null)}
-                className="text-[#9ca3af]"
+                className="text-[#9ca3af] hover:text-white"
               >
                 Cerrar ✕
               </button>
