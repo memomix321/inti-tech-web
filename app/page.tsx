@@ -678,6 +678,7 @@ function ImagenCartaOficial({
 }) {
   const [urlImagen, setUrlImagen] = useState<string | null>(null);
   const [buscando, setBuscando] = useState<boolean>(true);
+  const [errorCarga, setErrorCarga] = useState<boolean>(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -685,7 +686,18 @@ function ImagenCartaOficial({
 
     const buscarImagen = async () => {
       setBuscando(true);
+      setErrorCarga(false);
       setUrlImagen(null);
+
+      // Si en Supabase ya hay una URL válida (http/https), úsala directo
+      if (carta.imagen && /^https?:\/\//i.test(carta.imagen.trim())) {
+        if (activo) {
+          setUrlImagen(carta.imagen.trim());
+          setBuscando(false);
+        }
+        return;
+      }
+
       const nombreLimpio = carta.nombre
         .replace(/\b(ex|gx|vmax|vstar|v|holo|foil|alt art|full art)\b/gi, "")
         .trim();
@@ -729,7 +741,7 @@ function ImagenCartaOficial({
           }
         }
       } catch {
-        // Mantiene respaldo visual o abortado por cambio rápido
+        // Abortado por cambio rápido o fallo de red
       } finally {
         if (activo) {
           setUrlImagen(encontrada);
@@ -743,9 +755,11 @@ function ImagenCartaOficial({
       activo = false;
       controller.abort();
     };
-  }, [carta.juego, carta.nombre, compacta]);
+  }, [carta.id, carta.juego, carta.nombre, carta.imagen, compacta]);
 
   const dimensiones = compacta ? "w-20 h-28" : "w-64 sm:w-72 aspect-[5/7]";
+  const esUrlValida =
+    Boolean(urlImagen) && /^https?:\/\//i.test(String(urlImagen));
 
   if (buscando) {
     return (
@@ -757,17 +771,23 @@ function ImagenCartaOficial({
     );
   }
 
-  if (urlImagen) {
+  if (!errorCarga && esUrlValida) {
     return (
       <img
-        src={urlImagen}
+        src={urlImagen as string}
         alt={carta.nombre}
+        onError={() => setErrorCarga(true)}
         className={`${dimensiones} ${
           compacta ? "object-cover" : "object-contain bg-[#0c0d10] p-1.5"
         } rounded-md border border-[#2f333e] shrink-0`}
       />
     );
   }
+
+  const siglas =
+    carta.imagen && !/^https?:\/\//i.test(carta.imagen)
+      ? carta.imagen
+      : carta.nombre.slice(0, 2).toUpperCase();
 
   return (
     <div
@@ -780,7 +800,7 @@ function ImagenCartaOficial({
             : "text-4xl font-black text-[#e5b54f]"
         }
       >
-        {carta.imagen || "TCG"}
+        {siglas}
       </span>
       <span className="text-[10px] uppercase tracking-wider text-[#9ca3af] font-bold">
         {carta.juego}
