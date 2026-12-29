@@ -188,9 +188,6 @@ type EstadoCustodia =
   | "Listo para recoger"
   | "Entregado";
 
-type TipoPaqueteCustodia =
-  | "Paquete de cartas"
-  | "Producto (Deckbox, binders,etc)";
 type RolUsuario = "usuario" | "trabajador" | "admin";
 type VistaPublica =
   | "inicio"
@@ -486,6 +483,10 @@ function leerSesionStaffStorage(): CuentaStaff | null {
     window.localStorage.removeItem(SESSION_STORAGE_KEY);
   }
   return null;
+}
+
+function normalizarWhatsapp9(telefono: string): string {
+  return telefono.replace(/\D/g, "").slice(-9);
 }
 
 function limpiarTelefonoPeru(telefono: string): string {
@@ -799,7 +800,7 @@ function mapearCustodiaDesdeDb(row: Record<string, unknown>): EncomiendaCliente 
     contactoComprador: String(row.contacto_comprador),
     detalleCarta: String(row.detalle_carta),
     condicion: (row.condicion as CondicionCarta) || "Como Nuevo",
-    comisionServicio: Number(row.comision_servicio ?? 5),
+    comisionServicio: Number(row.comision_servicio ?? 0),
     comisionPagada: Boolean(row.comision_pagada),
     montoCobro: Number(row.monto_cobro ?? 0),
     origen: (row.origen as "Miraflores" | "Lince") || "Miraflores",
@@ -901,9 +902,18 @@ export default function IntiTechApp() {
   );
   const [correoClienteInput, setCorreoClienteInput] = useState<string>("");
   const [claveClienteInput, setClaveClienteInput] = useState<string>("");
+  const [whatsappRegistroInput, setWhatsappRegistroInput] = useState<string>("");
   const [cargandoAuthCliente, setCargandoAuthCliente] = useState<boolean>(false);
   const [avisoAuthCliente, setAvisoAuthCliente] = useState<string>("");
   const [errorAuthCliente, setErrorAuthCliente] = useState<string>("");
+
+  // Onboarding obligatorio de WhatsApp (Punto 2)
+  const [modalCompletarWhatsapp, setModalCompletarWhatsapp] =
+    useState<boolean>(false);
+  const [whatsappOnboardingInput, setWhatsappOnboardingInput] =
+    useState<string>("");
+  const [guardandoWhatsappOnboarding, setGuardandoWhatsappOnboarding] =
+    useState<boolean>(false);
 
   // Mi Cuenta (Cliente logueado)
   const [tabMiCuenta, setTabMiCuenta] = useState<TabMiCuenta>("resumen");
@@ -999,13 +1009,10 @@ export default function IntiTechApp() {
   const [ejecutandoConfirmacion, setEjecutandoConfirmacion] =
     useState<boolean>(false);
 
-  // Formulario Deja tu Carta / Nueva Custodia
+  // Formulario Deja tu Carta / Nueva Custodia (sin tipo de paquete ni comisión pública)
   const [compradorInput, setCompradorInput] = useState<string>("");
   const [contactoCompradorInput, setContactoCompradorInput] =
     useState<string>("");
-  const [tipoPaqueteInput, setTipoPaqueteInput] =
-    useState<TipoPaqueteCustodia>("Paquete de cartas");
-  const [comisionInput, setComisionInput] = useState<number>(5.0);
   const [origenCustodia, setOrigenCustodia] = useState<"Miraflores" | "Lince">(
     "Miraflores"
   );
@@ -1020,7 +1027,7 @@ export default function IntiTechApp() {
   const [codigoGeneradoPaso1, setCodigoGeneradoPaso1] = useState<string>("");
   const [idCustodiaPaso1, setIdCustodiaPaso1] = useState<number | null>(null);
 
-  // Filtros y selección Panel de Gestión
+  // Filtros, selección múltiple y modal rápido Panel de Gestión (Puntos 3 y 4)
   const [busquedaCustodia, setBusquedaCustodia] = useState<string>("");
   const [filtroSedeGestion, setFiltroSedeGestion] = useState<
     "todas" | "Miraflores" | "Lince"
@@ -1031,8 +1038,13 @@ export default function IntiTechApp() {
   const [custodiaSeleccionadaId, setCustodiaSeleccionadaId] = useState<
     number | null
   >(null);
+  const [modalDetalleCustodiaId, setModalDetalleCustodiaId] = useState<
+    number | null
+  >(null);
   const [estadoDraftDetalle, setEstadoDraftDetalle] =
     useState<EstadoCustodia>("Pre-registrado");
+  const [comisionModalInput, setComisionModalInput] = useState<number>(5.0);
+  const [idsSeleccionados, setIdsSeleccionados] = useState<number[]>([]);
   const [modalNuevaCustodiaStaff, setModalNuevaCustodiaStaff] =
     useState<boolean>(false);
 
@@ -1079,6 +1091,7 @@ export default function IntiTechApp() {
         setModalLoginOpen(false);
         setModalPerfilOpen(false);
         setModalNuevaCustodiaStaff(false);
+        setModalDetalleCustodiaId(null);
         setCartaDetalleModal(null);
         setQrCustodiaModal(null);
         setFotoModalUrl(null);
@@ -1133,18 +1146,58 @@ export default function IntiTechApp() {
     }
   };
 
+  const ejecutarMatchRetroactivo = async (
+    user: User,
+    whatsappRaw: string
+  ): Promise<number> => {
+    const tel9 = normalizarWhatsapp9(whatsappRaw);
+    if (tel9.length < 9) return 0;
+
+    const { data: cantidad, error } = await supabase.rpc(
+      "vincular_custodias_por_whatsapp",
+      {
+        p_user_id: user.id,
+        p_email: user.email || "",
+        p_whatsapp: tel9,
+      }
+    );
+
+    if (error) {
+      mostrarToast(`No se pudo enlazar paquetes previos: ${error.message}`);
+      return 0;
+    }
+
+    const { data: custodiasDb } = await supabase
+      .from("custodias")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (custodiasDb) {
+      setEncomiendas(custodiasDb.map(mapearCustodiaDesdeDb));
+    }
+
+    return Number(cantidad || 0);
+  };
+
   const sincronizarMetadataCliente = (user: User | null) => {
     if (!user) return;
     const meta = (user.user_metadata || {}) as Record<string, unknown>;
     const nombreMeta = String(
       meta.nombre_completo || meta.full_name || meta.name || ""
     );
-    const whatsappMeta = String(meta.whatsapp || "");
+    const whatsappMeta = normalizarWhatsapp9(String(meta.whatsapp || ""));
     const sedeMeta = meta.sede_preferida === "Lince" ? "Lince" : "Miraflores";
     setClienteNombrePerfil(nombreMeta);
     setClienteWhatsappPerfil(whatsappMeta);
     setClienteSedePreferida(sedeMeta);
     setOrigenCustodia(sedeMeta);
+
+    if (whatsappMeta.length < 9) {
+      setWhatsappOnboardingInput(whatsappMeta);
+      setModalCompletarWhatsapp(true);
+    } else {
+      setModalCompletarWhatsapp(false);
+    }
   };
 
   const abrirMiCuenta = (tab: TabMiCuenta = "resumen") => {
@@ -1206,7 +1259,7 @@ export default function IntiTechApp() {
     }
   };
 
-  // Auth Cliente: Correo y contraseña (login o registro)
+  // Auth Cliente: Correo y contraseña (login o registro con WhatsApp)
   const enviarAuthCorreoCliente = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorAuthCliente("");
@@ -1214,10 +1267,18 @@ export default function IntiTechApp() {
 
     const emailLimpio = correoClienteInput.trim();
     const passLimpia = claveClienteInput.trim();
+    const tel9 = normalizarWhatsapp9(whatsappRegistroInput);
 
     if (!emailLimpio || passLimpia.length < 6) {
       setErrorAuthCliente(
         "Ingresa un correo válido y una contraseña de al menos 6 caracteres."
+      );
+      return;
+    }
+
+    if (modoAuthCorreo === "registro" && tel9.length < 9) {
+      setErrorAuthCliente(
+        "Ingresa tu número de WhatsApp de 9 dígitos para enlazar tus paquetes."
       );
       return;
     }
@@ -1227,6 +1288,9 @@ export default function IntiTechApp() {
       const { data, error } = await supabase.auth.signUp({
         email: emailLimpio,
         password: passLimpia,
+        options: {
+          data: { whatsapp: tel9 },
+        },
       });
       setCargandoAuthCliente(false);
       if (error) {
@@ -1237,9 +1301,20 @@ export default function IntiTechApp() {
         setUsuarioCliente(data.user);
         setModoAccesoCliente("correo");
         sincronizarMetadataCliente(data.user);
+        if (data.session) {
+          const vinculados = await ejecutarMatchRetroactivo(data.user, tel9);
+          setModalLoginOpen(false);
+          abrirMiCuenta("resumen");
+          mostrarToast(
+            vinculados > 0
+              ? `Cuenta creada. Se vincularon ${vinculados} paquete(s) previos.`
+              : "Cuenta creada."
+          );
+          return;
+        }
       }
       setAvisoAuthCliente(
-        "Cuenta creada. Si tu proyecto pide confirmación por correo, revisa tu bandeja."
+        "Cuenta creada. Confirma tu correo y al entrar se vincularán los paquetes de tu WhatsApp."
       );
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -1255,6 +1330,12 @@ export default function IntiTechApp() {
         setUsuarioCliente(data.user);
         setModoAccesoCliente("correo");
         sincronizarMetadataCliente(data.user);
+        const metaTel = normalizarWhatsapp9(
+          String((data.user.user_metadata as Record<string, unknown>)?.whatsapp || "")
+        );
+        if (metaTel.length >= 9) {
+          await ejecutarMatchRetroactivo(data.user, metaTel);
+        }
         setModalLoginOpen(false);
         abrirMiCuenta("resumen");
         mostrarToast(`Sesión iniciada como ${data.user.email}`);
@@ -1262,9 +1343,48 @@ export default function IntiTechApp() {
     }
   };
 
+  const guardarWhatsappOnboarding = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!usuarioCliente) return;
+    const tel9 = normalizarWhatsapp9(whatsappOnboardingInput);
+    if (tel9.length < 9) {
+      mostrarToast("Ingresa un número de WhatsApp válido de 9 dígitos.");
+      return;
+    }
+
+    setGuardandoWhatsappOnboarding(true);
+    const { data, error } = await supabase.auth.updateUser({
+      data: { whatsapp: tel9 },
+    });
+    setGuardandoWhatsappOnboarding(false);
+
+    if (error) {
+      mostrarToast(`No se pudo guardar el WhatsApp: ${error.message}`);
+      return;
+    }
+
+    const userActualizado = data.user || usuarioCliente;
+    setUsuarioCliente(userActualizado);
+    setClienteWhatsappPerfil(tel9);
+    setModalCompletarWhatsapp(false);
+
+    const vinculados = await ejecutarMatchRetroactivo(userActualizado, tel9);
+    mostrarToast(
+      vinculados > 0
+        ? `WhatsApp guardado. Se vincularon ${vinculados} paquete(s) previos.`
+        : "WhatsApp guardado correctamente."
+    );
+  };
+
   const guardarPerfilCliente = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!usuarioCliente) return;
+    const tel9 = normalizarWhatsapp9(clienteWhatsappPerfil);
+    if (tel9.length < 9) {
+      setErrorPerfilCliente("Ingresa un número de WhatsApp válido de 9 dígitos.");
+      return;
+    }
+
     setErrorPerfilCliente("");
     setAvisoPerfilCliente("");
     setGuardandoPerfilCliente(true);
@@ -1272,7 +1392,7 @@ export default function IntiTechApp() {
     const { data, error } = await supabase.auth.updateUser({
       data: {
         nombre_completo: clienteNombrePerfil.trim(),
-        whatsapp: clienteWhatsappPerfil.trim(),
+        whatsapp: tel9,
         sede_preferida: clienteSedePreferida,
       },
     });
@@ -1283,12 +1403,15 @@ export default function IntiTechApp() {
       return;
     }
 
-    if (data.user) {
-      setUsuarioCliente(data.user);
-    }
+    const userActualizado = data.user || usuarioCliente;
+    setUsuarioCliente(userActualizado);
+    setClienteWhatsappPerfil(tel9);
     setOrigenCustodia(clienteSedePreferida);
+    const vinculados = await ejecutarMatchRetroactivo(userActualizado, tel9);
     setAvisoPerfilCliente(
-      "Perfil guardado. Tu sede preferida se usará automáticamente en Deja tu Carta."
+      vinculados > 0
+        ? `Perfil guardado. Se vincularon ${vinculados} paquete(s) previos.`
+        : "Perfil guardado. Tu sede preferida se usará automáticamente en Deja tu Carta."
     );
     mostrarToast("Perfil actualizado");
   };
@@ -1332,6 +1455,7 @@ export default function IntiTechApp() {
     await supabase.auth.signOut();
     setUsuarioCliente(null);
     setModoAccesoCliente("invitado");
+    setModalCompletarWhatsapp(false);
     setAvisoAuthCliente("");
     setErrorAuthCliente("");
     if (vistaPublica === "mi_cuenta") {
@@ -1343,7 +1467,9 @@ export default function IntiTechApp() {
     mostrarToast("Sesión de cliente cerrada");
   };
 
-  const sincronizarCuentaEnDb = async (cuenta: CuentaStaff): Promise<boolean> => {
+  const sincronizarCuentaEnDb = async (
+    cuenta: CuentaStaff
+  ): Promise<boolean> => {
     const { error } = await supabase.from("cuentas_staff").upsert(
       [
         {
@@ -1755,19 +1881,33 @@ export default function IntiTechApp() {
         const provider = data.user.app_metadata?.provider;
         setModoAccesoCliente(provider === "google" ? "google" : "correo");
         sincronizarMetadataCliente(data.user);
+        const metaTel = normalizarWhatsapp9(
+          String(
+            (data.user.user_metadata as Record<string, unknown>)?.whatsapp || ""
+          )
+        );
+        if (metaTel.length >= 9) {
+          await ejecutarMatchRetroactivo(data.user, metaTel);
+        }
       }
     };
     cargarSesionClienteInicial();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         const u = session?.user ?? null;
         setUsuarioCliente(u);
         if (u) {
           const provider = u.app_metadata?.provider;
           setModoAccesoCliente(provider === "google" ? "google" : "correo");
           sincronizarMetadataCliente(u);
+          const metaTel = normalizarWhatsapp9(
+            String((u.user_metadata as Record<string, unknown>)?.whatsapp || "")
+          );
           if (event === "SIGNED_IN") {
+            if (metaTel.length >= 9) {
+              await ejecutarMatchRetroactivo(u, metaTel);
+            }
             const params =
               typeof window !== "undefined"
                 ? new URLSearchParams(window.location.search)
@@ -1940,7 +2080,7 @@ export default function IntiTechApp() {
     }
   };
 
-  // PASO 1: Registra los datos y entrega el código CUST-XXXX
+  // PASO 1: Registra los datos y entrega el código CUST-XXXX (sin tipo de paquete ni comisión pública)
   const generarCodigoPreRegistro = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorCustodia("");
@@ -1972,7 +2112,7 @@ export default function IntiTechApp() {
     const marcaTiempo = Date.now();
     setAhoraMs(marcaTiempo);
 
-    const detalleFormateado = `[${tipoPaqueteInput}] ${tipoPaqueteInput}`;
+    const detalleFormateado = "Carta / Paquete en custodia";
     const autorRegistro = cuentaActiva
       ? cuentaActiva.usuario
       : usuarioCliente?.email
@@ -1985,17 +2125,21 @@ export default function IntiTechApp() {
         usuarioCliente?.email ||
         "Entrega en tienda";
 
+    const contactoRecogeLimpio =
+      normalizarWhatsapp9(contactoCompradorInput) ||
+      contactoCompradorInput.trim() ||
+      "No indicado";
+
     const payload = {
       codigo: codigoCustodia,
       fecha_registro: new Date(marcaTiempo).toISOString(),
       vendedor: nombreQuienDeja,
       contacto_vendedor: clienteWhatsappPerfil.trim() || "No requerido",
       comprador: compradorInput.trim(),
-      contacto_comprador: contactoCompradorInput.trim() || "No indicado",
+      contacto_comprador: contactoRecogeLimpio,
       detalle_carta: detalleFormateado,
       condicion: "Como Nuevo",
-      comision_servicio:
-        Number(comisionInput) >= 0 ? Number(comisionInput) : 5.0,
+      comision_servicio: 0,
       comision_pagada: false,
       monto_cobro: 0,
       origen: origenCustodia,
@@ -2087,8 +2231,6 @@ export default function IntiTechApp() {
     setCodigoGeneradoPaso1("");
     setCompradorInput("");
     setContactoCompradorInput("");
-    setTipoPaqueteInput("Paquete de cartas");
-    setComisionInput(5.0);
     setFotoBase64Input("");
     setNombreFotoInput("");
     mostrarToast(`Ticket ${codigoFinal} listo con QR`);
@@ -2140,34 +2282,40 @@ export default function IntiTechApp() {
 
   const solicitarActualizarEstadoCustodia = (
     id: number,
-    nuevoEstado: EstadoCustodia
+    nuevoEstado: EstadoCustodia,
+    comisionInterna?: number
   ) => {
     if (!puedeVerStaff || !cuentaActiva) return;
     setAvisoEstadoCustodia("");
 
     const objetivo = encomiendas.find((e) => e.id === id);
-    if (!objetivo || objetivo.estado === nuevoEstado) return;
-
-    const exigeComision = nuevoEstado !== "Pre-registrado";
-    if (exigeComision && !objetivo.comisionPagada) {
-      setAvisoEstadoCustodia(
-        `Marca primero "Comisión pagada" en ${objetivo.codigo} antes de cambiar a "${nuevoEstado}".`
-      );
-      setEstadoDraftDetalle(objetivo.estado);
-      return;
-    }
+    if (!objetivo) return;
 
     const { textoLimpio } = analizarDetallePaquete(objetivo.detalleCarta);
+    const comisionFinal =
+      typeof comisionInterna === "number"
+        ? Math.max(0, comisionInterna)
+        : objetivo.comisionServicio;
 
     pedirConfirmacion(
-      `Cambiar estado de ${objetivo.codigo} (${textoLimpio}) de "${objetivo.estado}" a "${nuevoEstado}" (${cuentaActiva.usuario})`,
+      `Cambiar estado de ${objetivo.codigo} (${textoLimpio}) de "${objetivo.estado}" a "${nuevoEstado}"${
+        nuevoEstado === "Entregado"
+          ? ` con comisión interna S/. ${comisionFinal.toFixed(2)}`
+          : ""
+      } (${cuentaActiva.usuario})`,
       async () => {
+        const updatePayload: Record<string, unknown> = {
+          estado: nuevoEstado,
+          gestionado_por: cuentaActiva.usuario,
+        };
+        if (nuevoEstado === "Entregado") {
+          updatePayload.comision_servicio = comisionFinal;
+          updatePayload.comision_pagada = true;
+        }
+
         const { error } = await supabase
           .from("custodias")
-          .update({
-            estado: nuevoEstado,
-            gestionado_por: cuentaActiva.usuario,
-          })
+          .update(updatePayload)
           .eq("id", id);
 
         if (error) {
@@ -2182,6 +2330,12 @@ export default function IntiTechApp() {
                   ...enc,
                   estado: nuevoEstado,
                   gestionadoPor: cuentaActiva.usuario,
+                  ...(nuevoEstado === "Entregado"
+                    ? {
+                        comisionServicio: comisionFinal,
+                        comisionPagada: true,
+                      }
+                    : {}),
                 }
               : enc
           )
@@ -2189,7 +2343,60 @@ export default function IntiTechApp() {
         if (custodiaSeleccionadaId === id) {
           setEstadoDraftDetalle(nuevoEstado);
         }
+        setModalDetalleCustodiaId(null);
         mostrarToast(`Estado: ${nuevoEstado}`);
+      }
+    );
+  };
+
+  const toggleSeleccionCustodia = (id: number) => {
+    setIdsSeleccionados((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const cambiarEstadoMasivo = (nuevoEstado: EstadoCustodia) => {
+    if (!puedeVerStaff || !cuentaActiva || idsSeleccionados.length === 0) return;
+    const cantidad = idsSeleccionados.length;
+    const objetivos = [...idsSeleccionados];
+
+    pedirConfirmacion(
+      `Cambiar ${cantidad} paquete(s) seleccionado(s) a "${nuevoEstado}" (${cuentaActiva.usuario})`,
+      async () => {
+        const updatePayload: Record<string, unknown> = {
+          estado: nuevoEstado,
+          gestionado_por: cuentaActiva.usuario,
+        };
+        if (nuevoEstado === "Entregado") {
+          updatePayload.comision_pagada = true;
+        }
+
+        const { error } = await supabase
+          .from("custodias")
+          .update(updatePayload)
+          .in("id", objetivos);
+
+        if (error) {
+          setAvisoEstadoCustodia(`Error en actualización masiva: ${error.message}`);
+          return;
+        }
+
+        setEncomiendas((prev) =>
+          prev.map((enc) =>
+            objetivos.includes(enc.id)
+              ? {
+                  ...enc,
+                  estado: nuevoEstado,
+                  gestionadoPor: cuentaActiva.usuario,
+                  ...(nuevoEstado === "Entregado"
+                    ? { comisionPagada: true }
+                    : {}),
+                }
+              : enc
+          )
+        );
+        setIdsSeleccionados([]);
+        mostrarToast(`${cantidad} paquete(s) a ${nuevoEstado}`);
       }
     );
   };
@@ -2214,6 +2421,7 @@ export default function IntiTechApp() {
         }
         const restantes = encomiendas.filter((enc) => enc.id !== id);
         setEncomiendas(restantes);
+        setIdsSeleccionados((prev) => prev.filter((item) => item !== id));
         if (custodiaSeleccionadaId === id) {
           const siguiente = restantes[0] || null;
           setCustodiaSeleccionadaId(siguiente ? siguiente.id : null);
@@ -2379,14 +2587,20 @@ export default function IntiTechApp() {
         )
       : encomiendas;
 
+  const whatsappClienteCanonico = normalizarWhatsapp9(clienteWhatsappPerfil);
   const historialCliente = usuarioCliente
-    ? encomiendas.filter(
-        (e) =>
-          (e.clienteUserId && e.clienteUserId === usuarioCliente.id) ||
-          (usuarioCliente.email &&
-            e.clienteEmail &&
-            e.clienteEmail.toLowerCase() === usuarioCliente.email.toLowerCase())
-      )
+    ? encomiendas.filter((e) => {
+        const matchUser =
+          Boolean(e.clienteUserId) && e.clienteUserId === usuarioCliente.id;
+        const matchEmail =
+          Boolean(usuarioCliente.email) &&
+          Boolean(e.clienteEmail) &&
+          e.clienteEmail?.toLowerCase() === usuarioCliente.email?.toLowerCase();
+        const matchTel =
+          whatsappClienteCanonico.length >= 9 &&
+          normalizarWhatsapp9(e.contactoComprador) === whatsappClienteCanonico;
+        return matchUser || matchEmail || matchTel;
+      })
     : [];
 
   const custodiasActivasCliente = historialCliente.filter(
@@ -2434,6 +2648,26 @@ export default function IntiTechApp() {
     return coincideTexto && coincideSede && coincideEstado;
   });
 
+  const listaCustodiasPanel =
+    tabGestion === "traslados" ? trasladosPendientes : encomiendasFiltradas;
+
+  const todosVisiblesSeleccionados =
+    listaCustodiasPanel.length > 0 &&
+    listaCustodiasPanel.every((enc) => idsSeleccionados.includes(enc.id));
+
+  const toggleSeleccionTodosVisibles = () => {
+    if (todosVisiblesSeleccionados) {
+      const idsVisibles = new Set(listaCustodiasPanel.map((e) => e.id));
+      setIdsSeleccionados((prev) => prev.filter((id) => !idsVisibles.has(id)));
+    } else {
+      const fusion = new Set([
+        ...idsSeleccionados,
+        ...listaCustodiasPanel.map((e) => e.id),
+      ]);
+      setIdsSeleccionados(Array.from(fusion));
+    }
+  };
+
   const custodiaSeleccionada =
     encomiendas.find((e) => e.id === custodiaSeleccionadaId) ||
     encomiendasFiltradas[0] ||
@@ -2443,6 +2677,12 @@ export default function IntiTechApp() {
   const seleccionarCustodiaParaPanel = (enc: EncomiendaCliente) => {
     setCustodiaSeleccionadaId(enc.id);
     setEstadoDraftDetalle(enc.estado);
+    setComisionModalInput(enc.comisionServicio || 5);
+  };
+
+  const abrirModalRapidoCustodia = (enc: EncomiendaCliente) => {
+    seleccionarCustodiaParaPanel(enc);
+    setModalDetalleCustodiaId(enc.id);
   };
 
   const exportarCsvSemanal = () => {
@@ -2535,41 +2775,49 @@ export default function IntiTechApp() {
     puedeVerStaff && cuentaActiva && vistaPublica === "panel";
 
   const renderAccesoClienteBox = (bgInputClass: string) => {
+    if (usuarioCliente) {
+      return (
+        <div
+          className={`${bgInputClass} border border-[#2a2e38] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs`}
+        >
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#4ade80] block">
+              Sesión activa
+            </span>
+            <p className="text-white font-semibold">{usuarioCliente.email}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => abrirMiCuenta("resumen")}
+              className="px-3 py-1.5 rounded-md bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold"
+            >
+              Ir a Mi Cuenta
+            </button>
+            <button
+              type="button"
+              onClick={cerrarSesionCliente}
+              className="px-3 py-1.5 rounded-md bg-[#1a1c22] border border-[#2e323c] text-[#9ca3af] hover:text-white font-semibold"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div
         className={`${bgInputClass} border border-[#2a2e38] rounded-lg p-5 space-y-4 text-xs`}
       >
-        <div className="flex flex-col gap-2">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#d4a23c] block mb-1">
-              Acceso de Cliente
-            </span>
-            <p className="text-[#d1d5db] leading-relaxed">
-              {usuarioCliente
-                ? `Sesión activa: ${usuarioCliente.email} (${
-                    modoAccesoCliente === "google" ? "Google" : "Correo"
-                  }).`
-                : "Inicia sesión con Google o correo para guardar tu historial, o continúa como invitado."}
-            </p>
-          </div>
-          {usuarioCliente && (
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => abrirMiCuenta("resumen")}
-                className="px-3 py-1.5 rounded-md bg-[#252219] border border-[#d4a23c]/50 text-[#e5b54f] font-bold"
-              >
-                Ir a Mi Cuenta
-              </button>
-              <button
-                type="button"
-                onClick={cerrarSesionCliente}
-                className="px-3 py-1.5 rounded-md bg-[#1a1c22] border border-[#2e323c] text-[#9ca3af] hover:text-white font-semibold"
-              >
-                Cerrar sesión
-              </button>
-            </div>
-          )}
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#d4a23c] block mb-1">
+            Acceso de Cliente
+          </span>
+          <p className="text-[#d1d5db] leading-relaxed">
+            Conecta tu cuenta para enlazar paquetes a tu WhatsApp, o continúa
+            como invitado.
+          </p>
         </div>
 
         <div className="space-y-2.5">
@@ -2609,7 +2857,7 @@ export default function IntiTechApp() {
                 );
               }}
               className={`py-2.5 px-3.5 rounded-md border font-bold transition ${
-                modoAccesoCliente === "invitado" && !usuarioCliente
+                modoAccesoCliente === "invitado"
                   ? "bg-[#1a1e28] border-[#4b5563] text-[#e5e7eb]"
                   : "bg-[#121316] border-[#2e323c] text-[#9ca3af] hover:text-white"
               }`}
@@ -2619,7 +2867,7 @@ export default function IntiTechApp() {
           </div>
         </div>
 
-        {modoAccesoCliente === "correo" && !usuarioCliente && (
+        {modoAccesoCliente === "correo" && (
           <div className="pt-3 border-t border-[#262932] space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -2667,6 +2915,16 @@ export default function IntiTechApp() {
                 onChange={(e) => setClaveClienteInput(e.target.value)}
                 className="w-full bg-[#0e1014] border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white"
               />
+              {modoAuthCorreo === "registro" && (
+                <input
+                  type="tel"
+                  required
+                  placeholder="WhatsApp (9 dígitos, ej. 989826899)"
+                  value={whatsappRegistroInput}
+                  onChange={(e) => setWhatsappRegistroInput(e.target.value)}
+                  className="w-full bg-[#0e1014] border border-[#d4a23c]/50 rounded-md px-3.5 py-2.5 text-white"
+                />
+              )}
               <button
                 type="submit"
                 disabled={cargandoAuthCliente}
@@ -2722,39 +2980,12 @@ export default function IntiTechApp() {
               className={`${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
             />
             <input
-              type="text"
-              placeholder="WhatsApp de quien recoge"
+              type="tel"
+              placeholder="WhatsApp de quien recoge (9 dígitos)"
               value={contactoCompradorInput}
               onChange={(e) => setContactoCompradorInput(e.target.value)}
               className={`${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
             />
-
-            <select
-              value={tipoPaqueteInput}
-              onChange={(e) =>
-                setTipoPaqueteInput(e.target.value as TipoPaqueteCustodia)
-              }
-              className={`${bgInputClass} border border-[#2e323c] rounded-md px-3.5 py-2.5 text-white`}
-            >
-              <option value="Paquete de cartas">Paquete de cartas</option>
-              <option value="Producto (Deckbox, binders,etc)">
-                Producto (Deckbox, binders,etc)
-              </option>
-            </select>
-
-            <div className="flex items-center gap-2">
-              <label className="text-[11px] text-[#9ca3af] whitespace-nowrap">
-                Comisión (S/.)
-              </label>
-              <input
-                type="number"
-                min={0}
-                step="0.5"
-                value={comisionInput}
-                onChange={(e) => setComisionInput(Number(e.target.value))}
-                className={`w-full ${bgInputClass} border border-[#2e323c] rounded-md px-3 py-2.5 text-white`}
-              />
-            </div>
 
             <div>
               <label className="block text-[11px] text-[#9ca3af] mb-1">
@@ -2880,6 +3111,10 @@ export default function IntiTechApp() {
       </form>
     );
   };
+
+  const custodiaModalRapido = modalDetalleCustodiaId
+    ? encomiendas.find((e) => e.id === modalDetalleCustodiaId) || null
+    : null;
 
   return (
     <div className="min-h-screen bg-[#0c0d10] text-[#e8eef5] font-sans flex flex-col pb-16 md:pb-0">
@@ -3112,6 +3347,37 @@ export default function IntiTechApp() {
                         </div>
                       </div>
 
+                      {idsSeleccionados.length > 0 && (
+                        <div className="flex items-center justify-between flex-wrap gap-2 bg-[#252219] border border-[#d4a23c]/50 rounded-md px-3.5 py-2 text-xs">
+                          <span className="font-bold text-[#e5b54f]">
+                            {idsSeleccionados.length} seleccionado(s)
+                          </span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => cambiarEstadoMasivo("En tránsito")}
+                              className="px-3 py-1 rounded bg-[#152d22] border border-[#22543d] text-[#4ade80] font-bold"
+                            >
+                              Pasar a En tránsito
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => cambiarEstadoMasivo("Entregado")}
+                              className="px-3 py-1 rounded bg-[#1f7a4c] text-white font-bold"
+                            >
+                              Pasar a Entregado
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setIdsSeleccionados([])}
+                              className="px-2 py-1 text-[#9ca3af] hover:text-white"
+                            >
+                              Limpiar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
                       {avisoEstadoCustodia && (
                         <div className="p-2.5 rounded-md bg-[#252219] border border-[#d4a23c]/50 text-[#f3d078] text-xs">
                           {avisoEstadoCustodia}
@@ -3122,6 +3388,14 @@ export default function IntiTechApp() {
                         <table className="w-full text-left text-xs tabular-nums">
                           <thead className="bg-[#0e1014] text-[#9ca3af] border-b border-[#23262f]">
                             <tr>
+                              <th className="px-2.5 py-2.5 w-8">
+                                <input
+                                  type="checkbox"
+                                  checked={todosVisiblesSeleccionados}
+                                  onChange={toggleSeleccionTodosVisibles}
+                                  aria-label="Seleccionar todos"
+                                />
+                              </th>
                               <th className="px-3 py-2.5 font-semibold">
                                 Ticket
                               </th>
@@ -3149,23 +3423,17 @@ export default function IntiTechApp() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#1f222a]">
-                            {(tabGestion === "traslados"
-                              ? trasladosPendientes
-                              : encomiendasFiltradas
-                            ).length === 0 ? (
+                            {listaCustodiasPanel.length === 0 ? (
                               <tr>
                                 <td
-                                  colSpan={8}
+                                  colSpan={9}
                                   className="px-4 py-8 text-center text-[#6b7280]"
                                 >
                                   No hay registros para este filtro.
                                 </td>
                               </tr>
                             ) : (
-                              (tabGestion === "traslados"
-                                ? trasladosPendientes
-                                : encomiendasFiltradas
-                              ).map((enc) => {
+                              listaCustodiasPanel.map((enc) => {
                                 const { textoLimpio } = analizarDetallePaquete(
                                   enc.detalleCarta
                                 );
@@ -3184,7 +3452,28 @@ export default function IntiTechApp() {
                                         : "hover:bg-[#1a1d24]"
                                     }`}
                                   >
-                                    <td className="px-3 py-3 font-mono font-bold text-[#e5b54f] whitespace-nowrap">
+                                    <td
+                                      className="px-2.5 py-3"
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={idsSeleccionados.includes(
+                                          enc.id
+                                        )}
+                                        onChange={() =>
+                                          toggleSeleccionCustodia(enc.id)
+                                        }
+                                        aria-label={`Seleccionar ${enc.codigo}`}
+                                      />
+                                    </td>
+                                    <td
+                                      className="px-3 py-3 font-mono font-bold text-[#e5b54f] whitespace-nowrap underline decoration-[#d4a23c]/50"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        abrirModalRapidoCustodia(enc);
+                                      }}
+                                    >
                                       #{enc.codigo}
                                     </td>
                                     <td className="px-3 py-3">
@@ -3254,20 +3543,15 @@ export default function IntiTechApp() {
                                       onClick={(e) => e.stopPropagation()}
                                     >
                                       <div className="flex flex-col gap-0.5 text-[#9ca3af]">
-                                        {enc.estado !== "Entregado" && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              solicitarActualizarEstadoCustodia(
-                                                enc.id,
-                                                "Entregado"
-                                              )
-                                            }
-                                            className="text-left hover:text-[#4ade80]"
-                                          >
-                                            Entregar
-                                          </button>
-                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            abrirModalRapidoCustodia(enc)
+                                          }
+                                          className="text-left text-[#e5b54f] hover:underline"
+                                        >
+                                          Gestionar
+                                        </button>
                                         {puedeVerAdmin && (
                                           <button
                                             type="button"
@@ -3384,6 +3668,24 @@ export default function IntiTechApp() {
                             </select>
                           </div>
 
+                          {estadoDraftDetalle === "Entregado" && (
+                            <div>
+                              <label className="block text-xs text-[#e5b54f] mb-1">
+                                Comisión interna (S/.):
+                              </label>
+                              <input
+                                type="number"
+                                min={0}
+                                step="0.5"
+                                value={comisionModalInput}
+                                onChange={(e) =>
+                                  setComisionModalInput(Number(e.target.value))
+                                }
+                                className="w-full bg-[#0e1014] border border-[#d4a23c]/50 rounded-md px-3 py-2 text-xs text-white"
+                              />
+                            </div>
+                          )}
+
                           <div className="grid grid-cols-2 gap-2">
                             <button
                               type="button"
@@ -3408,7 +3710,8 @@ export default function IntiTechApp() {
                                   estadoDraftDetalle !==
                                     custodiaSeleccionada.estado
                                     ? estadoDraftDetalle
-                                    : "Entregado"
+                                    : "Entregado",
+                                  comisionModalInput
                                 )
                               }
                               className="py-2 px-3 rounded-md bg-[#1f7a4c] hover:bg-[#25945c] text-white font-bold text-xs"
@@ -4004,9 +4307,6 @@ export default function IntiTechApp() {
           </main>
         </>
       ) : (
-        /* ==============================================================
-           VISTA PÚBLICA SOBRIA CON LOGIN INDEPENDIENTE Y F5 PERSISTENTE
-           ============================================================== */
         <>
           <header className="bg-[#0e1014]/95 border-b border-[#22252e] sticky top-0 z-30">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -4385,6 +4685,9 @@ export default function IntiTechApp() {
                             <strong className="text-[#4ade80]">
                               {clienteSedePreferida}
                             </strong>
+                            {whatsappClienteCanonico.length >= 9 && (
+                              <> • WhatsApp: {whatsappClienteCanonico}</>
+                            )}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -4613,8 +4916,9 @@ export default function IntiTechApp() {
                             className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
                           />
                           <input
-                            type="text"
-                            placeholder="WhatsApp"
+                            type="tel"
+                            required
+                            placeholder="WhatsApp (9 dígitos)"
                             value={clienteWhatsappPerfil}
                             onChange={(e) =>
                               setClienteWhatsappPerfil(e.target.value)
@@ -5077,6 +5381,134 @@ export default function IntiTechApp() {
           </div>
         </div>
       </footer>
+
+      {/* Modal obligatorio de WhatsApp al conectar cuenta (Punto 2) */}
+      {usuarioCliente && !cuentaActiva && modalCompletarWhatsapp && (
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+          <form
+            onSubmit={guardarWhatsappOnboarding}
+            className="bg-[#14161b] border border-[#d4a23c]/60 rounded-xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl"
+          >
+            <h3 className="text-base font-extrabold text-white">
+              Registra tu WhatsApp
+            </h3>
+            <p className="text-[#d1d5db] leading-relaxed">
+              Necesitamos tu número de 9 dígitos para enlazar automáticamente los
+              paquetes dejados a tu nombre en Inti Tech.
+            </p>
+            <input
+              type="tel"
+              required
+              placeholder="Ej. 989826899"
+              value={whatsappOnboardingInput}
+              onChange={(e) => setWhatsappOnboardingInput(e.target.value)}
+              className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3.5 py-2.5 text-white"
+            />
+            <button
+              type="submit"
+              disabled={guardandoWhatsappOnboarding}
+              className="w-full py-2.5 rounded-md bg-[#d4a23c] hover:bg-[#e5b54f] text-[#121316] font-bold"
+            >
+              {guardandoWhatsappOnboarding
+                ? "Vinculando..."
+                : "Guardar y vincular paquetes"}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Modal rápido por código en la tabla de custodias (Puntos 3 y 5) */}
+      {custodiaModalRapido && cuentaActiva && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          onClick={() => setModalDetalleCustodiaId(null)}
+        >
+          <div
+            className="bg-[#14161b] border border-[#2a2e38] rounded-xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center">
+              <h3 className="text-base font-extrabold text-white font-mono">
+                #{custodiaModalRapido.codigo}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalDetalleCustodiaId(null)}
+                className="text-sm text-[#9ca3af] hover:text-white px-2 py-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-[#d1d5db]">
+              Recoge:{" "}
+              <strong className="text-white">
+                {custodiaModalRapido.comprador}
+              </strong>{" "}
+              ({custodiaModalRapido.contactoComprador}) •{" "}
+              {custodiaModalRapido.origen} → {custodiaModalRapido.destino}
+            </p>
+
+            <div>
+              <label className="block text-[#9ca3af] mb-1">Nuevo estado</label>
+              <select
+                value={estadoDraftDetalle}
+                onChange={(e) =>
+                  setEstadoDraftDetalle(e.target.value as EstadoCustodia)
+                }
+                className="w-full bg-[#0e1014] border border-[#2a2e38] rounded-md px-3 py-2 text-white"
+              >
+                {ESTADOS_CUSTODIA.map((est) => (
+                  <option key={est} value={est}>
+                    {est}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {estadoDraftDetalle === "Entregado" && (
+              <div>
+                <label className="block text-[#e5b54f] font-bold mb-1">
+                  Comisión interna (S/.)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  value={comisionModalInput}
+                  onChange={(e) =>
+                    setComisionModalInput(Number(e.target.value))
+                  }
+                  className="w-full bg-[#0e1014] border border-[#d4a23c]/50 rounded-md px-3 py-2 text-white"
+                />
+              </div>
+            )}
+
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setModalDetalleCustodiaId(null)}
+                className="flex-1 py-2.5 rounded-md bg-[#0e1014] border border-[#2a2e38] text-[#9ca3af] font-bold"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  solicitarActualizarEstadoCustodia(
+                    custodiaModalRapido.id,
+                    estadoDraftDetalle,
+                    comisionModalInput
+                  )
+                }
+                className="flex-1 py-2.5 rounded-md bg-[#1f7a4c] hover:bg-[#25945c] text-white font-bold"
+              >
+                Guardar estado
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal Login unificado (Cliente / Staff) */}
       {modalLoginOpen && (
